@@ -1,0 +1,378 @@
+# QUESTION FIRST 設計規則總表（DESIGN.md）
+
+<!-- 本檔是視覺設計的正本。修改樣式前必讀；涉及樣式的修改完成後同步更新本檔。claude.ai 上的「設計規則總表」文件只是初版閱讀稿，不再更新。 -->
+
+## 怎麼讀這份文件
+
+這份文件是全站共用視覺規則的唯一來源；單一畫面怎麼做，看 Figma 各段的「Notes 設計註解」。
+
+- **分工**：本檔寫跨段共用的規則（Token、斷點、元件、CSS 規範）；Figma 註解寫該畫面的細節與互動；功能與資料行為寫在 `專案規格書.md`。
+- **衝突時**：共用規則以本檔為準，單一畫面的細節以 Figma 註解為準；發現兩邊不一致，先修文件再寫程式。
+- **修改前必讀**：新增或調整樣式前，先讀本檔與既有 SCSS 結構；未經同意不替換既有色彩語意、間距、字型或元件狀態。
+- **未定案的規則**：標示「待定」或「診斷中」，集中列在 `待辦清單.md`，不當成已確認的規則使用。
+- **Figma 來源**：檔案 `6M1Seg4Fpd123ChKaocgvB`；桌機設計寬 1440，手機基準 375 × 812（iPhone 13 mini）；文字樣式命名為「字體/字重 字級/lh 行高 ls 字距」。
+
+## 設計原則
+
+全站是一張「方格紙」上的雜誌：先提問、再拆解，視覺語言只用少數幾個固定符號，每個符號只有一種意思。
+
+### 概念
+
+- **QUESTION FIRST**：每一段都從一個問題開始；Hero 的 QUESTION FIRST. 與 Contact 的 ANY QUESTION? 首尾呼應，進場時螢光筆各刷一次。
+- **方格紙**：40px（手機 24px）格線是全站底紋，從頁首一路延伸到頁尾；不畫會被看成加粗格線的全寬分隔線（Career 的節點線與技能區分隔線例外，保留）。
+- **頁首頁尾呼應**：開頭是眉標的橘紅 L 形底線，結尾是版權上方兩格長的橘紅短記號（桌機 80px、手機 48px）。
+
+### 色彩語意（一個顏色只有一種意思）
+
+| 符號 | 意思 | 例子 |
+| --- | --- | --- |
+| 破曉紅橘的點 | 目前位置／可互動 | 導覽列目前段落、Logo 的●、計數列紅點、卡片 hover |
+| 破曉紅橘的線 | 段落記號 | 眉標 L 形底線、Contact 結尾短記號 |
+| 破曉紅橘的文字／框 | hover、按下的回饋 | 關閉鈕、履歷按鈕、聯絡資訊數值 |
+| 螢光黃 | 被選取、被強調 | 焦點題筆刷、Career 職稱、刷黃的技能方塊 |
+| 淡紫 #F3F2FB | 卡片 hover 底色、圖片占位 | Project Card hover |
+
+螢光黃不當文字色，上面固定用墨紫字。
+
+### 版面
+
+- 內容在左、動作在右（例如 Close 在右、BACK TO TOP 靠右、Scroll Cue 在右下）。
+- 全站左右邊界：桌機 64px、手機 24px；導覽列、眉標、標題、Scroll Cue 的邊緣都對齊這條線。
+- Mono 小字的垂直中心對齊格子中心（版權列、BACK TO TOP）。
+- 一個區塊只有一個破曉紅橘焦點，例如聯絡資訊一列只亮一個圖示。
+
+### 字重規則
+
+| 字體 | 字重 | 用途 |
+| --- | --- | --- |
+| Noto Sans TC | Regular | 描述性的句子（讀的），例如「跨部門・千人級活動」 |
+| Noto Sans TC | Medium | 框起來的標籤、圖說（掃的），例如技能方塊 |
+| JetBrains Mono | Bold | 標示性標籤，例如 PORTFOLIO 2026、Q · WHY、SCROLL、CV |
+| JetBrains Mono | Medium | 導覽與數字，例如導覽列、段落眉標、01 / 07 |
+
+標題層級用 Noto Sans TC Black；導言與強調用 Bold。
+
+## Design Tokens
+
+所有顏色、字級、間距、時間都從 Token 來；程式碼裡不直接出現色碼或秒數。Figma 變數與 CSS 變數一一對應，需要新值時先討論再加，不新增近似色。
+
+### 色彩
+
+| Figma 變數 | CSS 變數 | 色碼 | 用途 |
+| --- | --- | --- | --- |
+| ink/950 午夜墨紫 | `--color-ink-950` | #1A1523 | 標題、主要文字、深色段落底 |
+| purple/900 | `--color-purple-900` | #50416E | 內文 |
+| purple/800 | `--color-purple-800` | #614B88 | 眉標、Mono 標籤、編號與作品名 |
+| purple/300 | `--color-purple-300` | #BFB9E8 | 排隊中與讀過的文字、深底次要文字、淡框線 |
+| purple/50 | `--color-purple-50` | #F3F2FB | 卡片 hover 底、圖片占位 |
+| accent/破曉紅橘 | `--color-signal` | #FF3B00 | 目前位置、互動、hover、段落記號 |
+| accent/螢光黃 | `--color-highlight` | #E6FF00 | 筆刷、選取（不當文字色） |
+| neutral/white | `--color-white` | #FFFFFF | 淺色段落底、深底文字 |
+| neutral/grid | `--color-grid` | #ECEBF2 | 格線、卡片分隔線 |
+
+- 螢光筆刷圖形內的淺色筆觸（#F4FF7A 70%）屬於筆刷 SVG 的一部分，整個匯出成圖檔，不是 CSS 顏色。
+- 半透明只用在版面效果：導覽列底 `rgb(255 255 255 / .9)`（深色段落為墨紫 90%）＋背景模糊；作品浮層遮罩為墨紫 55%。
+- Figma 注意：綁定變數會把填色透明度重設為 100%，綁定後要把透明度補回並讀回確認。
+
+### 字級表
+
+原則：偶數字級、最小 12px、行高為 4 的倍數。讀的文字用 rem，展示字與裝飾用 px。「48／60」＝字級／行高。
+
+| 角色 | 字體・字重 | 桌機 | 手機 | 用在 |
+| --- | --- | --- | --- | --- |
+| Display | TC Black | clamp(96px, 14vw, 210px) | clamp(52px, 17vw, 168px) | Hero 大標（行高 1、字距 -0.03em） |
+| Display（Contact） | TC Black | clamp(96px, 10.4vw, 150px) | clamp(42px, 13.6vw, 125px) | Contact 大標；「?」為 1.45 倍 |
+| Number | Mono ExtraBold | 128 | 80 | About 大題號（字距 -0.04em） |
+| Question XL | TC Black | 60／72 | — | About 焦點題 |
+| Title | TC Black | 48／60 | 32／44 | 段落標題 |
+| Question L | TC Black | 40／56 | — | About 排隊題 |
+| Menu | TC Black | — | 36／44 | 手機全螢幕選單 |
+| Question M | TC Black | 32／44 | 20／28 | 作品問句（卡片、浮層） |
+| Subtitle | TC Bold | 32／48 | 18／28 | Hero 副標 |
+| Heading | TC Black | 24／32 | 24／32 | 浮層章節、Career 技能欄 |
+| Node | TC Bold（hover Black 28） | 24 | 20 | Career 節點職稱 |
+| Lead | TC Bold | 24／36 | 18／28 | About 導言 |
+| Body L | TC Regular | 18／32 | 16／28 | About 答案 |
+| Body | TC Regular | 16／28 | 16／28 | 浮層內文 |
+| Body S | TC Regular | 16／24 | 16／24 | 卡片說明（最多 3 行）、浮層導言 |
+| Info | TC Medium | 18、16／24 | 16／24 | 聯絡資訊、浮層資訊表 |
+| Caption | TC Medium／Regular | 14／20 | 14／20 | 技能標籤、圖說（Medium）；補充說明（Regular） |
+| Small | TC Medium／Regular | 12／20 | 12／20 | 手機技能標籤、註記 |
+| Label | Mono Bold 18、Regular 16、Medium 16 | 18、16 | 18、16 | 卡片編號、[ THE QUESTION ]、技術標籤 |
+| Eyebrow | Mono Medium／Bold | 14／20 | 14／20 | 段落眉標、導覽列（Medium）；PORTFOLIO 2026、Q · WHY（Bold） |
+| Micro | Mono Bold／Medium | 12 | 12 | SCROLL、CV、資訊表標籤（Bold）；計數、手機段落標示（Medium） |
+| Logo | TC Black | 18 | 18 | IRENE CHENG●（字距 2px） |
+
+1200px 時兩個 Display 公式剛好接上（Hero 168px、Contact 125px），不會跳。
+
+### Mono 字距（四級）
+
+| 等級 | 值 | 用在 |
+| --- | --- | --- |
+| 無 | 0 | 計數、技術標籤 |
+| 小 | 0.08em | 日期、資訊表標籤、卡片編號 |
+| 中 | 0.16em | 眉標、[ THE QUESTION ]、章節標籤 |
+| 大 | 0.25em | SCROLL |
+
+### 間距與格線
+
+| 項目 | 桌機 | 手機（900px 以下） |
+| --- | --- | --- |
+| 格線 | 40px、#ECEBF2 1px | 24px |
+| 左右邊界 | 64px | 24px |
+| 格線透明度 | Hero 100%、About／Projects／Career 50%、Contact 60% | 桌機 × 0.6：Hero 60%、About／Projects／Career 30%、Contact 36% |
+| 全螢幕選單格線 | — | 比照背後頁面：Dark 36%、Light 30% |
+
+### 字體、字距與版面變數
+
+上方表格的數值在程式中對應的 CSS 變數；數值以 `_tokens.scss` 為準。
+
+| CSS 變數 | 值 | 用途 |
+| --- | --- | --- |
+| `--color-page-bg` | 預設 `--color-white`；`data-theme="dark"` 時 `--color-ink-950` | 段落底色（眉標框背景跟著它） |
+| `--font-sans` | "Noto Sans TC", sans-serif | 中文字體 |
+| `--font-mono` | "JetBrains Mono", monospace | Mono 字體 |
+| `--display-hero` | 手機 clamp(52px, 17vw, 168px)；1200px 以上 clamp(96px, 14vw, 210px) | Hero 大標 |
+| `--display-contact` | 手機 clamp(42px, 13.6vw, 125px)；1200px 以上 clamp(96px, 10.4vw, 150px) | Contact 大標 |
+| `--tracking-sm` | 0.08em | Mono 字距「小」 |
+| `--tracking-md` | 0.16em | Mono 字距「中」 |
+| `--tracking-lg` | 0.25em | Mono 字距「大」 |
+| `--grid-size` | 24px；900px 以上 40px | 方格紙格線間距 |
+| `--gutter` | 24px；900px 以上 64px | 全站左右邊界 |
+| `--tap-min` | 44px | 最小點擊範圍 |
+
+### 動態
+
+| Token | 值 | 用在 |
+| --- | --- | --- |
+| `--duration-fast` | 0.25s | 導覽列紅點彈出 |
+| `--duration-base` | 0.3s | hover、導覽列反轉、聯絡資訊 |
+| `--duration-slow` | 0.35s | About 大數字切換 |
+| `--duration-slower` | 0.4s | 答案展開 |
+| `--duration-brush` | 0.6s | 螢光筆刷出 |
+| `--ease-standard` | cubic-bezier(.2, .8, .2, 1) | 一般轉場 |
+| `--ease-pop` | cubic-bezier(.3, 1.6, .5, 1) | 紅點回彈 |
+
+`prefers-reduced-motion: reduce` 時所有 duration Token 改為 0ms；GSAP 動畫在 `gsap.matchMedia` 內同步關閉。
+
+### 圖層順序 z-index（建議值，待元件盤點確認）
+
+| Token | 值 | 用在 |
+| --- | --- | --- |
+| `--z-card-hover` | 10 | hover 的作品卡浮到最上 |
+| `--z-sticky` | 20 | About 大數字帶狀區 |
+| `--z-nav` | 100 | 導覽列 |
+| `--z-menu` | 150 | 手機全螢幕選單 |
+| `--z-overlay` | 200 | 作品浮層 |
+| `--z-lightbox` | 300 | 大圖檢視 |
+
+### 尺寸
+
+- 點擊範圍最少 44 × 44px；章節小圓點 24 × 24px（WCAG 2.2 最低標準），視覺 6px。
+- 眉標 L 形線：`box-shadow: 3px 3px 0 var(--color-signal)`，背景等於段落底色（白或墨紫），不能透明（透明時投影會變成文字形狀）。
+
+## 斷點與模式切換
+
+切換條件不只看寬度：作品長卷看輸入裝置，About 看空間（寬＋高），其他看寬度。寬度只決定排版與尺寸，不決定互動模式。
+
+| 條件 | Media query | 切換什麼 |
+| --- | --- | --- |
+| 寬 900px | `(min-width: 900px)` | 桌機導覽列 ↔ Mobile Nav；眉標斷行；格線 40 ↔ 24px；手機 hover 圖示常駐 |
+| 寬 1024px | `(min-width: 1024px)` | 作品浮層雙欄 Sheet ↔ 單欄全螢幕 |
+| 寬 1024px 且高 720px | `(min-width: 1024px) and (min-height: 720px)` | About 釘住版 ↔ 不釘住的聚光燈 |
+| 寬 1200px | `(min-width: 1200px)` | Hero、Contact 大標換成桌機公式（1200 時數值相同） |
+| 寬 1440px | `(min-width: 1440px)` | 作品浮層寬度 90vw → 75vw |
+| 有精細指標 | `(any-pointer: fine)` | 作品長卷：釘住模式 ↔ 滑動模式 |
+| 可 hover | `(hover: hover)` | 所有 hover 效果只在這裡生效 |
+| 減少動態 | `(prefers-reduced-motion: reduce)` | 動畫時間歸零、筆刷直接顯示、不漸變 |
+| 強制色彩 | `(forced-colors: active)` | 自訂控制項改回系統原生外觀 |
+
+- 寫法一律 mobile-first：預設寫手機，再用 `min-width` 往上加；斷點只能透過 mixin 使用，不直接寫數字。
+- 模式切換用 `gsap.matchMedia`：切換前記住目前第幾張，切換後回到同一張；iPad 接上或拔掉鍵盤時即時切換。不用 User Agent 判斷裝置。
+- 768–1199px 沿用手機排法，字級隨 vw 放大。
+
+## 跨段共用元件與規則
+
+每個元件在 Figma 都有對應的 Component，狀態名稱（State=…）直接對應程式的 `is-` class。
+
+| 元件 | 用在 | 狀態與規則 |
+| --- | --- | --- |
+| 桌機導覽列 | 900px 以上 | 目前段落：項目右側破曉紅橘小點 6px（`::after`，scale 0→1、0.25s、`--ease-pop`）＋文字加粗；Hero 時不標示。段落頂端超過畫面約 35% 才切換（IntersectionObserver）。捲動後固定頂端，白 90%＋模糊；Contact 段反轉成墨紫 90%，0.3s 過渡，由段落的 `data-theme="dark"` 觸發 |
+| Mobile Nav | 900px 以下 | State=Hero（完整 Logo、無段落標示）／Section（Logo 縮成 IRENE C.●，段落標示兩行、在「/」後換行，距 Logo `clamp(16px, 15vw, 56px)`）／Contact（深色）。左右邊界 24px；Spacer 填滿，右側按鈕永遠貼齊右邊 |
+| Mobile Menu | 900px 以下 | 永遠與背後頁面相反：一般段落 Dark、Contact 段 Light。× 與漢堡圖示同一位置；目前段落後方紅點；底部履歷按鈕與 Contact 桌機同款 |
+| 眉標 | 每段開頭 | Mono Medium 14、字距 16%；框背景＝段落底色，`box-shadow: 3px 3px 0 var(--color-signal)` 做出右、下 L 形線；手機在「—」處斷成兩行 |
+| Scroll Cue | Hero、About 右下 | 箭頭上下浮動 4px、2s 循環；hover 時停止浮動，箭頭與圓框變破曉紅橘、箭頭下移 4px；About 焦點在 Q3 時文字改為 NEXT |
+| Close Button | 作品浮層 | 桌機「× CLOSE」；手機只有 ×（Close Button / Icon），點擊範圍 44×44；hover／按下時框與文字變破曉紅橘 |
+| Carousel Counter | 作品長卷 | 「01 / N ━━● ━━━ →」，進度線末端不加直線；只有 →、不循環，最後一張 State=Last 變淡；拖曳中 State=Active，紅點 8→12px；感應區高 44px |
+| 下載圖示 | 導覽列 CV、選單、Contact 按鈕、Contact 手機第三列 | 全站下載履歷只用 Tabler download；「↓」只代表往下捲。hover 時圖示下移 2px |
+| Resume Button | Contact 桌機、全螢幕選單 | 白 2px 框、文字後接下載圖示；hover 時框、文字、圖示轉破曉紅橘 |
+| Project Card | 作品長卷 | 500×441（手機寬 min(260px, 72vw)、高度依內容）；hover 底色淡紫 #F3F2FB＋右上紅點、z-index 浮到最上層 |
+| Skill Chip | Career | Active=On 時刷螢光黃；其他技能降到 60% |
+
+### 共用狀態規則
+
+- **hover**：只寫在 `(hover: hover)` 裡；同一個樣式同時套用到 `:focus-visible`，鍵盤使用者也看得到回饋。
+- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。
+- **停用**：維持原配色，透明度 .45、游標 `not-allowed`，不變色、不位移。
+- **點擊範圍不足 44px**：用 `::before` 擴大感應區，不改變視覺大小。
+- **隱藏元素保留版位**：用 `visibility: hidden`，避免畫面跳動；固定預留區塊的高度，內容多寡不改變外框。
+
+### 無障礙
+
+- 裝飾性圖示（Tabler SVG、筆刷）加 `aria-hidden="true"`；有意義的圖片都寫 alt。
+- 進度線是 `role="slider"`：`aria-valuemin=1`、`aria-valuemax=N`、`aria-valuenow`、`aria-valuetext="作品 5 / 7"`；可 Tab 選到，方向鍵一次一張。
+- 浮層：開啟時焦點先到浮層本身，焦點鎖在浮層內；Esc 或點遮罩關閉；關閉後焦點回到原本那張卡片。大圖檢視按 Esc 只關大圖。
+- `(forced-colors: active)` 時自訂控制項改回系統原生外觀。
+- 對比：筆刷上的字固定是墨紫字配螢光黃底。
+
+## 各段規則
+
+每段只列重點與桌機、手機的差異；動畫細節、數值以 Figma 該段的 Notes 為準，互動邏輯見 `專案規格書.md`。
+
+### 00 Hero — QUESTION FIRST
+
+| 項目 | 桌機 | 手機（900px 以下） |
+| --- | --- | --- |
+| 標題 | 一行「QUESTION FIRST.」，clamp(96px, 14vw, 210px) | 兩行「QUESTION / FIRST.」靠左，clamp(52px, 17vw, 168px)，375 時約 64px |
+| 筆刷 | 斜跨標題，平衡版面比重（不是強調單字） | 斜跨兩行、左右出血，角度同桌機；寬高用 em 綁標題字級 |
+| 筆刷動畫 | SVG mask 的粗線以 stroke-dashoffset 從左下往右上畫出，0.6s ease-out；進站延遲 0.3s 播一次 | 同桌機；hover 重播只在 `(hover: hover)` |
+| 眉標 | 一行 | 在「—」斷成兩行（破折號 900px 以下隱藏、加 br） |
+| 副標 | 32／48 | 18／28，在逗號後換行，加 `text-wrap: pretty` |
+
+### 01 About — 思維模型
+
+| 項目 | 桌機（≥1024 且 ≥720 高） | 手機與其他 |
+| --- | --- | --- |
+| 結構 | 區塊 300vh、內容 sticky 100vh；0–33% Q1、34–66% Q2、67–100% Q3 | 不釘住，三題依序往下，答案一直存在 |
+| 漸變 | 答案用 SplitText 切行，該題前 1/3 逐行點亮、最後 1/4 逐行退回 30% | 依每行在畫面的位置：閱讀區（35–60%）全黑，上下 20% 內漸變到 30% |
+| 標籤 | ESSENCE 本質／DEPTH 底蘊／VALUE 價值，視為答案最後一行一起漸變 | 同左；與內文距離 40px |
+| 大題號 | 左欄「01 / 03」128px，換題時往上滑出、新數字由下滑入 0.35s | 底部 sticky 白底帶狀區 80px，背景是同一組 24px 格線 |
+| 題目標籤 | Q · WHY／WHAT／HOW，與 Career 三欄呼應 | 同左 |
+
+### 02a Projects — 橫向長卷
+
+| 項目 | 釘住模式（`any-pointer: fine`） | 滑動模式（只有觸控） |
+| --- | --- | --- |
+| 移動方式 | 頁面捲動推動卡片橫移 | `overflow-x: auto` + scroll-snap |
+| 出口 | 計數列第二行「NEXT → 職涯軌跡」可點 | 不顯示 NEXT 行 |
+| 散落 | 連續三張上／中／下各一、傾斜三級 | 基準線上下 ±12px 錯位 |
+| 卡片內容 | 說明最多 3 行（line-clamp）；問句不截斷 | 同左，問句 20px |
+
+### 02b Projects — 雜誌跨頁浮層
+
+| 項目 | 1024px 以上 | 1024px 以下 |
+| --- | --- | --- |
+| 版型 | 雙欄 Sheet：1024–1439 寬 90vw、1440 以上 75vw；背景是長卷 scale(.95)＋墨紫 55% 遮罩 | 單欄全螢幕，背景不壓暗 |
+| 章節導覽 | 左欄 sticky、右側直排小圓點 | 精簡頂列：分隔線以上與頁首一致，分隔線下一排章節小圓點靠右、點與線距 16px |
+| 內容順序 | 左：問句、導言、前往作品網站、資訊、封面圖；右：四段解題 | 標頭 → 問句 → 導言 → 前往作品網站 → 資訊 → 主視覺 → 四段解題 |
+| 圖片 | 每章 16:10、WebP、lazy、寫 alt；點小圖開大圖 | 全寬 16:10；成果圖改單欄 |
+
+### 03 Career — 職涯軌跡與技能
+
+| 項目 | 桌機 | 手機 |
+| --- | --- | --- |
+| 時間軸 | 橫向 5 個節點，最新在最左；hover 展開 | 直式手風琴，點了才展開，一次一個 |
+| 預設 | 停在最新的節點 | 展開最新的節點 |
+| 技能 | WHY／WHAT／HOW 三欄；hover 節點時它的技能刷黃，其他 60% | 展開的技能用紫黑細框、不刷黃；下方保留完整技能總表 |
+
+不放百分比熟練度條。
+
+### 04 Contact — 聯繫與履歷
+
+| 項目 | 桌機 | 手機 |
+| --- | --- | --- |
+| 底色 | 午夜墨紫，導覽列跟著反轉 | 同左（Mobile Nav State=Contact） |
+| 標題 | 「ANY QUESTION?」clamp(96px, 10.4vw, 150px) | 兩行，clamp(42px, 13.6vw, 125px)，375 時約 51px |
+| 聯絡資訊 | hover 錯開推：標籤右移 2px、數值右移 6px 轉橘紅並長出圖示 | 圖示一直顯示（`hover: none`） |
+| 履歷 | 大按鈕 Resume Button | 併入聯絡資訊第三列 RESUME |
+| 頁尾 | 版權上方兩格長橘紅短記號 80px；版權列垂直中心對齊 40px 格子中心 | 48px；BACK TO TOP 在版權上方三格、靠右；兩者對齊格子中心 |
+| 高度 | — | 至少一屏（`min-height: 100dvh`）：上組靠上、下組靠下、中間留白隨高度伸縮 |
+
+## CSS／SCSS 撰寫規範
+
+排版預設只用正常文件流、Grid、Flex 與 gap；定位與變形只能用在下方白名單，其他用途要事先批准。
+
+### 1. 禁用項目與白名單
+
+預設禁止：`position: absolute`／`relative`／`fixed`／`sticky`、`transform`（位移、旋轉、縮放、動畫）、負值 margin、`:nth-child()`、用計算式或人工偏移補位置。CSS 檔、行內樣式、偽元素、動畫與 JS 寫入的樣式都適用，不能換寫法規避。單純表達響應式尺寸或字級的計算（例如 clamp）不算補位置。
+
+已批准的白名單：
+
+| 用途 | 允許的寫法 | 位置 |
+| --- | --- | --- |
+| GSAP 動畫 | `transform`（由 GSAP 寫入） | 進場、筆刷、大數字切換、FLIP 開關浮層、Scroll Cue 浮動 |
+| 作品卡散落 | `transform: rotate()`、`translateY()` | 02a 作品卡 |
+| 浮層背景縮放 | `transform: scale(.95)` | 02b 背後的長卷 |
+| 筆刷疊層 | `position: relative`（容器）＋ `absolute`（筆刷） | Hero、Contact 標題、About 焦點題、Career 職稱 |
+| 黏住的區塊 | `position: sticky` | 導覽列、About 釘住版、About 手機大數字帶狀區、02b 左欄與精簡頂列 |
+| 全螢幕層 | `position: fixed` | 作品浮層、大圖檢視、手機全螢幕選單 |
+| 擴大點擊範圍 | `position: relative` ＋ `::before` 的 `absolute` | 進度線、章節小圓點等不足 44px 的控制項 |
+| 卡片 hover 浮起 | `position: relative` ＋ `z-index` | 02a hover 的作品卡 |
+
+白名單以外的使用，必須在一開始的修改提案中逐項寫明（流程見 `VIBE_CODING_RULES.md` 第 10.1 節）：
+
+1. 使用位置：檔案、元件或選擇器、使用情境。
+2. 寫法與用途：用什麼寫法、達成什麼效果、影響範圍。
+3. 必要性：為什麼一定要用；評估過哪些替代方案、各自為何不行。「比較方便」「常見做法」不算理由。
+4. 取捨與驗證：對排版、不同螢幕、操作的影響，以及怎麼驗證。
+
+明確批准後才能用在該位置與範圍，並同步加入上表。
+
+### 2. 權重與覆蓋
+
+- **完全禁止 `!important`**，沒有例外；以正確的選擇器、狀態 class 與順序處理優先權。GSAP 寫在 inline style，`!important` 會讓動畫失效。
+- reduced-motion 不用 `!important`：在 media query 裡把 duration Token 改成 0ms。
+- 不用 ID 選擇器寫樣式；SCSS 巢狀最多 3 層。
+
+### 3. 命名（BEM）
+
+- 元件根 class 用元件名：`.project-card`；元素：`.project-card__title`；修飾符：`.button--primary`。
+- 狀態用 `is-`／`has-`：`.is-active`、`.is-last`，直接對應 Figma 的 State 名稱。
+- 主題用 data 屬性：`data-theme="dark"`。
+- 按鈕修飾符的種類等元件盤點後再定，不新增意思重疊的分類。
+
+### 4. Token
+
+- 顏色、字級、間距、時間、z-index 都從 Token 來；Token 檔以外不出現色碼與秒數。
+- 色彩與間距用 CSS 變數（可在執行時切換，例如深色導覽列）；斷點用 SCSS 變數與 mixin（CSS 變數不能寫在 media query 裡）。
+- 需要新顏色先討論確認；不新增近似色，不任意替換既有色彩語意。
+
+### 5. 單位
+
+- 讀的文字用 rem（尊重使用者的瀏覽器預設字級）；Hero、Contact 大標與 About 大題號用 px 的 clamp，避免撐破版面。
+- 包住文字的東西尺寸跟著文字走：按鈕、標籤的內距用 em，不寫死寬高。
+- 邊框、格線、版面邊界、圖示視覺尺寸用 px；行高用 4 的倍數 px 或不加單位。
+- 手機全螢幕高度用 `dvh`，不用 `vh`。
+
+### 6. 版面與文字
+
+- 全域 `box-sizing: border-box`。
+- 容器不設固定高度或最小高度，由內容撐開（Contact 的 `min-height: 100dvh` 是設計要求）。
+- 中文自然折行；英文在單字間折行；只有超長網址才在字元間斷行（`overflow-wrap: anywhere`）；不出現水平捲軸。
+- 隱藏但要保留版位時用 `visibility: hidden`；避免內容多寡改變外框造成畫面跳動。
+
+### 7. 響應式
+
+- Mobile-first，用 `min-width` 往上加；斷點與功能查詢（hover、pointer、reduced-motion）只能用 mixin。
+- hover 效果包在 `(hover: hover)` 裡，避免手機點一下後卡在 hover 狀態。
+
+### 8. 動畫
+
+- 只動 `transform` 與 `opacity`；例外是筆刷的 `stroke-dashoffset` 與遮罩。
+- 同一個屬性只由一方控制：GSAP 在動的屬性，CSS 不寫 `transition`。
+- 每個動畫都有 reduced-motion 版本；`will-change` 只在動畫進行中加上。
+
+### 9. 無障礙與內容安全
+
+- 不能只寫 `outline: none`，要換成自己的 `:focus-visible` 樣式；hover 樣式同時套用到 `:focus-visible`。
+- 裝飾性圖示 `aria-hidden="true"`；`(forced-colors: active)` 時自訂控制項改回原生外觀。
+- 資料一律用 Vue 文字插值顯示，不用 `v-html`。
+
+### 10. 檔案結構
+
+- 元件樣式寫在各自的 `<style scoped>`；`:deep()` 只在必要時使用。
+- 全站樣式集中在 `src/styles/`：`_tokens.scss`、`_breakpoints.scss`、`_reset.scss`、`_typography.scss`、`main.scss`；斷點 mixin 由 Vite 的 `additionalData` 自動注入元件樣式。
+
+### 11. 用工具守規則：Stylelint
+
+Stylelint 在存檔時逐行檢查 CSS，違規處直接在 VS Code 標紅。檢查項目：禁止 `!important`、禁止 ID 選擇器、巢狀最多 3 層、Token 檔以外禁止色碼、BEM 命名格式。GitHub Actions 部署前先跑一次，不合規則就不部署。設定檔為專案根目錄的 `.stylelintrc.json`。

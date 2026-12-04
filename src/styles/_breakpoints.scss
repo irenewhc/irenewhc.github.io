@@ -1,0 +1,33 @@
+// 斷點與功能查詢 mixin：斷點只能透過這裡使用，不直接寫數字（DESIGN.md「斷點與模式切換」）
+@use "sass:map";
+
+$breakpoints: (
+  nav: 900px, // 桌機導覽列、格線 40px
+  sheet: 1024px, // 作品浮層雙欄
+  display: 1200px, // 大標換桌機公式
+  wide: 1440px, // 浮層 75vw
+);
+
+@mixin mq($name) {
+  @media (min-width: map.get($breakpoints, $name)) { @content; }
+}
+
+@mixin about-pinned {
+  @media (min-width: 1024px) and (min-height: 720px) { @content; }
+}
+
+@mixin hover {
+  @media (hover: hover) { @content; }
+}
+
+@mixin fine-pointer {
+  @media (any-pointer: fine) { @content; }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) { @content; }
+}
+
+@mixin forced-colors {
+  @media (forced-colors: active) { @content; }
+}

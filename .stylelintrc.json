@@ -1,0 +1,30 @@
+{
+  "extends": [
+    "stylelint-config-standard-scss",
+    "stylelint-config-recommended-vue/scss"
+  ],
+  "rules": {
+    "declaration-no-important": true,
+    "selector-max-id": 0,
+    "max-nesting-depth": 3,
+    "color-no-hex": true,
+    "color-named": "never",
+    "selector-class-pattern": [
+      "^([a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?|(is|has)-[a-z0-9-]+)$",
+      {
+        "message": "請用 BEM（block__element--modifier）或 is-／has- 狀態 class"
+      }
+    ],
+    "media-feature-range-notation": "prefix"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/styles/_tokens.scss"
+      ],
+      "rules": {
+        "color-no-hex": null
+      }
+    }
+  ]
+}

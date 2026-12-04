@@ -1,0 +1,10 @@
+// 全站文字基礎：字體、內文顏色、折行規則（字級表見 DESIGN.md）
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--color-purple-900);
+  background-color: var(--color-white);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
