@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-05）
+狀態：☑️ 已完成（2026-12-05）（✅ 已批准：Irene，2026-12-05）
 
 ## 批准範圍
 
@@ -103,8 +103,8 @@
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-05（QF `4fc9196`）
+- 指令結果：`lint:css` 無錯誤；`test` 3 檔 38 項通過；`build` 成功，產生首頁與三個作品頁。
+- 受影響的畫面：無。`src/` 中尚無檔案使用 `useMotion`。瀏覽器行為未驗證，依本工作單移交 05（`isMatched` 另於 03）。
+- 重複實作：無。`matchMedia`、`registerPlugin` 只在 `useMotion.js`；`BASE_URL` 只在 `src/main.js`（Router base，合理）；`scrollTo`、`IntersectionObserver`、`keydown` 未出現；沒有其他檔案讀取動態 Token。
+- 文件：`專案規格書.md` §4.1、§7 盤點（`useMotion`）、§9 版本紀錄 0.0.10（工作單 01）皆已包含。
