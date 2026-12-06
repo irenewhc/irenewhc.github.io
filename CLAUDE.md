@@ -174,7 +174,7 @@
 
 ## 程式結構與註解
 
-- 資料夾：`src/pages`（頁面）、`src/sections`（各段：Hero、About…）、`src/components`（跨段共用元件）、`src/composables`（共用邏輯，會用到 Vue 響應式或生命週期）、`src/utils`（不依賴 Vue 的純函式）、`src/stores`（Pinia）、`src/data`（projects.js、career.js）、`src/styles`（全站樣式）。
+- 資料夾：`src/pages`（頁面）、`src/sections`（各段：Hero、About…）、`src/components`（跨段共用元件）、`src/composables`（共用邏輯，會用到 Vue 響應式、生命週期，或使用其他 composable）、`src/utils`（不依賴 Vue 的純函式）、`src/stores`（Pinia）、`src/data`（projects.js、career.js）、`src/styles`（全站樣式）。
 - 每個元件、composable、utils、store 檔案開頭以中文註解說明用途與主要責任；新增函式附中文用途說明，涉及副作用或重要限制時一併說明。
 - 元件的 class 用 BEM，根 class 等於元件名稱（kebab-case）；狀態用 `is-`／`has-`，對應 Figma 的 State 名稱。
 - 資料一律用 Vue 文字插值顯示，不使用 `v-html`。

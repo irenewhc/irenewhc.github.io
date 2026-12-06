@@ -1,5 +1,6 @@
 // 專屬寫法檢查：某些寫法只能出現在指定的共用程式檔案，其他檔案出現即失敗。
-// 純文字比對，註解中出現也算；掃描 src/ 下所有 .js、.vue（*.test.js 除外）。
+// 預設為純文字比對，註解中出現也算；單列可加 wholeWord: true 改為完整單字比對
+// （寫法後面緊接英文字母、數字或底線時不算，例如 scrollTo 不會誤擋 scrollTop）。掃描 src/ 下所有 .js、.vue、.scss（*.test.js 除外）。
 // 之後的共用工作單，往下方 EXCLUSIVE_PATTERNS 清單新增列。
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
@@ -8,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
-// 清單：寫法 → 允許出現的檔案 → 應改用什麼
+// 清單：寫法 → 允許出現的檔案 → 應改用什麼（wholeWord 選填，預設純文字比對）
 const EXCLUSIVE_PATTERNS = [
   {
     pattern: 'matchMedia',
@@ -55,23 +56,54 @@ const EXCLUSIVE_PATTERNS = [
     allowed: [],
     useInstead: 'index.html 已加上 has-js，src/ 內不需要再寫',
   },
+  {
+    pattern: 'ScrollToPlugin',
+    allowed: ['src/composables/useMotion.js'],
+    useInstead: '外掛已註冊，透過 smoothScroll 使用',
+  },
+  {
+    pattern: 'scrollTo',
+    wholeWord: true,
+    allowed: ['src/composables/smoothScroll.js'],
+    useInstead: 'smoothScroll（含 window.scrollTo、元素的 scrollTo、GSAP 的 scrollTo）',
+  },
+  {
+    pattern: 'scrollIntoView',
+    allowed: [],
+    useInstead: 'smoothScroll',
+  },
+  {
+    pattern: 'scroll-behavior',
+    allowed: [],
+    useInstead: 'smoothScroll',
+  },
 ]
 
-// 遞迴列出資料夾內的 .js、.vue 檔（不含 *.test.js），回傳相對於專案根目錄的路徑（以 / 分隔）
+// 建立單列的比對函式：wholeWord 時要求寫法後面不是英文字母、數字或底線；否則純文字比對
+function matcherOf({ pattern, wholeWord }) {
+  if (!wholeWord) return (line) => line.includes(pattern)
+  const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const regex = new RegExp(`${escaped}(?![A-Za-z0-9_])`)
+  return (line) => regex.test(line)
+}
+
+// 遞迴列出資料夾內的 .js、.vue、.scss 檔（不含 *.test.js），回傳相對於專案根目錄的路徑（以 / 分隔）
 function sourceFiles(dir) {
   const abs = join(root, dir)
   if (!existsSync(abs)) return []
   return readdirSync(abs, { withFileTypes: true }).flatMap((e) => {
     const p = `${dir}/${e.name}`
     if (e.isDirectory()) return sourceFiles(p)
-    return /\.(vue|js)$/.test(e.name) && !e.name.endsWith('.test.js') ? [p] : []
+    return /\.(vue|js|scss)$/.test(e.name) && !e.name.endsWith('.test.js') ? [p] : []
   })
 }
 
 describe('專屬寫法只能出現在指定的共用程式', () => {
   const files = sourceFiles('src')
 
-  for (const { pattern, allowed, useInstead } of EXCLUSIVE_PATTERNS) {
+  for (const entry of EXCLUSIVE_PATTERNS) {
+    const { pattern, allowed, useInstead } = entry
+    const matches = matcherOf(entry)
     it(`「${pattern}」只能出現在 ${allowed.join('、')}`, () => {
       const violations = []
       for (const file of files) {
@@ -79,7 +111,7 @@ describe('專屬寫法只能出現在指定的共用程式', () => {
         readFileSync(join(root, file), 'utf-8')
           .split('\n')
           .forEach((line, i) => {
-            if (line.includes(pattern)) {
+            if (matches(line)) {
               violations.push(`寫法「${pattern}」出現在 ${file}:${i + 1}，應改用：${useInstead}`)
             }
           })

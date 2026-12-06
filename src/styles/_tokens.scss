@@ -35,8 +35,12 @@
   --duration-slower: 400ms;
   --duration-brush: 600ms;
   --duration-brush-delay: 300ms;
+  --duration-scroll-base: 400ms;
+  --duration-scroll-per-screen: 120ms;
+  --duration-scroll-max: 1800ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --ease-scroll: cubic-bezier(0.49, 0.28, 0.3, 1);
 
   // 圖層（建議值，待元件盤點確認）
   --z-card-hover: 10;
@@ -63,6 +67,9 @@
     --duration-slower: 0ms;
     --duration-brush: 0ms;
     --duration-brush-delay: 0ms;
+    --duration-scroll-base: 0ms;
+    --duration-scroll-per-screen: 0ms;
+    --duration-scroll-max: 0ms;
   }
 }
 

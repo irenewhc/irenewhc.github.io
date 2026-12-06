@@ -175,8 +175,12 @@
 | `--duration-slower` | 0.4s | 答案展開 |
 | `--duration-brush` | 0.6s | 螢光筆刷出 |
 | `--duration-brush-delay` | 0.3s | Hero 進站後等待多久才開始刷筆刷 |
+| `--duration-scroll-base` | 0.4s | 平滑捲動的基本時間（距離 0 時） |
+| `--duration-scroll-per-screen` | 0.12s | 平滑捲動每多一個畫面增加的時間 |
+| `--duration-scroll-max` | 1.8s | 平滑捲動的最長時間 |
 | `--ease-standard` | cubic-bezier(.2, .8, .2, 1) | 一般轉場 |
 | `--ease-pop` | cubic-bezier(.3, 1.6, .5, 1) | 紅點回彈 |
+| `--ease-scroll` | cubic-bezier(.49, .28, .3, 1) | 平滑捲動（`--ease-standard` 與頭尾都慢曲線混合 65%） |
 
 `prefers-reduced-motion: reduce` 時所有 duration Token 改為 0ms；GSAP 動畫在 `gsap.matchMedia` 內同步關閉。
 
@@ -238,7 +242,7 @@
 ### 共用狀態規則
 
 - **hover**：只寫在 `(hover: hover)` 裡；同一個樣式同時套用到 `:focus-visible`，鍵盤使用者也看得到回饋。
-- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。例外：履歷下載入口（Resume Button、Contact 第三列、CV 小按鈕）聚焦時只變破曉紅橘、外框透明，不顯示焦點框（03，2026-12-06 使用者決定）。
+- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。例外：履歷下載入口（Resume Button、Contact 第三列、CV 小按鈕）聚焦時只變破曉紅橘、外框透明，不顯示焦點框（03，2026-12-06 使用者決定）。例外：平滑捲動到達後被聚焦的目的地（段落、章節，由 `smoothScroll` 加上 `data-scroll-target`）不顯示焦點框；它只是位置標記、不是可操作的控制項，規則寫在 `_reset.scss`（04，2026-12-06 使用者批准）。
 - **停用**：維持原配色，透明度 .45、游標 `not-allowed`，不變色、不位移。
 - **點擊範圍不足 44px**：用 `::before` 擴大感應區，不改變視覺大小。
 - **隱藏元素保留版位**：用 `visibility: hidden`，避免畫面跳動；固定預留區塊的高度，內容多寡不改變外框。
@@ -396,7 +400,7 @@
 
 ### 9. 無障礙與內容安全
 
-- 不能只寫 `outline: none`，要換成自己的 `:focus-visible` 樣式；hover 樣式同時套用到 `:focus-visible`。
+- 不能只寫 `outline: none`，要換成自己的 `:focus-visible` 樣式；hover 樣式同時套用到 `:focus-visible`。例外見〈共用狀態規則〉的焦點框一項（平滑捲動的目的地）。
 - 裝飾性圖示 `aria-hidden="true"`；`(forced-colors: active)` 時自訂控制項改回原生外觀。
 - 資料一律用 Vue 文字插值顯示，不用 `v-html`。
 
