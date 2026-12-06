@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-06）
+狀態：☑️ 已完成（2026-12-06）（✅ 已批准：Irene，2026-12-06）
 
 > 本工作單原預定編號 05。開工時依「實際編號依建檔順序」改為 02，原 02 paths、03 scroll、04 section-shell 依序改為 03、04、05（見 `開發規劃.md`）。
 
@@ -156,8 +156,8 @@
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-06（QF `63b6e1d`）
+- 指令結果：`lint:css` 無錯誤；`test` 4 檔 49 項通過；`build` 成功，產生首頁與三個作品頁，`dist` 內沒有 `dev`，`dist/index.html` 含 `has-js`。
+- 受影響的畫面：首頁仍為占位，`HomePage.vue`、`App.vue`、`main.js` 未改動；開發用路由只在 dev 存在。使用 `useMotion` 的只有 `HighlighterBrush.vue`、`DevBrushPage.vue`，皆只透過 `useMotion`、`duration`、`ease`。瀏覽器行為已於任務驗收時由使用者在 `/dev/brush/` 確認；關閉 JS 的情況移交 09。
+- 重複實作：無。`matchMedia`、`registerPlugin`、`CustomEase`、讀取 `--duration-`／`--ease-` 只在 `useMotion.js`；`stroke-dashoffset`／`strokeDashoffset` 只在 `HighlighterBrush.vue`；`documentElement.classList` 只在 `index.html`；`BASE_URL` 只在 `main.js`（Router base）；`scrollTo`、`IntersectionObserver`、`keydown` 未出現。測試頁字級用 px（對齊 Figma，只在 dev 存在），記錄不列為問題。
+- 文件：`專案規格書.md` §4.2、§7 盤點（`HighlighterBrush`、`DevBrushPage`）、§9 版本紀錄 0.0.11（工作單 02）皆已包含；重新編號（`開發規劃.md`、`待辦清單.md`、`工作單/01`、`CLAUDE.md` 範例）一致，無舊編號殘留。
