@@ -38,7 +38,7 @@ describe('① 盤點表與實際檔案一致', () => {
   const listed = rows.map((r) => (r[3] ?? '').replace(/`/g, ''))
   const actual = [
     'src/App.vue',
-    ...['pages', 'sections', 'components', 'composables', 'stores'].flatMap((d) => sourceFiles(`src/${d}`)),
+    ...['pages', 'sections', 'components', 'composables', 'stores', 'utils'].flatMap((d) => sourceFiles(`src/${d}`)),
   ].map((p) => relative('.', p).split('\\').join('/'))
 
   it('每個元件、composable、store 都列在盤點表', () => {

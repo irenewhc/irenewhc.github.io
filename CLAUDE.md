@@ -106,7 +106,7 @@
 - [ ] 固定回歸通過後，除新實際差異、新失敗或具體未解關注外，沒有反覆擴大或重跑驗證
 - [ ] 程式有變更時，已執行 `npm run lint:css`、`npm run test` 與 `npm run build` 且通過；僅改文件時已執行 `npm run test`；無法執行時已列為未驗證並提供本機指令
 - [ ] 已完成文件同步檢查（程式檢查與 AI 判讀）
-- [ ] 新增或調整的元件、composable、store 已有中文註解，並同步列入規格書盤點
+- [ ] 新增或調整的元件、composable、utils、store 已有中文註解，並同步列入規格書盤點
 - [ ] 已回報修改與驗證結果
 
 ## 分工：主 Agent、實作 Agent、驗收 Agent
@@ -164,6 +164,8 @@
 
 - 程式中與網址開頭相關的地方，一律從 `import.meta.env.BASE_URL` 取得，不寫死 `/`：Router、圖片、PDF 履歷、og:image 完整網址。
 - 目的：日後若改用 `帳號.github.io/repo名稱/`，只需改 `vite.config.js` 的 `base` 一行。
+- 檔案放置：網址要給網站以外的人或程式用的（履歷 PDF、og:image、作品圖片）放 `public/`，網址由 `src/utils/paths.js` 的 `publicUrl()` 組出；只有網站自己的元件用的（例如筆刷 SVG）放 `src/assets/`，以 `import` 取得（Vite 自動處理 base）。
+- `BASE_URL` 只出現在 `src/utils/paths.js` 與 `src/main.js`（Router base）；履歷的網址與存檔名一律從 `paths.js` 的 `resume` 取得（專屬寫法檢查）。
 
 ## 只在瀏覽器執行的程式
 
@@ -172,11 +174,11 @@
 
 ## 程式結構與註解
 
-- 資料夾：`src/pages`（頁面）、`src/sections`（各段：Hero、About…）、`src/components`（跨段共用元件）、`src/composables`（共用邏輯）、`src/stores`（Pinia）、`src/data`（projects.js、career.js）、`src/styles`（全站樣式）。
-- 每個元件、composable、store 檔案開頭以中文註解說明用途與主要責任；新增函式附中文用途說明，涉及副作用或重要限制時一併說明。
+- 資料夾：`src/pages`（頁面）、`src/sections`（各段：Hero、About…）、`src/components`（跨段共用元件）、`src/composables`（共用邏輯，會用到 Vue 響應式或生命週期）、`src/utils`（不依賴 Vue 的純函式）、`src/stores`（Pinia）、`src/data`（projects.js、career.js）、`src/styles`（全站樣式）。
+- 每個元件、composable、utils、store 檔案開頭以中文註解說明用途與主要責任；新增函式附中文用途說明，涉及副作用或重要限制時一併說明。
 - 元件的 class 用 BEM，根 class 等於元件名稱（kebab-case）；狀態用 `is-`／`has-`，對應 Figma 的 State 名稱。
 - 資料一律用 Vue 文字插值顯示，不使用 `v-html`。
-- 新增或調整元件、composable、store 時，同步更新 `專案規格書.md` 的盤點表。
+- 新增或調整元件、composable、utils、store 時，同步更新 `專案規格書.md` 的盤點表。
 
 ## 驗證
 
@@ -210,7 +212,7 @@
 
 **程式檢查**（`tests/docs-sync.test.js`，隨 `npm run test` 執行）
 
-1. 盤點表：`src/App.vue` 及 `src/` 下 pages、sections、components、composables、stores 的每個檔案都列在 `專案規格書.md` 盤點表；表上的檔案都存在。
+1. 盤點表：`src/App.vue` 及 `src/` 下 pages、sections、components、composables、utils、stores 的每個檔案都列在 `專案規格書.md` 盤點表；表上的檔案都存在。
 2. Token：`_tokens.scss` 的變數與 `DESIGN.md` 以反引號寫出的變數名稱完全一致。
 3. 版本紀錄：變更欄以【功能】【修正】【規範】【內容】開頭；工作單欄為「—」或存在的工作單編號。
 4. 工作單：狀態為「☑️ 已完成」者，實作回報三欄皆已填寫。

@@ -30,7 +30,7 @@
 | Project Card | `2:43` | | |
 | Carousel Counter | `88:1215` | | |
 | Close Button／圖示版 | `5:131`／`95:805` | | |
-| Resume Button | `5:400` | | |
+| Resume Button | `5:400`（Default `5:390`、Hover `5:395`） | 選單內深 `79:843`、淺 `79:870` | |
 | Live Site Link | `39:497` | | |
 | Skill Chip | `2:18` | | |
 | 螢光筆刷 | 大斜刷 Hero `10:159`、Contact `17:1251`（同一種筆觸，角度 34.9° 與 29.9°）、About `11:242`、Project（浮層）`17:1039`；Career 桌機 `51:336` 圖形遺失 | Career `63:742` | 各段註解 |
@@ -229,8 +229,8 @@
 | Scroll Cue | Hero、About 右下 | 箭頭上下浮動 4px、2s 循環；hover 時停止浮動，箭頭與圓框變破曉紅橘、箭頭下移 4px；About 焦點在 Q3 時文字改為 NEXT |
 | Close Button | 作品浮層 | 桌機「× CLOSE」；手機只有 ×（Close Button / Icon），點擊範圍 44×44；hover／按下時框與文字變破曉紅橘 |
 | Carousel Counter | 作品長卷 | 「01 / N ━━● ━━━ →」，進度線末端不加直線；只有 →、不循環，最後一張 State=Last 變淡；拖曳中 State=Active，紅點 8→12px；感應區高 44px |
-| 下載圖示 | 導覽列 CV、選單、Contact 按鈕、Contact 手機第三列 | 全站下載履歷只用 Tabler download；「↓」只代表往下捲。hover 時圖示下移 2px |
-| Resume Button | Contact 桌機、全螢幕選單 | 白 2px 框、文字後接下載圖示；hover 時框、文字、圖示轉破曉紅橘 |
+| 下載圖示（`DownloadIcon`） | 桌機導覽列 CV、手機導覽列 CV、選單、Contact 按鈕、Contact 手機第三列 | 全站下載履歷只用 Tabler download（線寬為尺寸 × 0.075，24 單位時 1.8）；「↓」只代表往下捲。顏色跟著文字；大小由放的地方以元件變數 --download-icon-size 設定（不是 Token；Figma：手機 CV 10、桌機 CV 13、Contact 第三列 16、選單按鈕 35、大按鈕 41px）。放在連結裡時，連結 hover／聚焦圖示瞬間下移 2px，移開時以 `--duration-fast`、`--ease-standard` 滑回 |
+| Resume Button（`ResumeButton`） | Contact 桌機、全螢幕選單 | 「下載履歷」＋小字「PDF · 年份」＋下載圖示。900px 以上大：寬包住內容、至少 416px、高 96、框 2px、標題 Noto Sans TC Black 24、圖示 41；以下小：撐滿寬度、高 72、框 1.5px、標題 Bold 18、圖示 35；小字皆為 Mono Medium 12、`--tracking-sm`。配色依所在區塊：`data-theme="dark"` 時框、標題、圖示白、小字 `--color-purple-300`；否則 `--color-ink-950`、小字 `--color-purple-800`。hover／聚焦時框、標題、圖示瞬間轉破曉紅橘（小字不變），移開時以 `--duration-fast`、`--ease-standard` 變回；深淺相同。聚焦不顯示瀏覽器預設外框，以變紅橘表示；外框改為透明，讓 Windows 高對比模式仍看得到。大尺寸寬度包住內容、不被容器拉寬 |
 | Project Card | 作品長卷 | 500×441（手機寬 min(260px, 72vw)、高度依內容）；hover 底色淡紫 #F3F2FB＋右上紅點、z-index 浮到最上層 |
 | Skill Chip | Career | Active=On 時刷螢光黃；其他技能降到 60% |
 | 螢光筆刷（`HighlighterBrush`） | Hero、Contact 標題、About 焦點題、Career 職稱、作品浮層問句 | 四種筆觸、五個圖形檔：大斜刷（Hero、Contact 各一個角度）、About、Career、Project，圖形檔在 `src/assets/brush/`；Figma 擺放對照見 `工作單/02-shared-brush.md`；疊層與「畫」的動作在元件內，各段決定觸發；位置與大小只用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定；有 JS 時開頁一律先是未畫（含減少動態），沒有 JS 時直接完整 |
@@ -238,7 +238,7 @@
 ### 共用狀態規則
 
 - **hover**：只寫在 `(hover: hover)` 裡；同一個樣式同時套用到 `:focus-visible`，鍵盤使用者也看得到回饋。
-- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。
+- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。例外：履歷下載入口（Resume Button、Contact 第三列、CV 小按鈕）聚焦時只變破曉紅橘、外框透明，不顯示焦點框（03，2026-12-06 使用者決定）。
 - **停用**：維持原配色，透明度 .45、游標 `not-allowed`，不變色、不位移。
 - **點擊範圍不足 44px**：用 `::before` 擴大感應區，不改變視覺大小。
 - **隱藏元素保留版位**：用 `visibility: hidden`，避免畫面跳動；固定預留區塊的高度，內容多寡不改變外框。
@@ -338,6 +338,8 @@
 | 全螢幕層 | `position: fixed` | 作品浮層、大圖檢視、手機全螢幕選單 |
 | 擴大點擊範圍 | `position: relative` ＋ `::before` 的 `absolute` | 進度線、章節小圓點等不足 44px 的控制項 |
 | 卡片 hover 浮起 | `position: relative` ＋ `z-index` | 02a hover 的作品卡 |
+| 下載圖示下移 | `transform: translateY(2px)`；移開時 `transform` 過渡（`--duration-fast`） | `DownloadIcon`：外層連結 hover／聚焦時（03，2026-12-06 批准） |
+| 履歷入口移開時變回原色 | 只在離開 hover／聚焦時對 `color`、`border-color` 加過渡（`--duration-fast`、`--ease-standard`）；移進去瞬間 | 履歷下載入口：Resume Button（03）、Contact 第三列（11）、CV 小按鈕（12）（03，2026-12-06 批准） |
 
 白名單以外的使用，必須在一開始的修改提案中逐項寫明（沒有例外時也要寫明「本次不使用禁用 CSS／補位置方式」）：
 
@@ -388,7 +390,7 @@
 
 ### 8. 動畫
 
-- 只動 `transform` 與 `opacity`；例外是筆刷的 `stroke-dashoffset` 與遮罩。
+- 只動 `transform` 與 `opacity`；例外是筆刷的 `stroke-dashoffset` 與遮罩，以及履歷下載入口移開時的顏色過渡（見白名單）。
 - 同一個屬性只由一方控制：GSAP 在動的屬性，CSS 不寫 `transition`。
 - 每個動畫都有 reduced-motion 版本；`will-change` 只在動畫進行中加上。
 

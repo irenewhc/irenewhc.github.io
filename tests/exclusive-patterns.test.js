@@ -36,6 +36,21 @@ const EXCLUSIVE_PATTERNS = [
     useInstead: 'HighlighterBrush 的 draw／show／hide／setProgress',
   },
   {
+    pattern: 'BASE_URL',
+    allowed: ['src/utils/paths.js', 'src/main.js'],
+    useInstead: 'publicUrl()（src/main.js 的 Router base 為 Vite 標準寫法，例外）',
+  },
+  {
+    pattern: 'cv.pdf',
+    allowed: ['src/utils/paths.js'],
+    useInstead: 'resume.url',
+  },
+  {
+    pattern: 'IreneCheng_CV',
+    allowed: ['src/utils/paths.js'],
+    useInstead: 'resume.downloadName',
+  },
+  {
     pattern: 'documentElement.classList',
     allowed: [],
     useInstead: 'index.html 已加上 has-js，src/ 內不需要再寫',
