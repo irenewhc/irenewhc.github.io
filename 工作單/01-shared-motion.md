@@ -87,8 +87,8 @@
 - [ ] `npm run lint:css`、`npm run test`、`npm run build` 通過（build 證明建置時不會執行 GSAP）
 - [ ] 桌機 1440、手機 375 截圖對照 Figma：不適用（無畫面）
 - [ ] 鍵盤操作與 `:focus-visible`：不適用（無畫面）
-- [ ] `prefers-reduced-motion`：自動測試涵蓋查詢字串；瀏覽器行為**未驗證，移交 05**
-- [ ] 瀏覽器行為（註冊外掛、依條件建立與重建、只重跑挑選的條件、讀 Token）**未驗證，移交 05**（`isMatched` 另於 03 驗證；`aboutPinned`、`finePointer` 於 13 與 Projects 驗證）
+- [ ] `prefers-reduced-motion`：自動測試涵蓋查詢字串；瀏覽器行為**未驗證，移交 02（原預定 05）**
+- [ ] 瀏覽器行為（註冊外掛、依條件建立與重建、只重跑挑選的條件、讀 Token）**未驗證，移交 02（原預定 05）**（`isMatched` 另於 04（原預定 03）驗證；`aboutPinned`、`finePointer` 於 13 與 Projects 驗證）
 - [ ] `src/` 內除 `useMotion.js` 外沒有出現三個專屬寫法
 - [ ] 只註冊四個外掛
 - [ ] 新增的 composable 與測試已有中文註解（盤點表由主 Agent 更新）
@@ -98,13 +98,13 @@
 ## 實作回報（實作 Agent 填寫）
 
 - 修改了什麼：新增 `useMotion.js`（`useMotion`、`isMatched`、`duration`、`ease`，測試用 `MOTION_QUERIES`、`toSeconds`）、`tests/exclusive-patterns.test.js`、`tests/use-motion.test.js`。實作判斷兩處：額外登記永遠成立的 `_base: 'all'` 查詢，讓挑選的條件全不成立時 setup 仍執行（GSAP 預設不執行；用保留鍵 `all` 會多餘重跑）；CustomEase 不接受 `cubic-bezier()` 字串，改傳四個數字。主 Agent 已讀 GSAP 原始碼確認。
-- 驗證結果：實作 Agent 無法執行 npm，lint／test／build 待使用者在 Mac 執行；靜態檢查：`src/` 內三個專屬寫法只出現在 `useMotion.js`。瀏覽器行為未驗證，移交 05。
+- 驗證結果：實作 Agent 無法執行 npm，lint／test／build 待使用者在 Mac 執行；靜態檢查：`src/` 內三個專屬寫法只出現在 `useMotion.js`。瀏覽器行為未驗證，移交 02（原預定 05）。
 - 未解決／需主 Agent 確認：Node 環境載入 GSAP 外掛未實測（原始碼頂層有 `typeof window` 保護）；`ease('pop')` 的 y 值 1.6 超出 0–1，曲線未在瀏覽器確認。
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
 - 日期：2026-12-05（QF `4fc9196`）
 - 指令結果：`lint:css` 無錯誤；`test` 3 檔 38 項通過；`build` 成功，產生首頁與三個作品頁。
-- 受影響的畫面：無。`src/` 中尚無檔案使用 `useMotion`。瀏覽器行為未驗證，依本工作單移交 05（`isMatched` 另於 03）。
+- 受影響的畫面：無。`src/` 中尚無檔案使用 `useMotion`。瀏覽器行為未驗證，依本工作單移交 02（原預定 05）（`isMatched` 另於 04（原預定 03））。
 - 重複實作：無。`matchMedia`、`registerPlugin` 只在 `useMotion.js`；`BASE_URL` 只在 `src/main.js`（Router base，合理）；`scrollTo`、`IntersectionObserver`、`keydown` 未出現；沒有其他檔案讀取動態 Token。
 - 文件：`專案規格書.md` §4.1、§7 盤點（`useMotion`）、§9 版本紀錄 0.0.10（工作單 01）皆已包含。

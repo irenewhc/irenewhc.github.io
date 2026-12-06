@@ -4,4 +4,8 @@ import HomePage from '@/pages/HomePage.vue'
 export const routes = [
   { path: '/', name: 'home', component: HomePage },
   { path: '/projects/:id/', name: 'project', component: HomePage, props: true },
+  // 開發用測試頁：只在 npm run dev 加入（動態 import），build 不會產生此路由與頁面
+  ...(import.meta.env.DEV
+    ? [{ path: '/dev/brush/', name: 'dev-brush', component: () => import('@/pages/DevBrushPage.vue') }]
+    : []),
 ]

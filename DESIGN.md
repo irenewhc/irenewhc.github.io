@@ -33,7 +33,7 @@
 | Resume Button | `5:400` | | |
 | Live Site Link | `39:497` | | |
 | Skill Chip | `2:18` | | |
-| 螢光筆刷 | `4:28`（Hero 框內） | | |
+| 螢光筆刷 | 大斜刷 Hero `10:159`、Contact `17:1251`（同一種筆觸，角度 34.9° 與 29.9°）、About `11:242`、Project（浮層）`17:1039`；Career 桌機 `51:336` 圖形遺失 | Career `63:742` | 各段註解 |
 | 色彩計劃／字型 | `109:522`／`109:653` | | |
 
 ## 設計原則
@@ -174,6 +174,7 @@
 | `--duration-slow` | 0.35s | About 大數字切換 |
 | `--duration-slower` | 0.4s | 答案展開 |
 | `--duration-brush` | 0.6s | 螢光筆刷出 |
+| `--duration-brush-delay` | 0.3s | Hero 進站後等待多久才開始刷筆刷 |
 | `--ease-standard` | cubic-bezier(.2, .8, .2, 1) | 一般轉場 |
 | `--ease-pop` | cubic-bezier(.3, 1.6, .5, 1) | 紅點回彈 |
 
@@ -208,7 +209,7 @@
 | 寬 1440px | `(min-width: 1440px)` | 作品浮層寬度 90vw → 75vw |
 | 有精細指標 | `(any-pointer: fine)` | 作品長卷：釘住模式 ↔ 滑動模式 |
 | 可 hover | `(hover: hover)` | 所有 hover 效果只在這裡生效 |
-| 減少動態 | `(prefers-reduced-motion: reduce)` | 動畫時間歸零、筆刷直接顯示、不漸變 |
+| 減少動態 | `(prefers-reduced-motion: reduce)` | 動畫時間歸零、筆刷直接顯示（跟著捲動畫的筆刷照樣跟著捲動）、不漸變 |
 | 強制色彩 | `(forced-colors: active)` | 自訂控制項改回系統原生外觀 |
 
 - 寫法一律 mobile-first：預設寫手機，再用 `min-width` 往上加；斷點只能透過 mixin 使用，不直接寫數字。
@@ -232,6 +233,7 @@
 | Resume Button | Contact 桌機、全螢幕選單 | 白 2px 框、文字後接下載圖示；hover 時框、文字、圖示轉破曉紅橘 |
 | Project Card | 作品長卷 | 500×441（手機寬 min(260px, 72vw)、高度依內容）；hover 底色淡紫 #F3F2FB＋右上紅點、z-index 浮到最上層 |
 | Skill Chip | Career | Active=On 時刷螢光黃；其他技能降到 60% |
+| 螢光筆刷（`HighlighterBrush`） | Hero、Contact 標題、About 焦點題、Career 職稱、作品浮層問句 | 四種筆觸、五個圖形檔：大斜刷（Hero、Contact 各一個角度）、About、Career、Project，圖形檔在 `src/assets/brush/`；Figma 擺放對照見 `工作單/02-shared-brush.md`；疊層與「畫」的動作在元件內，各段決定觸發；位置與大小只用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定；有 JS 時開頁一律先是未畫（含減少動態），沒有 JS 時直接完整 |
 
 ### 共用狀態規則
 
@@ -272,6 +274,7 @@
 | 標籤 | ESSENCE 本質／DEPTH 底蘊／VALUE 價值，視為答案最後一行一起漸變 | 同左；與內文距離 40px |
 | 大題號 | 左欄「01 / 03」128px，換題時往上滑出、新數字由下滑入 0.35s | 底部 sticky 白底帶狀區 80px，背景是同一組 24px 格線 |
 | 題目標籤 | Q · WHY／WHAT／HOW，與 Career 三欄呼應 | 同左 |
+| 筆刷 | 焦點題的筆刷跟著捲動畫出、往上捲倒帶；捲過後隨整題退到 30%（實作後確認手感） | 同左；與桌機同一個圖形，用 CSS 變數縮放 |
 
 ### 02a Projects — 橫向長卷
 
@@ -297,6 +300,7 @@
 | --- | --- | --- |
 | 時間軸 | 橫向 5 個節點，最新在最左；hover 展開 | 直式手風琴，點了才展開，一次一個 |
 | 預設 | 停在最新的節點 | 展開最新的節點 |
+| 筆刷 | hover 到新節點時畫出，舊節點的筆刷直接消失 | 點開新節點時同左 |
 | 技能 | WHY／WHAT／HOW 三欄；hover 節點時它的技能刷黃，其他 60% | 展開的技能用紫黑細框、不刷黃；下方保留完整技能總表 |
 
 不放百分比熟練度條。
@@ -329,7 +333,7 @@
 | GSAP 動畫 | `transform`（由 GSAP 寫入） | 進場、筆刷、大數字切換、FLIP 開關浮層、Scroll Cue 浮動 |
 | 作品卡散落 | `transform: rotate()`、`translateY()` | 02a 作品卡 |
 | 浮層背景縮放 | `transform: scale(.95)` | 02b 背後的長卷 |
-| 筆刷疊層 | `position: relative`（容器）＋ `absolute`（筆刷） | Hero、Contact 標題、About 焦點題、Career 職稱 |
+| 筆刷疊層 | `position: relative`（容器）＋ `absolute`（筆刷）；`isolation: isolate`（容器）＋筆刷 `z-index: -1`，讓筆刷在文字後面。位置與大小只能用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定，不算人工偏移補位置；以上只寫在 `HighlighterBrush.vue` | Hero、Contact 標題、About 焦點題、Career 職稱、作品浮層問句 |
 | 黏住的區塊 | `position: sticky` | 導覽列、About 釘住版、About 手機大數字帶狀區、02b 左欄與精簡頂列 |
 | 全螢幕層 | `position: fixed` | 作品浮層、大圖檢視、手機全螢幕選單 |
 | 擴大點擊範圍 | `position: relative` ＋ `::before` 的 `absolute` | 進度線、章節小圓點等不足 44px 的控制項 |

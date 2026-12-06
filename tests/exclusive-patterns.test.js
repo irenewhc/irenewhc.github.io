@@ -25,6 +25,21 @@ const EXCLUSIVE_PATTERNS = [
     allowed: ['src/composables/useMotion.js'],
     useInstead: 'ease(name)',
   },
+  {
+    pattern: 'stroke-dashoffset',
+    allowed: ['src/components/HighlighterBrush.vue'],
+    useInstead: 'HighlighterBrush 的 draw／show／hide／setProgress',
+  },
+  {
+    pattern: 'strokeDashoffset',
+    allowed: ['src/components/HighlighterBrush.vue'],
+    useInstead: 'HighlighterBrush 的 draw／show／hide／setProgress',
+  },
+  {
+    pattern: 'documentElement.classList',
+    allowed: [],
+    useInstead: 'index.html 已加上 has-js，src/ 內不需要再寫',
+  },
 ]
 
 // 遞迴列出資料夾內的 .js、.vue 檔（不含 *.test.js），回傳相對於專案根目錄的路徑（以 / 分隔）
