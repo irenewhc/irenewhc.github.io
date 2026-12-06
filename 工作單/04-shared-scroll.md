@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-06）
+狀態：☑️ 已完成（2026-12-06）（✅ 已批准：Irene，2026-12-06）
 
 ## 批准範圍
 
@@ -190,8 +190,8 @@
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-06（`QF` `959052c`，從 `b0c4542` 快轉合併；驗收 Agent：Sonnet，非實作者、非任務驗收者）
+- 指令結果：使用者在 `QF` 執行，`npm run lint:css` 無錯誤；`npm run test` 6 檔 75 項通過；`npm run build` 成功（產生首頁與 3 個作品頁）。`QF` 與 `04-shared-scroll` 內容相同。
+- 受影響的畫面：`useMotion.js` 的使用者為 `HighlighterBrush`、`/dev/brush/`、`/dev/scroll/` 與 `smoothScroll.js`；改動只多註冊 ScrollToPlugin、多一條 `scroll` 曲線（`--ease-scroll` 已定義，初始化不會丟錯），對外用法不變。`smoothScroll` 目前只有 `/dev/scroll/` 使用，沒有正式段落使用。`/dev/resume/` 不依賴兩者。三個 dev 路由仍只在 DEV。桌機瀏覽器項目已於任務分支由使用者確認；手機實機未驗證，移交 09 或 11。
+- 重複實作：無。`matchMedia`、`registerPlugin` 只在 `useMotion.js`；完整單字 `scrollTo` 只在 `smoothScroll.js`；`scrollIntoView`、`scroll-behavior`、`IntersectionObserver`、`keydown` 未出現；`BASE_URL` 只在 `paths.js` 與 `main.js`；`getComputedStyle` 只在 `useMotion.js` 與測試頁（顯示 `--ease-scroll` 原始字串，工作單要求）；測試頁沒有自算捲動時間或自行 tween 捲動位置。
+- 文件：`QF` 上盤點表含 `smoothScroll`、`DevScrollPage`；版本紀錄 0.0.13 一句話、工作單 04；規格書 §2、§4.1、§4.4、§5.1、§5.6、§5.7，DESIGN.md 動態 Token 與焦點框例外，CLAUDE.md composables 定義，開發規劃、待辦清單皆與程式一致，與 VIBE_CODING_RULES.md 無矛盾。記錄不處理：`data-scroll-target` 不移除；動畫被外部強制 kill 時 Promise 不 resolve（目前無此呼叫者）。
