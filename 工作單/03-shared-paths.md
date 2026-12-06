@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-06）
+狀態：☑️ 已完成（2026-12-06）（✅ 已批准：Irene，2026-12-06）
 
 ## 批准範圍
 
@@ -178,8 +178,8 @@
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-06（`QF` `ee394cc`，驗收 Agent：Sonnet，非實作者）
+- 指令結果：使用者在 `QF` 執行，`npm run lint:css` 無錯誤；`npm run test` 5 檔 58 項通過；`npm run build` 成功（產生首頁與 3 個作品頁）。
+- 受影響的畫面：`routes.js` 只新增 `/dev/resume/`，首頁、作品路由、`/dev/brush/` 不變，兩個 dev 路由仍只在 DEV；目前沒有正式段落使用 `ResumeButton`／`DownloadIcon`／`paths.js`。`/dev/resume/` 的寬度、Tab 聚焦、下載檔名已於任務分支由使用者確認，合併後無新差異。
+- 重複實作：無。`matchMedia`、`registerPlugin` 只在 `useMotion.js`；`BASE_URL` 只在 `paths.js` 與 `main.js`（Router base，允許）；`cv.pdf`、`IreneCheng_CV` 只在 `paths.js`；`scrollTo`、`IntersectionObserver`、`keydown` 未出現；沒有自寫下載圖示或自行組履歷網址。
+- 文件：`QF` 上盤點表含 `paths`、`DownloadIcon`、`ResumeButton`、`DevResumePage`；版本紀錄 0.0.12 一句話；規格書 §3.1、§4.3、§5.6、§6，DESIGN.md 元件列、白名單兩項例外、焦點框例外，待辦清單 03 後續項目，CLAUDE.md utils 與〈網址與路徑〉皆與程式一致，與 VIBE_CODING_RULES.md 無矛盾。`QF` 與 `03-shared-paths` 內容相同。
