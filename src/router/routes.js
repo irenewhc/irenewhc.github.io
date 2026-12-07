@@ -10,6 +10,7 @@ export const routes = [
         { path: '/dev/brush/', name: 'dev-brush', component: () => import('@/pages/DevBrushPage.vue') },
         { path: '/dev/resume/', name: 'dev-resume', component: () => import('@/pages/DevResumePage.vue') },
         { path: '/dev/scroll/', name: 'dev-scroll', component: () => import('@/pages/DevScrollPage.vue') },
+        { path: '/dev/section/', name: 'dev-section', component: () => import('@/pages/DevSectionPage.vue') },
       ]
     : []),
 ]

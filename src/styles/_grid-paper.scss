@@ -1,0 +1,52 @@
+// 方格紙：全站唯一畫格線的地方（DESIGN.md〈間距與格線〉，工作單 05）。
+// 用法：元素加上 class="grid-paper"，再用下列變數調整：
+//   --grid-paper-opacity：格線透明度，填桌機的值（0～1，預設 1）；900px 以下自動 × 0.6
+//   --grid-paper-fade-to：元素底部最後 --grid-fade-cells 格，格線漸變到的透明度（預設不漸變）
+//   --grid-paper-offset：第一條橫線離元素頂端幾 px（預設 --grid-origin）；
+//     整頁連續由 SectionShell 以 JS 寫入，About 手機帶狀區由 13 寫入（白名單例外）
+// 畫法：線用原色畫，上面再蓋一層「元素底色的半透明」讓線變淡，內容不受影響。
+// 背景拆成各自的屬性寫、底色另外一行：瀏覽器看不懂 color-mix() 時只少了格線，底色照常。
+// 使用者不得在同一元素寫 background 簡寫，否則會蓋掉格線。
+@use "breakpoints" as *;
+
+.grid-paper {
+  --grid-paper-opacity: 1;
+  --grid-paper-fade-to: var(--grid-paper-opacity);
+  --grid-paper-offset: var(--grid-origin);
+  --grid-paper-scale: 0.6;
+
+  // 以下為內部計算，使用者不需設定
+  --grid-paper-wash: color-mix(
+    in srgb,
+    var(--color-page-bg) calc((1 - var(--grid-paper-opacity) * var(--grid-paper-scale)) * 100%),
+    transparent
+  );
+  --grid-paper-fade-wash: color-mix(
+    in srgb,
+    var(--color-page-bg) calc((1 - var(--grid-paper-fade-to) / var(--grid-paper-opacity)) * 100%),
+    transparent
+  );
+  --grid-paper-fade-length: calc(var(--grid-fade-cells) * var(--grid-size));
+
+  background-color: var(--color-page-bg);
+  background-image:
+    linear-gradient(to bottom, transparent calc(100% - var(--grid-paper-fade-length)), var(--grid-paper-fade-wash)),
+    linear-gradient(var(--grid-paper-wash), var(--grid-paper-wash)),
+    linear-gradient(to right, var(--color-page-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-page-grid) 1px, transparent 1px);
+  background-position:
+    0 0,
+    0 0,
+    0 var(--grid-paper-offset),
+    0 var(--grid-paper-offset);
+  background-size:
+    100% 100%,
+    100% 100%,
+    var(--grid-size) var(--grid-size),
+    var(--grid-size) var(--grid-size);
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
+
+  @include mq(nav) {
+    --grid-paper-scale: 1;
+  }
+}

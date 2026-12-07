@@ -24,6 +24,7 @@
 | 02b 作品浮層 | `5:132`、文字版 `39:502` | 開頭 `95:629`、捲動後 `95:704` | `5:257` |
 | 03 Career | `5:285` | `63:643` | `5:368` |
 | 04 Contact | `5:401` | `95:1040` | `5:437` |
+| 段落眉標（Tape Sticker Badge） | About `15:775`、Projects `17:1037`、Career `17:1056`、Contact `17:1058` | About `102:1095`、Projects `95:1090`、Career `95:1088`、Contact `95:1092` | Pin 1～8 是註解編號，不屬於網站 |
 | 桌機導覽列 | `4:16`（Hero 框內） | — | — |
 | Mobile Nav／Mobile Menu | — | `79:820`／`79:875` | — |
 | Scroll Cue | `4:12` | | |
@@ -43,7 +44,7 @@
 ### 概念
 
 - **QUESTION FIRST**：每一段都從一個問題開始；Hero 的 QUESTION FIRST. 與 Contact 的 ANY QUESTION? 首尾呼應，進場時螢光筆各刷一次。
-- **方格紙**：40px（手機 24px）格線是全站底紋，從頁首一路延伸到頁尾；不畫會被看成加粗格線的全寬分隔線（Career 的節點線與技能區分隔線例外，保留）。
+- **方格紙**：40px（手機 24px）格線是全站底紋，整頁連續：從頁首起算（`--grid-origin`），五段的線接成同一張紙、一路延伸到頁尾；不畫會被看成加粗格線的全寬分隔線（Career 的節點線與技能區分隔線例外，保留）。
 - **頁首頁尾呼應**：開頭是眉標的橘紅 L 形底線，結尾是版權上方兩格長的橘紅短記號（桌機 80px、手機 48px）。
 
 ### 色彩語意（一個顏色只有一種意思）
@@ -61,8 +62,8 @@
 ### 版面
 
 - 內容在左、動作在右（例如 Close 在右、BACK TO TOP 靠右、Scroll Cue 在右下）。
-- 全站左右邊界：桌機 64px、手機 24px；導覽列、眉標、標題、Scroll Cue 的邊緣都對齊這條線。
-- Mono 小字的垂直中心對齊格子中心（版權列、BACK TO TOP）。
+- 全站左右邊界：桌機 64px、手機 24px；導覽列、眉標文字、標題、Scroll Cue 的邊緣都對齊這條線（眉標的框往左凸出內距的距離）。
+- 各段內容的左右邊界一律用 `--gutter`，不另寫數值；只有要跑出邊界的單一元素例外（Projects 卡片列往右延伸、Hero 與 Contact 筆刷出血），段落裡其他內容照樣對齊（05，2026-12-07 使用者決定）。
 - 一個區塊只有一個破曉紅橘焦點，例如聯絡資訊一列只亮一個圖示。
 
 ### 字重規則
@@ -95,7 +96,7 @@
 | neutral/grid | `--color-grid` | #ECEBF2 | 格線、卡片分隔線 |
 
 - 螢光筆刷圖形內的淺色筆觸（#F4FF7A 70%）屬於筆刷 SVG 的一部分，整個匯出成圖檔，不是 CSS 顏色。
-- 半透明只用在版面效果：導覽列底 `rgb(255 255 255 / .9)`（深色段落為墨紫 90%）＋背景模糊；作品浮層遮罩為墨紫 55%。
+- 半透明只用在版面效果：導覽列底 `rgb(255 255 255 / .9)`（深色段落為墨紫 90%）＋背景模糊；作品浮層遮罩為墨紫 55%；方格紙的蓋淡層與 Hero 交界漸變（由 `--color-page-bg` 以 color-mix() 算出，05）。
 - Figma 注意：綁定變數會把填色透明度重設為 100%，綁定後要把透明度補回並讀回確認。
 
 ### 字級表
@@ -142,9 +143,11 @@
 
 | 項目 | 桌機 | 手機（900px 以下） |
 | --- | --- | --- |
-| 格線 | 40px、#ECEBF2 1px | 24px |
+| 格線 | 40px、1px；淺色段 `--color-grid` #ECEBF2，深色段（`data-theme="dark"`）`--color-purple-900`，由 `--color-page-grid` 自動切換 | 24px |
+| 格線起點 | 整頁連續，從頁首往下 `--grid-origin`（預設 0，依實際畫面微調）；各段由外框以 JS 對齊整頁 | 同左 |
 | 左右邊界 | 64px | 24px |
-| 格線透明度 | Hero 100%、About／Projects／Career 50%、Contact 60% | 桌機 × 0.6：Hero 60%、About／Projects／Career 30%、Contact 36% |
+| 格線透明度 | Hero 100%、About／Projects／Career 50%、Contact 60%；Hero 底部最後 `--grid-fade-cells` 格（1 格）漸變到 About 的深淺 | 桌機 × 0.6：Hero 60%、About／Projects／Career 30%、Contact 36% |
+| 段落頂端到眉標 | `--section-top` 112px（留給導覽列；各段自己留） | 108px（Figma 四段 105～113 不一致，暫定，依實際畫面微調） |
 | 全螢幕選單格線 | — | 比照背後頁面：Dark 36%、Light 30% |
 
 ### 字體、字距與版面變數
@@ -161,7 +164,11 @@
 | `--tracking-sm` | 0.08em | Mono 字距「小」 |
 | `--tracking-md` | 0.16em | Mono 字距「中」 |
 | `--tracking-lg` | 0.25em | Mono 字距「大」 |
+| `--color-page-grid` | 預設 `--color-grid`；`data-theme="dark"` 時 `--color-purple-900` | 方格紙格線顏色 |
 | `--grid-size` | 24px；900px 以上 40px | 方格紙格線間距 |
+| `--grid-origin` | 0（桌機、手機分開寫） | 整頁格線起點：整張方格紙往下推多少 px |
+| `--grid-fade-cells` | 1 | Hero → About 交界，格線深淺漸變的格數 |
+| `--section-top` | 108px；900px 以上 112px | 段落頂端到眉標的距離（留給導覽列） |
 | `--gutter` | 24px；900px 以上 64px | 全站左右邊界 |
 | `--tap-min` | 44px | 最小點擊範圍 |
 
@@ -199,6 +206,7 @@
 
 - 點擊範圍最少 44 × 44px；章節小圓點 24 × 24px（WCAG 2.2 最低標準），視覺 6px。
 - 眉標 L 形線：`box-shadow: 3px 3px 0 var(--color-signal)`，背景等於段落底色（白或墨紫），不能透明（透明時投影會變成文字形狀）。
+- 眉標擺放：斜 2°（右端較高，照 Figma「Tape Sticker Badge」）；框左右內距約 12px（em），框往左移內距的距離，讓框裡的文字對齊左邊界。
 
 ## 斷點與模式切換
 
@@ -206,7 +214,7 @@
 
 | 條件 | Media query | 切換什麼 |
 | --- | --- | --- |
-| 寬 900px | `(min-width: 900px)` | 桌機導覽列 ↔ Mobile Nav；眉標斷行；格線 40 ↔ 24px；手機 hover 圖示常駐 |
+| 寬 900px | `(min-width: 900px)` | 桌機導覽列 ↔ Mobile Nav；Hero 眉標斷行；格線 40 ↔ 24px；手機 hover 圖示常駐 |
 | 寬 1024px | `(min-width: 1024px)` | 作品浮層雙欄 Sheet ↔ 單欄全螢幕 |
 | 寬 1024px 且高 720px | `(min-width: 1024px) and (min-height: 720px)` | About 釘住版 ↔ 不釘住的聚光燈 |
 | 寬 1200px | `(min-width: 1200px)` | Hero、Contact 大標換成桌機公式（1200 時數值相同） |
@@ -229,7 +237,9 @@
 | 桌機導覽列 | 900px 以上 | 目前段落：項目右側破曉紅橘小點 6px（`::after`，scale 0→1、0.25s、`--ease-pop`）＋文字加粗；Hero 時不標示。段落頂端超過畫面約 35% 才切換（IntersectionObserver）。捲動後固定頂端，白 90%＋模糊；Contact 段反轉成墨紫 90%，0.3s 過渡，由段落的 `data-theme="dark"` 觸發 |
 | Mobile Nav | 900px 以下 | State=Hero（完整 Logo、無段落標示）／Section（Logo 縮成 IRENE C.●，段落標示兩行、在「/」後換行，距 Logo `clamp(16px, 15vw, 56px)`）／Contact（深色）。左右邊界 24px；Spacer 填滿，右側按鈕永遠貼齊右邊 |
 | Mobile Menu | 900px 以下 | 永遠與背後頁面相反：一般段落 Dark、Contact 段 Light。× 與漢堡圖示同一位置；目前段落後方紅點；底部履歷按鈕與 Contact 桌機同款 |
-| 眉標 | 每段開頭 | Mono Medium 14、字距 16%；框背景＝段落底色，`box-shadow: 3px 3px 0 var(--color-signal)` 做出右、下 L 形線；手機在「—」處斷成兩行 |
+| 段落外框（`SectionShell`） | 五個段落的最外層 | 方格紙（整頁連續）、底色、`data-theme`、段落 `id` 與給螢幕閱讀器的名稱、左右裁切；`full-screen` 時至少一屏。不改高度、不加邊界；各段不得在外框上寫 background 簡寫。見 `專案規格書.md` §4.5 |
+| 方格紙（`.grid-paper`） | 段落外框、手機全螢幕選單、About 手機帶狀區 | 全站唯一畫格線的樣式；元件變數 --grid-paper-opacity（填桌機值，手機自動 × 0.6）、--grid-paper-fade-to、--grid-paper-offset（不是 Token）；線用原色畫，上面蓋一層段落底色的半透明 |
+| 眉標（`SectionEyebrow`） | 每段開頭（Hero 除外，各段決定位置） | 「NN // NAME」，「//」由元件加；Mono Medium 14、字距 `--tracking-md`；淺底紫 800、深底白字；框背景＝段落底色，`box-shadow: 3px 3px 0 var(--color-signal)` 做出右、下 L 形線；斜 2°、文字對齊左邊界（框凸出約 12px）；手機同樣一行，不斷行 |
 | Scroll Cue | Hero、About 右下 | 箭頭上下浮動 4px、2s 循環；hover 時停止浮動，箭頭與圓框變破曉紅橘、箭頭下移 4px；About 焦點在 Q3 時文字改為 NEXT |
 | Close Button | 作品浮層 | 桌機「× CLOSE」；手機只有 ×（Close Button / Icon），點擊範圍 44×44；hover／按下時框與文字變破曉紅橘 |
 | Carousel Counter | 作品長卷 | 「01 / N ━━● ━━━ →」，進度線末端不加直線；只有 →、不循環，最後一張 State=Last 變淡；拖曳中 State=Active，紅點 8→12px；感應區高 44px |
@@ -266,7 +276,7 @@
 | 標題 | 一行「QUESTION FIRST.」，clamp(96px, 14vw, 210px) | 兩行「QUESTION / FIRST.」靠左，clamp(52px, 17vw, 168px)，375 時約 64px |
 | 筆刷 | 斜跨標題，平衡版面比重（不是強調單字） | 斜跨兩行、左右出血，角度同桌機；寬高用 em 綁標題字級 |
 | 筆刷動畫 | SVG mask 的粗線以 stroke-dashoffset 從左下往右上畫出，0.6s ease-out；進站延遲 0.3s 播一次 | 同桌機；hover 重播只在 `(hover: hover)` |
-| 眉標 | 一行 | 在「—」斷成兩行（破折號 900px 以下隱藏、加 br） |
+| 眉標 | 一行沒有框的 Mono Bold 字「PORTFOLIO 2026 — 0=>1 × PRODUCT THINKING」（不是段落眉標） | 在「—」斷成兩行（破折號 900px 以下隱藏、加 br） |
 | 副標 | 32／48 | 18／28，在逗號後換行，加 `text-wrap: pretty` |
 
 ### 01 About — 思維模型
@@ -317,8 +327,8 @@
 | 標題 | 「ANY QUESTION?」clamp(96px, 10.4vw, 150px) | 兩行，clamp(42px, 13.6vw, 125px)，375 時約 51px |
 | 聯絡資訊 | hover 錯開推：標籤右移 2px、數值右移 6px 轉橘紅並長出圖示 | 圖示一直顯示（`hover: none`） |
 | 履歷 | 大按鈕 Resume Button | 併入聯絡資訊第三列 RESUME |
-| 頁尾 | 版權上方兩格長橘紅短記號 80px；版權列垂直中心對齊 40px 格子中心 | 48px；BACK TO TOP 在版權上方三格、靠右；兩者對齊格子中心 |
-| 高度 | — | 至少一屏（`min-height: 100dvh`）：上組靠上、下組靠下、中間留白隨高度伸縮 |
+| 頁尾 | 版權上方兩格長橘紅短記號 80px | 48px；BACK TO TOP 在版權上方三格、靠右。版權列、BACK TO TOP 不要求對齊格子中心（05 取消）；加半透明底色避免格線干擾，由 11 決定 |
+| 高度 | 至少一屏（外框 `full-screen`，`min-height: 100dvh`） | 同左：上組靠上、下組靠下、中間留白隨高度伸縮 |
 
 ## 樣式規範
 
@@ -343,6 +353,8 @@
 | 擴大點擊範圍 | `position: relative` ＋ `::before` 的 `absolute` | 進度線、章節小圓點等不足 44px 的控制項 |
 | 卡片 hover 浮起 | `position: relative` ＋ `z-index` | 02a hover 的作品卡 |
 | 下載圖示下移 | `transform: translateY(2px)`；移開時 `transform` 過渡（`--duration-fast`） | `DownloadIcon`：外層連結 hover／聚焦時（03，2026-12-06 批准） |
+| 眉標擺放 | 獨立屬性 `rotate: -2deg`、`translate`（往左移左內距）、`transform-origin: left top`；不用 `transform`，避免 GSAP 寫入時被蓋掉 | `SectionEyebrow`（05，2026-12-07 批准） |
+| 整頁格線連續 | JS 計算並寫入 --grid-paper-offset（只移動背景圖，不移動元素） | `SectionShell`；13 About 手機帶狀區（05，2026-12-07 批准） |
 | 履歷入口移開時變回原色 | 只在離開 hover／聚焦時對 `color`、`border-color` 加過渡（`--duration-fast`、`--ease-standard`）；移進去瞬間 | 履歷下載入口：Resume Button（03）、Contact 第三列（11）、CV 小按鈕（12）（03，2026-12-06 批准） |
 
 白名單以外的使用，必須在一開始的修改提案中逐項寫明（沒有例外時也要寫明「本次不使用禁用 CSS／補位置方式」）：
@@ -383,7 +395,7 @@
 ### 6. 版面與文字
 
 - 全域 `box-sizing: border-box`。
-- 容器不設固定高度或最小高度，由內容撐開（Contact 的 `min-height: 100dvh` 是設計要求）。
+- 容器不設固定高度或最小高度，由內容撐開。例外：段落外框的 `full-screen`（`min-height: 100dvh`），目前用在 Contact。
 - 中文自然折行；英文在單字間折行；只有超長網址才在字元間斷行（`overflow-wrap: anywhere`）；不出現水平捲軸。
 - 隱藏但要保留版位時用 `visibility: hidden`；避免內容多寡改變外框造成畫面跳動。
 

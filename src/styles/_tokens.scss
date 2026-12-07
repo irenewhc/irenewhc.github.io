@@ -13,6 +13,7 @@
   --color-white: #fff;
   --color-grid: #ecebf2;
   --color-page-bg: var(--color-white);
+  --color-page-grid: var(--color-grid); // 段落格線顏色，深色段切換（05）
 
   // 字體
   --font-sans: "Noto Sans TC", sans-serif;
@@ -25,7 +26,10 @@
 
   // 版面
   --grid-size: 24px;
+  --grid-origin: 0; // 整頁格線起點：整張方格紙往下推多少 px（05，依實際畫面微調）
+  --grid-fade-cells: 1; // Hero → About 交界，格線深淺漸變的格數（05）
   --gutter: 24px;
+  --section-top: 108px; // 段落頂端到眉標的距離，留給導覽列（05）
   --tap-min: 44px;
 
   // 動態
@@ -52,7 +56,9 @@
 
   @include mq(nav) {
     --grid-size: 40px;
+    --grid-origin: 0;
     --gutter: 64px;
+    --section-top: 112px;
   }
 
   @include mq(display) {
@@ -75,4 +81,5 @@
 
 [data-theme="dark"] {
   --color-page-bg: var(--color-ink-950);
+  --color-page-grid: var(--color-purple-900);
 }

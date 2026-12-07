@@ -77,6 +77,26 @@ const EXCLUSIVE_PATTERNS = [
     allowed: [],
     useInstead: 'smoothScroll',
   },
+  {
+    pattern: '--color-page-grid',
+    allowed: ['src/styles/_grid-paper.scss', 'src/styles/_tokens.scss'],
+    useInstead: '.grid-paper',
+  },
+  {
+    pattern: 'overflow-x: clip',
+    allowed: ['src/components/SectionShell.vue', 'src/pages/DevBrushPage.vue'],
+    useInstead: 'SectionShell（已裁切左右；DevBrushPage 為 02 的開發用測試頁，不屬於正式網站）',
+  },
+  {
+    pattern: 'rotate:',
+    allowed: ['src/components/SectionEyebrow.vue'],
+    useInstead: '禁用 CSS；GSAP 程式一律用同義的 rotation:',
+  },
+  {
+    pattern: 'translate:',
+    allowed: ['src/components/SectionEyebrow.vue'],
+    useInstead: '禁用 CSS',
+  },
 ]
 
 // 建立單列的比對函式：wholeWord 時要求寫法後面不是英文字母、數字或底線；否則純文字比對

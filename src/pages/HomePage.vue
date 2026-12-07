@@ -1,39 +1,40 @@
 <!--
-  首頁骨架：依序放置五個段落的占位區塊。
-  目前尚未實作任何段落內容；各段將在 src/sections/ 建立元件後替換。
+  首頁骨架：依 sections.js 的順序放置五個段落的占位區塊。
+  占位段落暫由首頁用 SectionShell 包住（Contact 至少一屏）；正式段落（src/sections/）做好後，
+  改由各段自己用 SectionShell 當最外層，屆時此處的占位區塊與外框隨之替換。
+  占位區塊保留 100dvh 高度給 04 的捲動測試，正式段落做好後隨占位拿掉；Hero 以外放眉標。
 -->
 <template>
   <main class="home-page">
-    <section
-      v-for="section in sections"
-      :id="section.id"
-      :key="section.id"
-      class="home-page__section"
-      :data-theme="section.theme"
-    >
-      <p class="home-page__label">{{ section.label }}</p>
-    </section>
+    <SectionShell v-for="(section, index) in sections" :id="section.id" :key="section.id" :full-screen="section.id === 'contact'">
+      <div class="home-page__placeholder">
+        <SectionEyebrow v-if="section.id !== 'hero'" :number="pad(index)" :name="section.name.toUpperCase()" />
+        <p class="home-page__label">{{ pad(index) }} — {{ section.name }}（占位）</p>
+      </div>
+    </SectionShell>
   </main>
 </template>
 
 <script setup>
-// 段落清單：id 對應導覽列錨點；theme 為 dark 時導覽列反轉
-const sections = [
-  { id: 'hero', label: '00 — Hero（占位）' },
-  { id: 'about', label: '01 — About（占位）' },
-  { id: 'projects', label: '02 — Projects（占位）' },
-  { id: 'career', label: '03 — Career & Skills（占位）' },
-  { id: 'contact', label: '04 — Contact（占位）', theme: 'dark' },
-]
+import SectionShell from '@/components/SectionShell.vue'
+import SectionEyebrow from '@/components/SectionEyebrow.vue'
+import { sections } from '@/data/sections.js'
+
+// 順序轉兩位數字串，例如 0 → '00'
+function pad(index) {
+  return String(index).padStart(2, '0')
+}
 </script>
 
 <style scoped lang="scss">
-.home-page__section {
+.home-page__placeholder {
   display: grid;
-  place-items: center;
+  align-content: start;
+  justify-items: start;
+  gap: 2rem;
   min-block-size: 100dvh;
   padding-inline: var(--gutter);
-  background-color: var(--color-page-bg);
+  padding-block-start: var(--section-top);
 }
 
 .home-page__label {
