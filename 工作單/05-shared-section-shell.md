@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-07）
+狀態：☑️ 已完成（2026-12-07）（✅ 已批准：Irene，2026-12-07）
 
 ## 批准範圍
 
@@ -199,8 +199,8 @@
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-07（`QF` `ca125dd`，從 `e051d02` 快轉合併；驗收 Agent：Sonnet，非實作者、非任務驗收者）
+- 指令結果：使用者在 `QF` 執行，`npm run lint:css` 無錯誤；`npm run test` 8 檔 95 項通過；`npm run build` 成功（產生首頁與 3 個作品頁）。`QF` 與 `05-shared-section-shell` 內容相同（主 Agent 以 `git rev-parse`、`git diff` 確認），工作區乾淨；變更 17 個檔案，與工作單範圍一致。
+- 受影響的畫面：`routes.js` 只在既有 DEV 判斷內多 `/dev/section/`，三個既有測試頁不變；`_tokens.scss` 只新增四個 Token，既有值未改；`.grid-paper` 只用在 `SectionShell`；首頁五段 `id` 不變，平滑捲動目的地不受影響，`/dev/scroll/` 不依賴首頁；`DevBrushPage.vue` 的 `overflow-x: clip` 在專屬寫法允許清單內。瀏覽器項目已於任務分支由使用者確認；手機實機（Contact `dvh` 手感）移交 11。
+- 重複實作：無。`ResizeObserver` 只在 `SectionShell.vue`；`linear-gradient`、`color-mix` 只在 `_grid-paper.scss`；`gridOffset` 只在 `grid.js` 與 `SectionShell.vue`；`matchMedia`、`registerPlugin` 只在 `useMotion.js`；完整單字 `scrollTo` 只在 `smoothScroll.js`；`IntersectionObserver`、`keydown` 未出現；專屬寫法 17 列違規 0。`DevSectionPage.vue` 只讀取並檢查格線位置，不寫入、不重算。記錄不處理：`HomePage.vue` 與 `DevSectionPage.vue` 各有一份暫用的 `pad()`。
+- 文件：`QF` 上盤點表含 `sections`、`grid`、`SectionShell`、`SectionEyebrow`、`DevSectionPage`；版本紀錄 0.0.14 一句話、工作單 05；規格書 §2.1 與 `sections.js` 一致、§4.5 與程式一致；DESIGN 新 Token 四個、白名單兩項新例外；待辦已加入 05 的後續並刪除完成項。模擬 docs-sync ①～④ 通過（含本工作單標記完成後）。
