@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-08）
+狀態：☑️ 已完成（2026-12-08）（✅ 已批准：Irene，2026-12-08）
 
 ## 批准範圍
 
@@ -216,8 +216,8 @@
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-08（`QF` `6f1dbbf`，從 `920a17d` 快轉合併；驗收 Agent：Sonnet，非實作者、非任務驗收者）
+- 指令結果：`QF` 與 `06-shared-scroll-cue` 內容相同（主 Agent 與驗收 Agent 皆以 `git rev-parse`、`git diff` 確認），工作區乾淨，沿用使用者在任務分支的結果：`npm run lint:css` 無錯誤；`npm run test` 8 檔 101 項通過；`npm run build` 成功（首頁與 3 個作品頁）。變更 13 個檔案（+956／−26），與工作單範圍一致。
+- 受影響的畫面：`useMotion.js` 只在曲線清單加 `float`，`standard`、`pop`、`scroll` 與其使用者（`HighlighterBrush`、`smoothScroll`、`DevBrushPage`）不受影響；`routes.js` 只在既有 DEV 判斷內多 `/dev/scroll-cue/`；`_tokens.scss` 只新增 7 個 Token，既有值未改；首頁段落順序、`id`、`SectionShell` 外框與平滑捲動目的地不變，`ScrollCueDock` 只在首頁 Hero 之後使用。瀏覽器項目已於任務分支由使用者與主 Agent 確認；實機項目移交 09／13。
+- 重複實作：無。專屬寫法 20 列違規 0；`matchMedia`、`registerPlugin` 只在 `useMotion.js`，完整單字 `scrollTo` 只在 `smoothScroll.js`，`BASE_URL` 只在 `paths.js`、`main.js`，`IntersectionObserver`、`keydown` 未出現；06 新檔捲動只用 `smoothScroll`、條件只用 `useMotion`，`ScrollTrigger` 只 import、不另註冊，箭頭只在 `ScrollCue.vue`。記錄不處理：`ScrollCueDock` 的 `end: 'max'` 為實作補上（瀏覽器已確認頁尾維持隱藏、往回捲淡入）。
+- 文件：`QF` 上盤點表含 `ScrollCue`、`ScrollCueDock`、`DevScrollCuePage`；版本紀錄 0.0.15 一句話、工作單 06；規格書 §4.4、§4.6（含第 16 題）、§5.1、§5.2 與程式一致；DESIGN 新 Token 7 個、白名單三處、焦點例外已寫；待辦含 06 移交、02 筆刷 `:global` 舊問題、點擊回饋 T2；開發規劃 06 列已更新。模擬 docs-sync ①～④ 通過（含本工作單標記完成後，預估 102 項）。
