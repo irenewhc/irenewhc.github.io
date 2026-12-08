@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-08）
+狀態：☑️ 已完成（2026-12-08）（✅ 已批准：Irene，2026-12-08）
 
 ## 批准範圍
 
@@ -193,8 +193,8 @@
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-08（QF＝94085fc）
+- 指令結果：使用者在 QF 執行：`npm run lint:css` 通過（無錯誤）；`npm run test` 9 檔 120 項通過；`npm run build` 通過（index 與三個作品頁共 4 頁，無 dev 頁）。
+- 受影響的畫面：只有 `HomePage.vue` 與 `/dev/active-section/` 呼叫 `useActiveSection()`；首頁改動僅啟動偵測、Hero 占位文字加 `data-nav-marker`、檔頭註解，段落順序、`id`、`ScrollCueDock` 位置不變。`/dev/section/`、`/dev/scroll-cue/`、`SectionShell`、`ScrollCueDock`、`smoothScroll` 不在本批差異內、未引用 07 檔案，不受影響。`--nav-bottom`、`--active-section-line` 只被 `useActiveSection.js`、`DevActiveSectionPage.vue` 使用。行為影響只有首頁路由捲動時以 `router.replace` 改 `#`（已批准）。畫面依實作回報 ⑥⑦（主 Agent 內建瀏覽器、使用者本機測試頁與 preview `/#career`）。
+- 重複實作：無。`matchMedia`、`registerPlugin` 只在 `useMotion.js`；完整單字 `scrollTo` 只在 `smoothScroll.js`；`BASE_URL` 只在 `paths.js`、`main.js`；`IntersectionObserver`、`keydown`、`replaceState`、`pushState` 在 `src/` 未出現；`router.replace` 只在 `useActiveSection.js`。`ResizeObserver` 在 `SectionShell.vue`（格線對齊）與 `useActiveSection.js`（段落偵測，工作單明訂不共用），用途不同。`getBoundingClientRect` 其他出處皆為各自既有量測；`DevActiveSectionPage.vue` 只量「距 35% 線」供顯示，不寫 store、不改網址。專屬寫法 24 列無違規。
+- 文件：規格書 §4.7、§7 盤點表四筆（activeSection、useActiveSectionStore、useActiveSection、DevActiveSectionPage）與實際檔案一致；版本紀錄 0.0.16 一句【功能】、工作單欄 07；DESIGN Token 表與 `_tokens.scss` 一致，導覽列兩格已改為段落偵測、白名單有 E1；待辦〈段落偵測（07）留給後續工作單〉存在；新增檔案均有中文註解。整合驗收通過。
