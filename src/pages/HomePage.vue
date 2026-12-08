@@ -5,6 +5,8 @@
   占位區塊保留 100dvh 高度給 04 的捲動測試，正式段落做好後隨占位拿掉；Hero 以外放眉標。
   固定的 Scroll Cue（ScrollCueDock）放在 Hero 之後，Tab 順序為 Hero → Scroll Cue → About；
   13 完成前在 About 也是 Hero 狀態（暫時）。
+  首頁啟動段落偵測（07，useActiveSection）；Hero 標記（data-nav-marker）暫放在占位文字上，
+  09 做正式 Hero 時移到第一個內容（含凸出的筆刷）上。
 -->
 <template>
   <main class="home-page">
@@ -12,7 +14,7 @@
       <SectionShell :id="section.id" :full-screen="section.id === 'contact'">
         <div class="home-page__placeholder">
           <SectionEyebrow v-if="section.id !== 'hero'" :number="pad(index)" :name="section.name.toUpperCase()" />
-          <p class="home-page__label">{{ pad(index) }} — {{ section.name }}（占位）</p>
+          <p class="home-page__label" :data-nav-marker="section.id === 'hero' ? '' : undefined">{{ pad(index) }} — {{ section.name }}（占位）</p>
         </div>
       </SectionShell>
       <ScrollCueDock v-if="section.id === 'hero'" />
@@ -25,6 +27,10 @@ import SectionShell from '@/components/SectionShell.vue'
 import SectionEyebrow from '@/components/SectionEyebrow.vue'
 import ScrollCueDock from '@/components/ScrollCueDock.vue'
 import { sections } from '@/data/sections.js'
+import { useActiveSection } from '@/composables/useActiveSection.js'
+
+// 啟動段落偵測（全站只在首頁呼叫一次）
+useActiveSection()
 
 // 順序轉兩位數字串，例如 0 → '00'
 function pad(index) {

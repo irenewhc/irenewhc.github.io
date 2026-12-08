@@ -34,6 +34,8 @@
   --scroll-cue-bottom: 23px; // Scroll Cue 距畫面底部（06，依實際畫面微調）
   --scroll-cue-ring-hover: 1.5px; // Scroll Cue hover／聚焦時圓框粗細（06，實際畫面定案）
   --scroll-cue-shift: 4px; // Scroll Cue 箭頭浮動幅度＝hover／聚焦下移距離（06）
+  --nav-bottom: 56px; // 導覽列下緣離畫面頂端的距離；段落偵測判斷深色反轉與離開頁首（07），導覽列也用它（12）
+  --active-section-line: 0.35; // 目前段落切換線，畫面高度的比例（07）
 
   // 動態
   --duration-fast: 250ms;
@@ -67,6 +69,7 @@
     --gutter: 64px;
     --section-top: 112px;
     --scroll-cue-bottom: 52px;
+    --nav-bottom: 80px;
   }
 
   @include mq(display) {

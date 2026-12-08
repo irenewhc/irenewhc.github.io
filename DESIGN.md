@@ -174,6 +174,8 @@
 | `--scroll-cue-bottom` | 23px；900px 以上 52px | Scroll Cue 距畫面底部（右邊對齊 `--gutter`；依實際畫面微調） |
 | `--scroll-cue-ring-hover` | 1.5px | Scroll Cue hover／聚焦時圓框粗細（平常 1px；09 實際畫面定案） |
 | `--scroll-cue-shift` | 4px | Scroll Cue 箭頭浮動幅度，同時是 hover／聚焦下移距離（兩者共用，移開時才不會跳） |
+| `--nav-bottom` | 56px；900px 以上 80px | 導覽列下緣離畫面頂端的距離（Figma：桌機 40–80、Mobile Nav Y0＋H56）；導覽列在各段同高。段落偵測以它判斷深色反轉與離開頁首（07），導覽列也用它決定位置與高度（12） |
+| `--active-section-line` | 0.35 | 目前段落切換線，畫面高度的比例：段落頂端到達畫面 35% 時切換（07） |
 
 ### 動態
 
@@ -241,8 +243,8 @@
 
 | 元件 | 用在 | 狀態與規則 |
 | --- | --- | --- |
-| 桌機導覽列 | 900px 以上 | 目前段落：項目右側破曉紅橘小點 6px（`::after`，scale 0→1、0.25s、`--ease-pop`）＋文字加粗；Hero 時不標示。段落頂端超過畫面約 35% 才切換（IntersectionObserver）。捲動後固定頂端，白 90%＋模糊；Contact 段反轉成墨紫 90%，0.3s 過渡，由段落的 `data-theme="dark"` 觸發 |
-| Mobile Nav | 900px 以下 | State=Hero（完整 Logo、無段落標示）／Section（Logo 縮成 IRENE C.●，段落標示兩行、在「/」後換行，距 Logo `clamp(16px, 15vw, 56px)`）／Contact（深色）。左右邊界 24px；Spacer 填滿，右側按鈕永遠貼齊右邊 |
+| 桌機導覽列 | 900px 以上 | 目前段落：項目右側破曉紅橘小點 6px（`::after`，scale 0→1、0.25s、`--ease-pop`）＋文字加粗；Hero 時不標示。段落頂端到達畫面 35%（`--active-section-line`）才切換（段落偵測，見 `專案規格書.md` §4.7）。固定頂端，下緣 `--nav-bottom`（80px）；頁首沒有底色，離開頁首（Hero 第一個內容碰到導覽列下緣）後出現白 90%＋模糊（出現方式 12 決定）；導覽列下緣碰到 `data-theme="dark"` 的段落（Contact）時反轉成墨紫 90%，0.3s 過渡 |
+| Mobile Nav | 900px 以下 | 高 56px（`--nav-bottom`），三種狀態同高；段落標示、底色、深色依段落偵測（同桌機）。State=Hero（完整 Logo、無段落標示）／Section（Logo 縮成 IRENE C.●，段落標示兩行、在「/」後換行，距 Logo `clamp(16px, 15vw, 56px)`）／Contact（深色）。左右邊界 24px；Spacer 填滿，右側按鈕永遠貼齊右邊 |
 | Mobile Menu | 900px 以下 | 永遠與背後頁面相反：一般段落 Dark、Contact 段 Light。× 與漢堡圖示同一位置；目前段落後方紅點；底部履歷按鈕與 Contact 桌機同款 |
 | 段落外框（`SectionShell`） | 五個段落的最外層 | 方格紙（整頁連續）、底色、`data-theme`、段落 `id` 與給螢幕閱讀器的名稱、左右裁切；`full-screen` 時至少一屏。不改高度、不加邊界；各段不得在外框上寫 background 簡寫。見 `專案規格書.md` §4.5 |
 | 方格紙（`.grid-paper`） | 段落外框、手機全螢幕選單、About 手機帶狀區 | 全站唯一畫格線的樣式；元件變數 --grid-paper-opacity（填桌機值，手機自動 × 0.6）、--grid-paper-fade-to、--grid-paper-offset（不是 Token）；線用原色畫，上面蓋一層段落底色的半透明 |
@@ -362,6 +364,7 @@
 | 卡片 hover 浮起 | `position: relative` ＋ `z-index` | 02a hover 的作品卡 |
 | 下載圖示下移 | `transform: translateY(2px)`；移開時 `transform` 過渡（`--duration-fast`） | `DownloadIcon`：外層連結 hover／聚焦時（03，2026-12-06 批准） |
 | 眉標擺放 | 獨立屬性 `rotate: -2deg`、`translate`（往左移左內距）、`transform-origin: left top`；不用 `transform`，避免 GSAP 寫入時被蓋掉 | `SectionEyebrow`（05，2026-12-07 批准） |
+| 段落偵測測試頁假導覽列 | `position: sticky`＋`top: 0`＋`z-index: var(--z-nav)` | 只在 `DevActiveSectionPage.vue`（`/dev/active-section/`，開發用）：捲動測試時狀態一直看得到（07，2026-12-08 批准） |
 | 整頁格線連續 | JS 計算並寫入 --grid-paper-offset（只移動背景圖，不移動元素） | `SectionShell`；13 About 手機帶狀區（05，2026-12-07 批准） |
 | 移開時變回原色 | 只在離開 hover／聚焦時對顏色加過渡（`--duration-fast`、`--ease-standard`）；移進去瞬間。履歷入口：`color`、`border-color`；Scroll Cue：`color`、圓框的 `box-shadow` | 履歷下載入口：Resume Button（03）、Contact 第三列（11）、CV 小按鈕（12）（03，2026-12-06 批准）；`ScrollCue`（06，2026-12-08 批准） |
 

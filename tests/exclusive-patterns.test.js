@@ -112,6 +112,26 @@ const EXCLUSIVE_PATTERNS = [
     allowed: ['src/components/ScrollCue.vue', 'src/styles/_tokens.scss'],
     useInstead: 'ScrollCue',
   },
+  {
+    pattern: 'replaceState',
+    allowed: [],
+    useInstead: 'router.replace（07 已處理首頁網址 #段落）',
+  },
+  {
+    pattern: 'pushState',
+    allowed: [],
+    useInstead: 'router.push',
+  },
+  {
+    pattern: '--active-section-line',
+    allowed: ['src/composables/useActiveSection.js', 'src/styles/_tokens.scss', 'src/pages/DevActiveSectionPage.vue'],
+    useInstead: '讀 store 的 current（useActiveSectionStore）',
+  },
+  {
+    pattern: 'setActiveSectionState',
+    allowed: ['src/composables/useActiveSection.js', 'src/stores/activeSection.js'],
+    useInstead: '只讀 store（useActiveSectionStore）；寫入只由段落偵測負責',
+  },
 ]
 
 // 建立單列的比對函式：wholeWord 時要求寫法後面不是英文字母、數字或底線；否則純文字比對
