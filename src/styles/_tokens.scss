@@ -31,6 +31,9 @@
   --gutter: 24px;
   --section-top: 108px; // 段落頂端到眉標的距離，留給導覽列（05）
   --tap-min: 44px;
+  --scroll-cue-bottom: 23px; // Scroll Cue 距畫面底部（06，依實際畫面微調）
+  --scroll-cue-ring-hover: 1.5px; // Scroll Cue hover／聚焦時圓框粗細（06，實際畫面定案）
+  --scroll-cue-shift: 4px; // Scroll Cue 箭頭浮動幅度＝hover／聚焦下移距離（06）
 
   // 動態
   --duration-fast: 250ms;
@@ -42,13 +45,17 @@
   --duration-scroll-base: 400ms;
   --duration-scroll-per-screen: 120ms;
   --duration-scroll-max: 1800ms;
+  --duration-scroll-cue-float: 2000ms; // Scroll Cue 浮動一個循環（06）
+  --duration-scroll-cue-fade: 250ms; // Scroll Cue 碰到 Projects 時淡出（06）
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
   --ease-scroll: cubic-bezier(0.49, 0.28, 0.3, 1);
+  --ease-float: cubic-bezier(0.42, 0, 0.58, 1); // 頭尾都慢、左右對稱（ease-in-out），Scroll Cue 浮動（06）
 
   // 圖層（建議值，待元件盤點確認）
   --z-card-hover: 10;
   --z-sticky: 20;
+  --z-scroll-cue: 30; // 固定在畫面右下的 Scroll Cue（06）
   --z-nav: 100;
   --z-menu: 150;
   --z-overlay: 200;
@@ -59,6 +66,7 @@
     --grid-origin: 0;
     --gutter: 64px;
     --section-top: 112px;
+    --scroll-cue-bottom: 52px;
   }
 
   @include mq(display) {
@@ -76,6 +84,8 @@
     --duration-scroll-base: 0ms;
     --duration-scroll-per-screen: 0ms;
     --duration-scroll-max: 0ms;
+    --duration-scroll-cue-float: 0ms;
+    --duration-scroll-cue-fade: 0ms;
   }
 }
 

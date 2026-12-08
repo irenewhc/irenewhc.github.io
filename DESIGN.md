@@ -27,7 +27,7 @@
 | 段落眉標（Tape Sticker Badge） | About `15:775`、Projects `17:1037`、Career `17:1056`、Contact `17:1058` | About `102:1095`、Projects `95:1090`、Career `95:1088`、Contact `95:1092` | Pin 1～8 是註解編號，不屬於網站 |
 | 桌機導覽列 | `4:16`（Hero 框內） | — | — |
 | Mobile Nav／Mobile Menu | — | `79:820`／`79:875` | — |
-| Scroll Cue | `4:12` | | |
+| Scroll Cue | `4:12`（Default `4:2`、Hover `4:7`）；Hero `4:34`、About `73:779` | Hero `79:952`；About 帶狀區 `102:1142`、`95:961`、Q3 NEXT `95:1010` | Hero `4:47` 第 2 點、About `4:126` 第 4、5 點 |
 | Project Card | `2:43` | | |
 | Carousel Counter | `88:1215` | | |
 | Close Button／圖示版 | `5:131`／`95:805` | | |
@@ -171,6 +171,9 @@
 | `--section-top` | 108px；900px 以上 112px | 段落頂端到眉標的距離（留給導覽列） |
 | `--gutter` | 24px；900px 以上 64px | 全站左右邊界 |
 | `--tap-min` | 44px | 最小點擊範圍 |
+| `--scroll-cue-bottom` | 23px；900px 以上 52px | Scroll Cue 距畫面底部（右邊對齊 `--gutter`；依實際畫面微調） |
+| `--scroll-cue-ring-hover` | 1.5px | Scroll Cue hover／聚焦時圓框粗細（平常 1px；09 實際畫面定案） |
+| `--scroll-cue-shift` | 4px | Scroll Cue 箭頭浮動幅度，同時是 hover／聚焦下移距離（兩者共用，移開時才不會跳） |
 
 ### 動態
 
@@ -185,9 +188,12 @@
 | `--duration-scroll-base` | 0.4s | 平滑捲動的基本時間（距離 0 時） |
 | `--duration-scroll-per-screen` | 0.12s | 平滑捲動每多一個畫面增加的時間 |
 | `--duration-scroll-max` | 1.8s | 平滑捲動的最長時間 |
+| `--duration-scroll-cue-float` | 2s | Scroll Cue 浮動一個循環（往下＋往上） |
+| `--duration-scroll-cue-fade` | 0.25s | Scroll Cue 碰到 Projects 時淡出、往回捲時淡入 |
 | `--ease-standard` | cubic-bezier(.2, .8, .2, 1) | 一般轉場 |
 | `--ease-pop` | cubic-bezier(.3, 1.6, .5, 1) | 紅點回彈 |
 | `--ease-scroll` | cubic-bezier(.49, .28, .3, 1) | 平滑捲動（`--ease-standard` 與頭尾都慢曲線混合 65%） |
+| `--ease-float` | cubic-bezier(.42, 0, .58, 1) | Scroll Cue 浮動（頭尾都慢、左右對稱） |
 
 `prefers-reduced-motion: reduce` 時所有 duration Token 改為 0ms；GSAP 動畫在 `gsap.matchMedia` 內同步關閉。
 
@@ -197,6 +203,7 @@
 | --- | --- | --- |
 | `--z-card-hover` | 10 | hover 的作品卡浮到最上 |
 | `--z-sticky` | 20 | About 大數字帶狀區 |
+| `--z-scroll-cue` | 30 | 固定在畫面右下的 Scroll Cue |
 | `--z-nav` | 100 | 導覽列 |
 | `--z-menu` | 150 | 手機全螢幕選單 |
 | `--z-overlay` | 200 | 作品浮層 |
@@ -240,7 +247,7 @@
 | 段落外框（`SectionShell`） | 五個段落的最外層 | 方格紙（整頁連續）、底色、`data-theme`、段落 `id` 與給螢幕閱讀器的名稱、左右裁切；`full-screen` 時至少一屏。不改高度、不加邊界；各段不得在外框上寫 background 簡寫。見 `專案規格書.md` §4.5 |
 | 方格紙（`.grid-paper`） | 段落外框、手機全螢幕選單、About 手機帶狀區 | 全站唯一畫格線的樣式；元件變數 --grid-paper-opacity（填桌機值，手機自動 × 0.6）、--grid-paper-fade-to、--grid-paper-offset（不是 Token）；線用原色畫，上面蓋一層段落底色的半透明 |
 | 眉標（`SectionEyebrow`） | 每段開頭（Hero 除外，各段決定位置） | 「NN // NAME」，「//」由元件加；Mono Medium 14、字距 `--tracking-md`；淺底紫 800、深底白字；框背景＝段落底色，`box-shadow: 3px 3px 0 var(--color-signal)` 做出右、下 L 形線；斜 2°、文字對齊左邊界（框凸出約 12px）；手機同樣一行，不斷行 |
-| Scroll Cue | Hero、About 右下 | 箭頭上下浮動 4px、2s 循環；hover 時停止浮動，箭頭與圓框變破曉紅橘、箭頭下移 4px；About 焦點在 Q3 時文字改為 NEXT |
+| Scroll Cue（`ScrollCue`、`ScrollCueDock`） | 全頁一個，固定在畫面右下，只在 Hero、About | 「SCROLL」或「NEXT」（Mono Bold 12、字距 `--tracking-lg`）＋圓框 60px（平常 1px）＋箭頭 24px；字、框、箭頭同色（平常墨紫）。位置：右邊 `--gutter`、底部 `--scroll-cue-bottom`（桌機 52、手機 23），圖層 `--z-scroll-cue`；Projects 頂端到達 Scroll Cue 上緣時淡出（`--duration-scroll-cue-fade`），淡出後不能點、Tab 跳過。箭頭上下浮動 `--scroll-cue-shift`、一個循環 `--duration-scroll-cue-float`、曲線 `--ease-float`（GSAP）。hover／聚焦／觸控按下（按住期間）：停止浮動、箭頭停在最低點，字、框、箭頭瞬間變破曉紅橘、框變 `--scroll-cue-ring-hover`；移開時以 `--duration-fast`、`--ease-standard` 變回，箭頭從最低點接著浮。聚焦不顯示焦點框。About 焦點在 Q3 時文字改為 NEXT（13 接上）。Figma 箭頭後面的白色方塊不做。見 `專案規格書.md` §4.6 |
 | Close Button | 作品浮層 | 桌機「× CLOSE」；手機只有 ×（Close Button / Icon），點擊範圍 44×44；hover／按下時框與文字變破曉紅橘 |
 | Carousel Counter | 作品長卷 | 「01 / N ━━● ━━━ →」，進度線末端不加直線；只有 →、不循環，最後一張 State=Last 變淡；拖曳中 State=Active，紅點 8→12px；感應區高 44px |
 | 下載圖示（`DownloadIcon`） | 桌機導覽列 CV、手機導覽列 CV、選單、Contact 按鈕、Contact 手機第三列 | 全站下載履歷只用 Tabler download（線寬為尺寸 × 0.075，24 單位時 1.8）；「↓」只代表往下捲。顏色跟著文字；大小由放的地方以元件變數 --download-icon-size 設定（不是 Token；Figma：手機 CV 10、桌機 CV 13、Contact 第三列 16、選單按鈕 35、大按鈕 41px）。放在連結裡時，連結 hover／聚焦圖示瞬間下移 2px，移開時以 `--duration-fast`、`--ease-standard` 滑回 |
@@ -252,7 +259,7 @@
 ### 共用狀態規則
 
 - **hover**：只寫在 `(hover: hover)` 裡；同一個樣式同時套用到 `:focus-visible`，鍵盤使用者也看得到回饋。
-- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。例外：履歷下載入口（Resume Button、Contact 第三列、CV 小按鈕）聚焦時只變破曉紅橘、外框透明，不顯示焦點框（03，2026-12-06 使用者決定）。例外：平滑捲動到達後被聚焦的目的地（段落、章節，由 `smoothScroll` 加上 `data-scroll-target`）不顯示焦點框；它只是位置標記、不是可操作的控制項，規則寫在 `_reset.scss`（04，2026-12-06 使用者批准）。
+- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。例外：履歷下載入口（Resume Button、Contact 第三列、CV 小按鈕）聚焦時只變破曉紅橘、外框透明，不顯示焦點框（03，2026-12-06 使用者決定）；Scroll Cue 同樣只變紅橘、外框透明（06，2026-12-08 使用者決定；全站焦點框定案時回頭檢查）。例外：平滑捲動到達後被聚焦的目的地（段落、章節，由 `smoothScroll` 加上 `data-scroll-target`）不顯示焦點框；它只是位置標記、不是可操作的控制項，規則寫在 `_reset.scss`（04，2026-12-06 使用者批准）。
 - **停用**：維持原配色，透明度 .45、游標 `not-allowed`，不變色、不位移。
 - **點擊範圍不足 44px**：用 `::before` 擴大感應區，不改變視覺大小。
 - **隱藏元素保留版位**：用 `visibility: hidden`，避免畫面跳動；固定預留區塊的高度，內容多寡不改變外框。
@@ -286,7 +293,7 @@
 | 結構 | 區塊 300vh、內容 sticky 100vh；0–33% Q1、34–66% Q2、67–100% Q3 | 不釘住，三題依序往下，答案一直存在 |
 | 漸變 | 答案用 SplitText 切行，該題前 1/3 逐行點亮、最後 1/4 逐行退回 30% | 依每行在畫面的位置：閱讀區（35–60%）全黑，上下 20% 內漸變到 30% |
 | 標籤 | ESSENCE 本質／DEPTH 底蘊／VALUE 價值，視為答案最後一行一起漸變 | 同左；與內文距離 40px |
-| 大題號 | 左欄「01 / 03」128px，換題時往上滑出、新數字由下滑入 0.35s | 底部 sticky 白底帶狀區 80px，背景是同一組 24px 格線 |
+| 大題號 | 左欄「01 / 03」128px，換題時往上滑出、新數字由下滑入 0.35s | 底部 sticky 白底帶狀區 80px，背景是同一組 24px 格線；帶狀區右側留空，由固定的 Scroll Cue 疊在同一位置（06） |
 | 題目標籤 | Q · WHY／WHAT／HOW，與 Career 三欄呼應 | 同左 |
 | 筆刷 | 焦點題的筆刷跟著捲動畫出、往上捲倒帶；捲過後隨整題退到 30%（實作後確認手感） | 同左；與桌機同一個圖形，用 CSS 變數縮放 |
 
@@ -344,18 +351,19 @@
 
 | 用途 | 允許的寫法 | 位置 |
 | --- | --- | --- |
-| GSAP 動畫 | `transform`（由 GSAP 寫入） | 進場、筆刷、大數字切換、FLIP 開關浮層、Scroll Cue 浮動 |
+| GSAP 動畫 | `transform`（由 GSAP 寫入） | 進場、筆刷、大數字切換、FLIP 開關浮層、Scroll Cue 浮動與 hover／聚焦下移（06 擴大，2026-12-08 批准） |
 | 作品卡散落 | `transform: rotate()`、`translateY()` | 02a 作品卡 |
 | 浮層背景縮放 | `transform: scale(.95)` | 02b 背後的長卷 |
 | 筆刷疊層 | `position: relative`（容器）＋ `absolute`（筆刷）；`isolation: isolate`（容器）＋筆刷 `z-index: -1`，讓筆刷在文字後面。位置與大小只能用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定，不算人工偏移補位置；以上只寫在 `HighlighterBrush.vue` | Hero、Contact 標題、About 焦點題、Career 職稱、作品浮層問句 |
 | 黏住的區塊 | `position: sticky` | 導覽列、About 釘住版、About 手機大數字帶狀區、02b 左欄與精簡頂列 |
 | 全螢幕層 | `position: fixed` | 作品浮層、大圖檢視、手機全螢幕選單 |
+| Scroll Cue 固定 | `position: fixed`＋`z-index: var(--z-scroll-cue)` | `ScrollCueDock`：固定在畫面右下，碰到 Projects 淡出（06，2026-12-08 批准） |
 | 擴大點擊範圍 | `position: relative` ＋ `::before` 的 `absolute` | 進度線、章節小圓點等不足 44px 的控制項 |
 | 卡片 hover 浮起 | `position: relative` ＋ `z-index` | 02a hover 的作品卡 |
 | 下載圖示下移 | `transform: translateY(2px)`；移開時 `transform` 過渡（`--duration-fast`） | `DownloadIcon`：外層連結 hover／聚焦時（03，2026-12-06 批准） |
 | 眉標擺放 | 獨立屬性 `rotate: -2deg`、`translate`（往左移左內距）、`transform-origin: left top`；不用 `transform`，避免 GSAP 寫入時被蓋掉 | `SectionEyebrow`（05，2026-12-07 批准） |
 | 整頁格線連續 | JS 計算並寫入 --grid-paper-offset（只移動背景圖，不移動元素） | `SectionShell`；13 About 手機帶狀區（05，2026-12-07 批准） |
-| 履歷入口移開時變回原色 | 只在離開 hover／聚焦時對 `color`、`border-color` 加過渡（`--duration-fast`、`--ease-standard`）；移進去瞬間 | 履歷下載入口：Resume Button（03）、Contact 第三列（11）、CV 小按鈕（12）（03，2026-12-06 批准） |
+| 移開時變回原色 | 只在離開 hover／聚焦時對顏色加過渡（`--duration-fast`、`--ease-standard`）；移進去瞬間。履歷入口：`color`、`border-color`；Scroll Cue：`color`、圓框的 `box-shadow` | 履歷下載入口：Resume Button（03）、Contact 第三列（11）、CV 小按鈕（12）（03，2026-12-06 批准）；`ScrollCue`（06，2026-12-08 批准） |
 
 白名單以外的使用，必須在一開始的修改提案中逐項寫明（沒有例外時也要寫明「本次不使用禁用 CSS／補位置方式」）：
 
@@ -406,7 +414,7 @@
 
 ### 8. 動畫
 
-- 只動 `transform` 與 `opacity`；例外是筆刷的 `stroke-dashoffset` 與遮罩，以及履歷下載入口移開時的顏色過渡（見白名單）。
+- 只動 `transform` 與 `opacity`；例外是筆刷的 `stroke-dashoffset` 與遮罩，以及履歷下載入口、Scroll Cue 移開時的顏色過渡（見白名單「移開時變回原色」）。
 - 同一個屬性只由一方控制：GSAP 在動的屬性，CSS 不寫 `transition`。
 - 每個動畫都有 reduced-motion 版本；`will-change` 只在動畫進行中加上。
 

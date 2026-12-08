@@ -97,6 +97,21 @@ const EXCLUSIVE_PATTERNS = [
     allowed: ['src/components/SectionEyebrow.vue'],
     useInstead: '禁用 CSS',
   },
+  {
+    pattern: 'M12 4v15',
+    allowed: ['src/components/ScrollCue.vue'],
+    useInstead: 'ScrollCue（↓ 只代表往下捲）',
+  },
+  {
+    pattern: '--scroll-cue-ring-hover',
+    allowed: ['src/components/ScrollCue.vue', 'src/styles/_tokens.scss', 'src/pages/DevScrollCuePage.vue'],
+    useInstead: 'ScrollCue（DevScrollCuePage 為測試頁的粗細切換）',
+  },
+  {
+    pattern: '--scroll-cue-shift',
+    allowed: ['src/components/ScrollCue.vue', 'src/styles/_tokens.scss'],
+    useInstead: 'ScrollCue',
+  },
 ]
 
 // 建立單列的比對函式：wholeWord 時要求寫法後面不是英文字母、數字或底線；否則純文字比對

@@ -2,7 +2,7 @@
 //
 // 主要責任：
 // 1. 第一次使用時（必定在 onMounted 之後）註冊 ScrollTrigger、Observer、SplitText、CustomEase、ScrollToPlugin 五個外掛，
-//    並依 CSS 變數 --ease-standard、--ease-pop、--ease-scroll 的 cubic-bezier() 建立 CustomEase 曲線。只做一次。
+//    並依 CSS 變數 --ease-standard、--ease-pop、--ease-scroll、--ease-float 的 cubic-bezier() 建立 CustomEase 曲線。只做一次。
 // 2. useMotion(條件名稱, setup)：只把「傳入的條件」登記給 gsap.matchMedia，條件改變時拆除並重跑 setup；
 //    元件卸載時 revert，拆除該段所有動畫。
 // 3. isMatched(名稱)：當下問一次條件是否成立（不監聽）。
@@ -39,8 +39,8 @@ export function toSeconds(value) {
   return Number(match[1]) / 1000
 }
 
-// 需要建立 CustomEase 的曲線名稱（對應 --ease-standard、--ease-pop、--ease-scroll）
-const EASE_NAMES = ['standard', 'pop', 'scroll']
+// 需要建立 CustomEase 的曲線名稱（對應 --ease-standard、--ease-pop、--ease-scroll、--ease-float）
+const EASE_NAMES = ['standard', 'pop', 'scroll', 'float']
 
 let initialized = false // 外掛與曲線只初始化一次
 const eases = {} // 名稱 → CustomEase 曲線
@@ -131,7 +131,7 @@ export function duration(name) {
 }
 
 /**
- * 回傳對應 --ease-${name} 的 CustomEase 曲線，供 GSAP 的 ease 使用（目前有 standard、pop、scroll）。
+ * 回傳對應 --ease-${name} 的 CustomEase 曲線，供 GSAP 的 ease 使用（目前有 standard、pop、scroll、float）。
  * 名稱不存在時丟出錯誤。只能在瀏覽器 onMounted 之後呼叫；若尚未初始化會先初始化。
  */
 export function ease(name) {
