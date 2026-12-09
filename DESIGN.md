@@ -207,9 +207,8 @@
 | `--z-sticky` | 20 | About 大數字帶狀區 |
 | `--z-scroll-cue` | 30 | 固定在畫面右下的 Scroll Cue |
 | `--z-nav` | 100 | 導覽列 |
-| `--z-menu` | 150 | 手機全螢幕選單 |
-| `--z-overlay` | 200 | 作品浮層 |
-| `--z-lightbox` | 300 | 大圖檢視 |
+
+手機全螢幕選單、作品浮層、大圖檢視用原生對話框（`AppDialog`），由瀏覽器放到所有內容的最上層，不用 z-index；後打開的在上面（08）。
 
 ### 尺寸
 
@@ -250,6 +249,7 @@
 | 方格紙（`.grid-paper`） | 段落外框、手機全螢幕選單、About 手機帶狀區 | 全站唯一畫格線的樣式；元件變數 --grid-paper-opacity（填桌機值，手機自動 × 0.6）、--grid-paper-fade-to、--grid-paper-offset（不是 Token）；線用原色畫，上面蓋一層段落底色的半透明 |
 | 眉標（`SectionEyebrow`） | 每段開頭（Hero 除外，各段決定位置） | 「NN // NAME」，「//」由元件加；Mono Medium 14、字距 `--tracking-md`；淺底紫 800、深底白字；框背景＝段落底色，`box-shadow: 3px 3px 0 var(--color-signal)` 做出右、下 L 形線；斜 2°、文字對齊左邊界（框凸出約 12px）；手機同樣一行，不斷行 |
 | Scroll Cue（`ScrollCue`、`ScrollCueDock`） | 全頁一個，固定在畫面右下，只在 Hero、About | 「SCROLL」或「NEXT」（Mono Bold 12、字距 `--tracking-lg`）＋圓框 60px（平常 1px）＋箭頭 24px；字、框、箭頭同色（平常墨紫）。位置：右邊 `--gutter`、底部 `--scroll-cue-bottom`（桌機 52、手機 23），圖層 `--z-scroll-cue`；Projects 頂端到達 Scroll Cue 上緣時淡出（`--duration-scroll-cue-fade`），淡出後不能點、Tab 跳過。箭頭上下浮動 `--scroll-cue-shift`、一個循環 `--duration-scroll-cue-float`、曲線 `--ease-float`（GSAP）。hover／聚焦／觸控按下（按住期間）：停止浮動、箭頭停在最低點，字、框、箭頭瞬間變破曉紅橘、框變 `--scroll-cue-ring-hover`；移開時以 `--duration-fast`、`--ease-standard` 變回，箭頭從最低點接著浮。聚焦不顯示焦點框。About 焦點在 Q3 時文字改為 NEXT（13 接上）。Figma 箭頭後面的白色方塊不做。見 `專案規格書.md` §4.6 |
+| 對話框（`AppDialog`） | 手機全螢幕選單、作品浮層、大圖檢視 | 原生對話框，瀏覽器放到最上層（不用 z-index）；元件只歸零內距、邊框與尺寸上限並加 `overscroll-behavior: contain`，外觀、尺寸、`::backdrop` 遮罩由使用處設定。打開時網頁鎖住捲動、一直預留捲軸位置。見 `專案規格書.md` §4.8 |
 | Close Button | 作品浮層 | 桌機「× CLOSE」；手機只有 ×（Close Button / Icon），點擊範圍 44×44；hover／按下時框與文字變破曉紅橘 |
 | Carousel Counter | 作品長卷 | 「01 / N ━━● ━━━ →」，進度線末端不加直線；只有 →、不循環，最後一張 State=Last 變淡；拖曳中 State=Active，紅點 8→12px；感應區高 44px |
 | 下載圖示（`DownloadIcon`） | 桌機導覽列 CV、手機導覽列 CV、選單、Contact 按鈕、Contact 手機第三列 | 全站下載履歷只用 Tabler download（線寬為尺寸 × 0.075，24 單位時 1.8）；「↓」只代表往下捲。顏色跟著文字；大小由放的地方以元件變數 --download-icon-size 設定（不是 Token；Figma：手機 CV 10、桌機 CV 13、Contact 第三列 16、選單按鈕 35、大按鈕 41px）。放在連結裡時，連結 hover／聚焦圖示瞬間下移 2px，移開時以 `--duration-fast`、`--ease-standard` 滑回 |
@@ -261,7 +261,7 @@
 ### 共用狀態規則
 
 - **hover**：只寫在 `(hover: hover)` 裡；同一個樣式同時套用到 `:focus-visible`，鍵盤使用者也看得到回饋。
-- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。例外：履歷下載入口（Resume Button、Contact 第三列、CV 小按鈕）聚焦時只變破曉紅橘、外框透明，不顯示焦點框（03，2026-12-06 使用者決定）；Scroll Cue 同樣只變紅橘、外框透明（06，2026-12-08 使用者決定；全站焦點框定案時回頭檢查）。例外：平滑捲動到達後被聚焦的目的地（段落、章節，由 `smoothScroll` 加上 `data-scroll-target`）不顯示焦點框；它只是位置標記、不是可操作的控制項，規則寫在 `_reset.scss`（04，2026-12-06 使用者批准）。
+- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。例外：履歷下載入口（Resume Button、Contact 第三列、CV 小按鈕）聚焦時只變破曉紅橘、外框透明，不顯示焦點框（03，2026-12-06 使用者決定）；Scroll Cue 同樣只變紅橘、外框透明（06，2026-12-08 使用者決定；全站焦點框定案時回頭檢查）。例外：平滑捲動到達後被聚焦的目的地（段落、章節，由 `smoothScroll` 加上 `data-scroll-target`）不顯示焦點框；它只是位置標記、不是可操作的控制項，規則寫在 `_reset.scss`（04，2026-12-06 使用者批准）。例外：對話框打開時先聚焦的標題（`AppDialog` 聚焦 `data-dialog-start`）不顯示焦點框，理由同上，規則寫在 `_reset.scss`（08，2026-12-09 使用者批准）。
 - **停用**：維持原配色，透明度 .45、游標 `not-allowed`，不變色、不位移。
 - **點擊範圍不足 44px**：用 `::before` 擴大感應區，不改變視覺大小。
 - **隱藏元素保留版位**：用 `visibility: hidden`，避免畫面跳動；固定預留區塊的高度，內容多寡不改變外框。
@@ -270,7 +270,7 @@
 
 - 裝飾性圖示（Tabler SVG、筆刷）加 `aria-hidden="true"`；有意義的圖片都寫 alt。
 - 進度線是 `role="slider"`：`aria-valuemin=1`、`aria-valuemax=N`、`aria-valuenow`、`aria-valuetext="作品 5 / 7"`；可 Tab 選到，方向鍵一次一張。
-- 浮層：開啟時焦點先到浮層本身，焦點鎖在浮層內；Esc 或點遮罩關閉；關閉後焦點回到原本那張卡片。大圖檢視按 Esc 只關大圖。
+- 浮層：開啟時焦點先到浮層開頭的標題（不畫焦點框），焦點鎖在浮層內；Esc 或點遮罩關閉；關閉後焦點回到原本那張卡片。大圖檢視按 Esc 只關大圖；開啟時焦點在 ×，關閉後回到點開的那張小圖。手機選單開啟時焦點在 ×，關閉後回到打開它的按鈕。「焦點鎖在浮層內」指不會進到背景頁面；原生對話框允許 Tab 走到瀏覽器本身（分頁、網址列）再回到對話框，這是瀏覽器的設計（08 實測）。行為由 `AppDialog` 負責（`專案規格書.md` §4.8）。
 - `(forced-colors: active)` 時自訂控制項改回系統原生外觀。
 - 對比：筆刷上的字固定是墨紫字配螢光黃底。
 
@@ -423,7 +423,7 @@
 
 ### 9. 無障礙與內容安全
 
-- 不能只寫 `outline: none`，要換成自己的 `:focus-visible` 樣式；hover 樣式同時套用到 `:focus-visible`。例外見〈共用狀態規則〉的焦點框一項（平滑捲動的目的地）。
+- 不能只寫 `outline: none`，要換成自己的 `:focus-visible` 樣式；hover 樣式同時套用到 `:focus-visible`。例外見〈共用狀態規則〉的焦點框一項（平滑捲動的目的地、對話框打開時先聚焦的標題）。
 - 裝飾性圖示 `aria-hidden="true"`；`(forced-colors: active)` 時自訂控制項改回原生外觀。
 - 資料一律用 Vue 文字插值顯示，不用 `v-html`。
 

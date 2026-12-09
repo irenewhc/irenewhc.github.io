@@ -13,6 +13,7 @@ export const routes = [
         { path: '/dev/section/', name: 'dev-section', component: () => import('@/pages/DevSectionPage.vue') },
         { path: '/dev/scroll-cue/', name: 'dev-scroll-cue', component: () => import('@/pages/DevScrollCuePage.vue') },
         { path: '/dev/active-section/', name: 'dev-active-section', component: () => import('@/pages/DevActiveSectionPage.vue') },
+        { path: '/dev/dialog/', name: 'dev-dialog', component: () => import('@/pages/DevDialogPage.vue') },
       ]
     : []),
 ]

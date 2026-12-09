@@ -59,9 +59,6 @@
   --z-sticky: 20;
   --z-scroll-cue: 30; // 固定在畫面右下的 Scroll Cue（06）
   --z-nav: 100;
-  --z-menu: 150;
-  --z-overlay: 200;
-  --z-lightbox: 300;
 
   @include mq(nav) {
     --grid-size: 40px;

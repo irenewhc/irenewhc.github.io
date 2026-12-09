@@ -5,6 +5,11 @@
   box-sizing: border-box;
 }
 
+// 一直預留捲軸的位置：對話框打開、網頁鎖住捲動（overflow: hidden）時，捲軸消失不會讓版面左右跳動（08）
+html {
+  scrollbar-gutter: stable;
+}
+
 body,
 h1,
 h2,
@@ -51,5 +56,11 @@ input {
 // 平滑捲動的目的地（smoothScroll 聚焦時加上 data-scroll-target）不畫焦點框：
 // 它只是位置標記、不是可操作的控制項（DESIGN.md〈共用狀態規則〉例外，04，2026-12-06 批准）
 [data-scroll-target]:focus {
+  outline: none;
+}
+
+// 對話框打開時先聚焦的標題（AppDialog 聚焦 data-dialog-start）不畫焦點框：
+// 它只是開頭的位置標記、不是可操作的控制項（DESIGN.md〈共用狀態規則〉例外，08，2026-12-09 批准）
+[data-dialog-start]:focus {
   outline: none;
 }

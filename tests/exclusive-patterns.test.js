@@ -1,6 +1,8 @@
 // 專屬寫法檢查：某些寫法只能出現在指定的共用程式檔案，其他檔案出現即失敗。
 // 預設為純文字比對，註解中出現也算；單列可加 wholeWord: true 改為完整單字比對
-// （寫法後面緊接英文字母、數字或底線時不算，例如 scrollTo 不會誤擋 scrollTop）。掃描 src/ 下所有 .js、.vue、.scss（*.test.js 除外）。
+// （寫法後面緊接英文字母、數字或底線時不算，例如 scrollTo 不會誤擋 scrollTop），
+// 或加 wordStart: true 要求單字開頭（寫法前面緊接英文字母、數字、底線或 - 時不算，
+// 例如 scroll-behavior 不會誤擋 overscroll-behavior）；兩者可並存。掃描 src/ 下所有 .js、.vue、.scss（*.test.js 除外）。
 // 之後的共用工作單，往下方 EXCLUSIVE_PATTERNS 清單新增列。
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
@@ -9,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
-// 清單：寫法 → 允許出現的檔案 → 應改用什麼（wholeWord 選填，預設純文字比對）
+// 清單：寫法 → 允許出現的檔案 → 應改用什麼（wholeWord、wordStart 選填，預設純文字比對）
 const EXCLUSIVE_PATTERNS = [
   {
     pattern: 'matchMedia',
@@ -74,6 +76,7 @@ const EXCLUSIVE_PATTERNS = [
   },
   {
     pattern: 'scroll-behavior',
+    wordStart: true,
     allowed: [],
     useInstead: 'smoothScroll',
   },
@@ -132,13 +135,44 @@ const EXCLUSIVE_PATTERNS = [
     allowed: ['src/composables/useActiveSection.js', 'src/stores/activeSection.js'],
     useInstead: '只讀 store（useActiveSectionStore）；寫入只由段落偵測負責',
   },
+  {
+    pattern: 'showModal',
+    allowed: ['src/components/AppDialog.vue'],
+    useInstead: 'AppDialog',
+  },
+  {
+    pattern: '<dialog',
+    allowed: ['src/components/AppDialog.vue'],
+    useInstead: 'AppDialog',
+  },
+  {
+    pattern: 'style.overflow',
+    allowed: ['src/components/AppDialog.vue'],
+    useInstead: 'AppDialog 的 lockTarget（鎖捲動）',
+  },
+  {
+    pattern: 'scrollbar-gutter',
+    allowed: ['src/styles/_reset.scss'],
+    useInstead: '已在 html 設定',
+  },
+  {
+    pattern: 'role="dialog"',
+    allowed: [],
+    useInstead: 'AppDialog（原生對話框）',
+  },
+  {
+    pattern: 'aria-modal',
+    allowed: [],
+    useInstead: 'AppDialog（原生對話框）',
+  },
 ]
 
-// 建立單列的比對函式：wholeWord 時要求寫法後面不是英文字母、數字或底線；否則純文字比對
-function matcherOf({ pattern, wholeWord }) {
-  if (!wholeWord) return (line) => line.includes(pattern)
+// 建立單列的比對函式：wholeWord 時要求寫法後面不是英文字母、數字或底線；
+// wordStart 時要求寫法前面不是英文字母、數字、底線或 -；兩者都沒有時純文字比對
+function matcherOf({ pattern, wholeWord, wordStart }) {
+  if (!wholeWord && !wordStart) return (line) => line.includes(pattern)
   const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const regex = new RegExp(`${escaped}(?![A-Za-z0-9_])`)
+  const regex = new RegExp(`${wordStart ? '(?<![A-Za-z0-9_-])' : ''}${escaped}${wholeWord ? '(?![A-Za-z0-9_])' : ''}`)
   return (line) => regex.test(line)
 }
 
