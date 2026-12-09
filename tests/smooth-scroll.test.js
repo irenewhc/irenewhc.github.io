@@ -1,7 +1,7 @@
-// smoothScroll 的測試：只涵蓋不需要瀏覽器即可檢查的部分（秒數換算、錯誤參數）。
+// smoothScroll 的測試：只涵蓋不需要瀏覽器即可檢查的部分（秒數換算、捲動按鍵與訪客捲動判斷、錯誤參數）。
 // 捲動、焦點、取代與停下等瀏覽器行為由 /dev/scroll/ 手動確認。
 import { describe, it, expect } from 'vitest'
-import { scrollDuration, smoothScroll } from '../src/composables/smoothScroll.js'
+import { scrollDuration, smoothScroll, isScrollKey, isUserScroll } from '../src/composables/smoothScroll.js'
 
 const tokens = { base: 0.4, perScreen: 0.12, max: 1.8 }
 
@@ -28,6 +28,46 @@ describe('scrollDuration', () => {
 
   it('viewport 為 0 時為 0', () => {
     expect(scrollDuration(500, 0, tokens)).toBe(0)
+  })
+})
+
+describe('isScrollKey', () => {
+  it('會捲動頁面的按鍵為 true', () => {
+    for (const key of ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab']) {
+      expect(isScrollKey(key)).toBe(true)
+    }
+  })
+
+  it('其他按鍵為 false', () => {
+    for (const key of ['a', 'Enter', 'Escape']) {
+      expect(isScrollKey(key)).toBe(false)
+    }
+  })
+})
+
+describe('isUserScroll', () => {
+  it('iPhone 晚報舊位置的差距（13.6px）不算訪客捲動', () => {
+    expect(isUserScroll(577, 590.6)).toBe(false)
+  })
+
+  it('差超過 100px 算訪客捲動', () => {
+    expect(isUserScroll(101, 0)).toBe(true)
+  })
+
+  it('負方向超過 100px 也算', () => {
+    expect(isUserScroll(0, 150)).toBe(true)
+  })
+
+  it('iPhone 實測：一格 102px、晚報落後 102.5px，依最近移動量放寬後不算', () => {
+    expect(isUserScroll(1412, 1514.5, 102)).toBe(false)
+  })
+
+  it('最近移動量小時，仍用 100px 的容許值', () => {
+    expect(isUserScroll(0, 150, 10)).toBe(true)
+  })
+
+  it('差距超過最近移動量 × 3（306）仍算訪客捲動', () => {
+    expect(isUserScroll(0, 400, 102)).toBe(true)
   })
 })
 

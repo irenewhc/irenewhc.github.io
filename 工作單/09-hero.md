@@ -29,6 +29,10 @@
 | 19（追加） | `.sr-only` 在文字行內占位 | G1：全站 `.sr-only` 加 `display: inline-block`（主 Agent 改 `_reset.scss`）。原因：主 Agent 瀏覽器抽查發現 h1 內看不到的文字仍占一整行寬（行內元素的寬高設定無效），把 QUESTION 擠到下一行；Scroll Cue 內的 `.sr-only` 是 Grid 子元素，不受影響（2026-12-09 批准） |
 | 20（追加） | 副標被筆刷蓋住 | Z2：內容區塊改 `display: grid`，副標 `z-index: var(--z-over-brush)`（新 Token，值 1）。原因：筆刷元件有定位，畫在一般元素之上；桌機筆刷下緣延伸到副標，Figma 是副標在筆刷上。不用禁用 CSS（2026-12-09 批准） |
 | 21（追加） | 正式建置後時間 Token 讀不到 | F1：`toSeconds` 同時接受 `ms` 與 `s`，測試加入壓縮後寫法（`.3s`、`2s`、`0s`）。原因：使用者在 `npm run preview` 看到主控台錯誤「無法換算時間（需為 ms 單位）：2s／.3s」；建置時 CSS 壓縮把 `2000ms` 改成 `2s`、`300ms` 改成 `.3s`，01 的 `toSeconds` 只接受 ms，建置版筆刷不出現、Scroll Cue 不浮動、平滑捲動出錯（01 以來的既有錯誤，開發模式不壓縮所以未發現；2026-12-09 批准） |
+| 22（追加） | iPhone 平滑捲動中途停下 | I1+：`smoothScroll` 拿掉 GSAP `autoKill`，改為捲動途中監聽 `touchstart`、`wheel`、捲動按鍵（方向鍵上下、PageUp／PageDown、Home／End、空白鍵、Tab）、在捲軸上 `pointerdown`，任一發生即 `stopped`；保險：自行比對位置，差超過 100px 才算訪客捲動。原因：iPhone 實測（網頁檢閱器記錄）GSAP 設定 590.6 後 iPhone 晚報舊位置 577，差 13.6px 超過 GSAP 容許的 7px，被判定為訪客捲動而停下；不比對位置時 iPhone 可正確捲完（577→2077）。與工具列無關；Mac Chrome、Safari 正常（2026-12-09 批准） |
+| 22-1（追加） | 保險機制的容許值 | K-c+：只有觸控（`isMatched('finePointer')` 為 false）時不比對位置；有滑鼠或觸控板時容許值為 max(100, 最近 3 格最大移動量 × 3)。原因：iPhone 實測最長一趟（`/dev/scroll/` 前往 5）中段一格移動 102px、iPhone 晚報落後 103px，超過固定 100px 而停下，途中沒有任何觸控事件；觸控裝置上訪客自己捲動一定先碰螢幕，位置比對沒有額外作用。iPad 接觸控板待手機與桌機確認後實測（2026-12-09 批准） |
+| 23（追加） | 長按 Scroll Cue 選取文字 | U-a：`ScrollCue` 加 `user-select: none`、`-webkit-touch-callout: none`（2026-12-09 批准） |
+| 24（追加） | Scroll Cue 觸控回饋分開變色 | 4 號：觸控放開後紅橘停 `--duration-scroll-cue-press-hold`（新 Token 300ms，減少動態不歸零），之後沒有過渡、三部分一起變回；hover、聚焦照舊。原因：iPhone 上字、圓框、浮動的箭頭各自重畫，有過渡時分開變色；使用者在比較頁（0～5 號）選定（2026-12-09 批准） |
 | — | 防止再發生（規範） | `CLAUDE.md`〈驗證〉加「程式有變更時，`npm run build`＋`npm run preview` 開首頁與受影響頁面，主控台不得有錯誤」，整合驗收清單第 2 項同步（2026-12-09 使用者批准）；測試已鎖住 `.3s`、`2s` 等壓縮後寫法 |
 
 範圍內修正（主 Agent 抽查後，2026-12-09）：箭頭加 `display: inline-block`（全站 reset 把 svg 設成 block，箭頭掉到下一行；改後箭頭中心與「=」高度差不到 1px）；大標負 margin 依實測改為 `-0.086em`（F 字形左側留白）；隱藏備用 Scroll Cue 的選擇器改為 `:global(.has-js .hero-section__cue.scroll-cue)`（不依賴樣式表載入順序）。
@@ -104,6 +108,8 @@
 - `tests/heading.test.js`（新增）
 - `.stylelintrc.json`
 - `tests/use-motion.test.js`（追加題 21）
+- `src/composables/smoothScroll.js`、`tests/smooth-scroll.test.js`（追加題 22）
+- `src/components/ScrollCue.vue`（追加題 23、24）
 
 主 Agent 修改：`src/styles/_tokens.scss`（`--ease-brush`）、文件。
 
@@ -172,6 +178,7 @@
 - 驗證結果：實作 Agent 以 node 執行 stylelint 全專案 0 錯誤（故意在其他檔寫負 margin 會被擋、`calc(a - b)` 不誤擋，已還原）；compiler-sfc 編譯 0 錯誤。主 Agent 內建瀏覽器（Chrome，`npm run dev`）：抽查發現追加題 19、20 與三個範圍內問題（箭頭掉行、負 margin 值、隱藏選擇器權重），修正後 1440×900：眉標一行 y=211、大標 2 行、副標 y=692，F 字形左緣 65.0、眉標 P 65.1；副標在筆刷之上；備用 Scroll Cue 隱藏、固定的顯示；hover 時 `draw()` 進度逐步 1→0（約 0.6s，頭尾慢）；主控台無 Hero 標記警告。375×812：眉標 y=261（Figma 263）、大標 321（319）、副標 477（475），筆刷不碰副標。`npm run lint:css`、`test`、`build` 與實機項目待使用者在 Mac 執行。
 - 使用者實測（2026-12-09）：Mac 上 `lint:css` 無錯誤、`test` 11 檔 145 項通過、`build` 成功（4 頁）。B1～B6、B8 符合（含 Mac Safari 筆刷慢慢畫出、hover 重播、減少動態、Tab 順序、Scroll Cue hover 圓框 1.5px 定案〔R4〕）；B7 `/dev/brush/` 正常（測試頁預設不是 Figma 位置，按「套用 Figma 數值」後正確）；B9 第一次在 `npm run preview` 主控台出現「無法換算時間：2s／.3s」→ 追加題 21 修正後通過（有 JS 時筆刷畫出、Scroll Cue 浮動、點擊捲到 About；停用 JS 時筆刷完整、連結版 SCROLL 跳到 About）〔R7〕。iPhone（Chrome，`npm run dev -- --host`）：C1 筆刷慢慢畫出〔R6〕、C2 往下捲 Hero 不變高、About 不跳，維持 `svh`〔R5〕、C4 Scroll Cue 離 Home 橫條很遠，`--scroll-cue-bottom` 不變〔R2〕。
 - 未解決／需主 Agent 確認：iPhone 實測發現三個共用元件問題，使用者決定在 09 修、分開提交（2026-12-09，Q1）：C3 點 Scroll Cue 不捲動（`/dev/scroll/` 也是移動 1px 就 `stopped`；Mac Safari、Chrome 為 `arrived`；與工具列無關）〔R1，04 `smoothScroll`〕；D3 長按後 SCROLL 文字被選取、D4 快速點擊時箭頭、文字、圓框分開變色且太快變回〔R3，06 `ScrollCue`〕。1440 時大標 202px（Figma 210）屬預期。
+- 追加題 22～24 實測（2026-12-09）：Mac 上 `lint:css` 無錯誤、`test` 11 檔 155 項（預估）、`build` 成功。iPhone Safari、Chrome：`/dev/scroll/` 前往 5 來回 5 次皆 `arrived`（含低電量模式 3 次）、途中碰螢幕 `stopped`、首頁 Scroll Cue 捲到 About〔R1 通過〕；快速點擊三部分一起變色、一起變回；長按在 `npm run dev` 仍會選字（開發模式不自動補 `-webkit-user-select` 前綴），用建置版（`npm run preview -- --host`）重測不選字、不跳選單〔R3 通過〕。Mac Chrome、Safari：途中滾輪、方向鍵、拖捲軸皆 `stopped`，不碰時 `arrived`；hover 照舊；建置版主控台無錯誤。iPad（只用手指）：來回 3 次 `arrived`、途中碰螢幕 `stopped`。**未驗證**：iPad 接觸控板或滑鼠（使用者沒有裝置），移交 14+。
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 

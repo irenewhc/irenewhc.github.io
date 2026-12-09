@@ -4,7 +4,13 @@
 // 1. smoothScroll(target, options)：以 GSAP 的捲動外掛把容器（預設整個網頁）捲到目的地，
 //    時間依距離換算（基本時間＋每個畫面增加，有上限），曲線為 --ease-scroll；回傳 Promise。
 // 2. 每個容器各自只允許一趟捲動：同一個目的地（1px 內）不重新開始；改去別處則舊的一趟回傳 'replaced'；
-//    訪客自己捲動（滾輪、觸控、鍵盤）時立刻停下並回傳 'stopped'。
+//    訪客自己捲動時立刻停下並回傳 'stopped'：捲動那一趟開始後監聽 touchstart、wheel、捲動按鍵（keydown）與落在捲軸上的
+//    pointerdown，任一發生即停；另外有滑鼠或觸控板（isMatched('finePointer')）時，在每一格（GSAP 寫入位置之前）比對實際位置與上一格寫入後讀回的位置，
+//    差超過 max(USER_SCROLL_PX, 最近 LAG_STEPS 格的最大移動量 × LAG_STEPS) 也算（保險）；只有觸控時不做位置比對
+//    （訪客自己捲動一定先碰螢幕，touchstart 會抓到；位置比對只會因 iPhone 晚報舊位置而誤判）。
+//    不使用 GSAP 的 autoKill：iPhone 讀到的捲動位置會晚報舊值（實測設定 590.6 後讀到 577，差 13.6px），
+//    autoKill（容許 7px）會誤判為訪客捲動而停下。
+//    （因此 keydown 首次出現在 src/：GSAP 沒有鍵盤偵測，只能自己聽；它只在捲動期間掛在 document，結束即移除。）該趟結束（到達、停下、被取代）時一律移除所有監聽。
 // 3. 到達後若有 focusTo，把焦點移到該元素（不再捲動頁面）。
 // 4. 減少動態時直接跳到目的地（時間 Token 為 0，仍走同一套流程）。
 // 5. scrollDuration：換算秒數的純函式，供測試使用。
@@ -24,6 +30,35 @@ const runs = new WeakMap()
 
 // 判斷兩個目的地是否算同一處（差距 1px 內）
 const SAME_SPOT_PX = 1
+
+// 實際捲動位置與上一格設定的位置差超過這個值，才算訪客自己捲動（保險）。
+// 取 100 的原因：iPhone 會晚報舊位置（實測差 13.6px，快速捲動時更多），太小會把正常捲動誤判為訪客捲動；
+// 訪客真正拖動或甩動時差距遠大於此。
+const USER_SCROLL_PX = 100
+
+// 位置比對的容許值再依「最近 LAG_STEPS 格的最大移動量 × LAG_STEPS」放寬（與 USER_SCROLL_PX 取較大者）。
+// iPad 接觸控板同為 WebKit，也可能晚報舊位置（iPhone 實測最長一趟中段一格移動 102px，晚報剛好落後一格 103px）；
+// 以最近的移動量放寬，快速捲動時容許值隨之變大，訪客真正拖動的差距仍遠超過。
+const LAG_STEPS = 3
+
+// 會捲動頁面的按鍵（keydown 的 key 值）：方向上下、PageUp／PageDown、Home／End、空白鍵、Tab（Tab 會把焦點帶到畫面外而捲動）
+const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab']
+
+/**
+ * 供測試使用，各段不使用：這個按鍵是否算訪客捲動（清單見 SCROLL_KEYS）。純函式，不碰瀏覽器。
+ */
+export function isScrollKey(key) {
+  return SCROLL_KEYS.includes(key)
+}
+
+/**
+ * 供測試使用，各段不使用：實際位置與上一格設定的位置，差的絕對值是否超過
+ * max(USER_SCROLL_PX, recentStep × LAG_STEPS)（算訪客捲動）。recentStep 為最近 LAG_STEPS 格的最大移動量，預設 0。
+ * 純函式，不碰瀏覽器。
+ */
+export function isUserScroll(actual, expected, recentStep = 0) {
+  return Math.abs(actual - expected) > Math.max(USER_SCROLL_PX, recentStep * LAG_STEPS)
+}
 
 /**
  * 供測試使用，各段不使用：依距離換算捲動秒數。
@@ -84,10 +119,54 @@ function moveFocus(element) {
   element.focus({ preventScroll: true })
 }
 
-// 結束某一趟：從容器的記錄移除（若仍是當前那一趟），讓所有等待者得到同一個結果。副作用：resolve Promise
+// 是否為落在捲軸上的 pointerdown。window：點擊位置在可視區（不含捲軸）之外；
+// 元素：點擊位置在元素範圍內，但在元素的 clientWidth／clientHeight 之外。副作用：只讀；只能在瀏覽器呼叫
+function isScrollbarPointer(event, container) {
+  if (container === window) {
+    const doc = document.documentElement
+    return event.clientX >= doc.clientWidth || event.clientY >= doc.clientHeight
+  }
+  const rect = container.getBoundingClientRect()
+  const x = event.clientX - rect.left
+  const y = event.clientY - rect.top
+  const inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height
+  return inside && (x >= container.clientWidth || y >= container.clientHeight)
+}
+
+// 容器目前的捲動位置。副作用：只讀；只能在瀏覽器呼叫
+function currentPosition(container) {
+  return container === window ? window.scrollY : container.scrollTop
+}
+
+// 開始監聽訪客捲動：touchstart、wheel（掛在容器，passive）、捲動按鍵 keydown（掛在 document）、
+// 落在捲軸上的 pointerdown（掛在容器）；任一發生就呼叫 onUser。回傳移除所有監聽的函式。副作用：加事件監聽
+function listenUserScroll(container, onUser) {
+  const onKey = (event) => {
+    if (isScrollKey(event.key)) onUser()
+  }
+  const onPointer = (event) => {
+    if (isScrollbarPointer(event, container)) onUser()
+  }
+  const passive = { passive: true }
+  container.addEventListener('touchstart', onUser, passive)
+  container.addEventListener('wheel', onUser, passive)
+  container.addEventListener('pointerdown', onPointer)
+  document.addEventListener('keydown', onKey)
+  return () => {
+    container.removeEventListener('touchstart', onUser, passive)
+    container.removeEventListener('wheel', onUser, passive)
+    container.removeEventListener('pointerdown', onPointer)
+    document.removeEventListener('keydown', onKey)
+  }
+}
+
+// 結束某一趟：移除這一趟的訪客捲動監聽；從容器的記錄移除（若仍是當前那一趟），讓所有等待者得到同一個結果。
+// 副作用：移除事件監聽、resolve Promise
 function settle(container, run, result) {
   if (run.done) return
   run.done = true
+  run.removeListeners?.()
+  run.removeListeners = null
   if (runs.get(container) === run) runs.delete(container)
   run.waiters.forEach((resolve) => resolve(result))
 }
@@ -139,7 +218,7 @@ export function smoothScroll(target, { container = window, offset = 0, focusTo }
   replaceRun(container)
 
   return new Promise((resolve) => {
-    const run = { destination, focusTo, waiters: [resolve], tween: null, done: false }
+    const run = { destination, focusTo, waiters: [resolve], tween: null, done: false, removeListeners: null }
     runs.set(container, run)
 
     const seconds = scrollDuration(destination - position.current, position.viewport, {
@@ -148,19 +227,55 @@ export function smoothScroll(target, { container = window, offset = 0, focusTo }
       max: duration('scroll-max'),
     })
 
+    // 訪客自己捲動：停下動畫、不移焦點
+    const stop = () => {
+      if (run.done) return
+      run.tween?.kill()
+      settle(container, run, 'stopped')
+    }
+
+    // 上一格寫入後讀回的位置（瀏覽器實際接受的值），初值為出發位置。
+    // 比對必須在 GSAP 寫入這一格的位置「之前」：寫入後容器的位置已被這一格覆蓋，
+    // 讀到的只是這一格的捲動量（長距離曲線中段可能超過 USER_SCROLL_PX，會把正常捲動誤判為訪客捲動），
+    // 訪客真的拖動時也已被覆蓋而比對不到。所以用 ticker（prioritize）在 tween render 之前先比對，
+    // 在 onUpdate（render 之後）才把 lastSet 更新為讀回的實際位置。
+    // 只有有滑鼠或觸控板時才做位置比對（開始時問一次）；只有觸控時訪客一定先碰螢幕，touchstart 會抓到。
+    // recentSteps 記最近 LAG_STEPS 格（相鄰兩次 onUpdate 讀回位置的差的絕對值），用來放寬容許值。
+    let lastSet = position.current
+    const watchPosition = isMatched('finePointer')
+    const recentSteps = []
+    const check = () => {
+      if (run.done) return
+      if (isUserScroll(currentPosition(container), lastSet, Math.max(0, ...recentSteps))) stop()
+    }
+
     run.tween = gsap.to(container, {
-      scrollTo: {
-        y: destination,
-        autoKill: true,
-        onAutoKill: () => settle(container, run, 'stopped'),
-      },
+      scrollTo: { y: destination, autoKill: false },
       duration: seconds,
       ease: scrollEase,
+      onUpdate: () => {
+        if (run.done || !watchPosition) return
+        const actual = currentPosition(container)
+        recentSteps.push(Math.abs(actual - lastSet))
+        if (recentSteps.length > LAG_STEPS) recentSteps.shift()
+        lastSet = actual
+      },
       onComplete: () => {
         if (run.done) return
         if (run.focusTo) moveFocus(run.focusTo)
         settle(container, run, 'arrived')
       },
     })
+
+    // 捲動開始後才監聽（有滑鼠或觸控板時含 ticker 比對，prioritize＝true 讓它在同一個 tick 中、tween render 之前執行）；
+    // 若動畫已同步結束（run.done）就不需要監聽。移除（settle 時）時一併移除 ticker
+    if (!run.done) {
+      const removeEvents = listenUserScroll(container, stop)
+      if (watchPosition) gsap.ticker.add(check, false, true)
+      run.removeListeners = () => {
+        removeEvents()
+        if (watchPosition) gsap.ticker.remove(check)
+      }
+    }
   })
 }
