@@ -224,7 +224,8 @@ defineExpose({ draw, show, hide, setProgress })
 }
 
 // 有 has-js 時開頁一律未畫（不分減少動態），等各段呼叫動作；沒有 has-js 時維持上面的完整顯示
-:global(.has-js) .highlighter-brush__stroke {
+// 整個選擇器包在 :global() 內，否則 Vue 會丟掉後半段（:global(.has-js) .x 只會剩 .has-js）
+:global(.has-js .highlighter-brush__stroke) {
   stroke-dashoffset: 1;
 }
 </style>

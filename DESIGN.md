@@ -434,4 +434,6 @@
 
 ### 11. 用工具守規則：Stylelint
 
-Stylelint 在存檔時逐行檢查 CSS，違規處直接在 VS Code 標紅。檢查項目：禁止 `!important`、禁止 ID 選擇器、巢狀最多 3 層、Token 檔以外禁止色碼、BEM 命名格式。GitHub Actions 部署前先跑一次，不合規則就不部署。設定檔為專案根目錄的 `.stylelintrc.json`。
+Stylelint 在存檔時逐行檢查 CSS，違規處直接在 VS Code 標紅。檢查項目：禁止 `!important`、禁止 ID 選擇器、巢狀最多 3 層、Token 檔以外禁止色碼、BEM 命名格式、`:global(…)` 括號後面不得再接選擇器（`selector-disallowed-list`）。
+
+Vue scoped 樣式的 `:global(…)`：整串選擇器都要包在括號內，例如 `:global(.has-js .x)`。寫成 `:global(.has-js) .x`，或在 `:global(.has-js) { … }` 裡面再巢狀規則，Vue 編譯時都會丟掉後半段、只剩 `.has-js`（02 的舊問題，08 修正）。前者由 Stylelint 擋下；後者 Stylelint 看不到（SCSS 展開前是兩條規則），由 `tests/style-rules.test.js` 檢查（隨 `npm run test` 執行）。GitHub Actions 部署前先跑一次，不合規則就不部署。設定檔為專案根目錄的 `.stylelintrc.json`。

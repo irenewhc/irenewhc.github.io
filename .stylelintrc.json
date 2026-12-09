@@ -15,7 +15,15 @@
         "message": "請用 BEM（block__element--modifier）或 is-／has- 狀態 class"
       }
     ],
-    "media-feature-range-notation": "prefix"
+    "media-feature-range-notation": "prefix",
+    "selector-disallowed-list": [
+      [
+        "/:global\\((?:[^()]|\\([^()]*\\))*\\)\\s*[^\\s,]/"
+      ],
+      {
+        "message": ":global(…) 後面不能再接選擇器，Vue 會丟掉後半段；請把整串包進 :global(…)，例如 :global(.a .b)"
+      }
+    ]
   },
   "overrides": [
     {
