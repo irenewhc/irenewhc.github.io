@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-09）
+狀態：☑️ 已完成（2026-12-09）
 
 ## 批准範圍
 
@@ -161,8 +161,8 @@ Grill 決定（2026-12-09）：
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-09（QF＠a10be95，驗收 Agent：Opus）
+- 指令結果：使用者在 QF 執行 `npm run lint:css` 無錯誤、`npm run test` 10 檔 132 項通過、`npm run build` 成功（4 頁，無 `dev/dialog`）。驗收 Agent 另以 node 執行 stylelint（23 檔 0 警告）、compiler-sfc＋sass 編譯（HighlighterBrush 輸出 `.has-js .highlighter-brush__stroke`）、抽出 exclusive-patterns 30／style-rules 1／docs-sync 48／highlighter-brush 6 的邏輯皆通過。
+- 受影響的畫面：主 Agent 內建瀏覽器確認 `/dev/brush/` 開頁 13 條筆刷皆未畫、`/dev/section/` 5 段格線皆 ✓、`/dev/scroll-cue/` 正常、首頁五段與 Scroll Cue 距右 24px；使用者在 Chrome 確認首頁捲動時網址 `#段落` 正常切換、版面與合併前相同，`/dev/active-section/` 的 current、isDark 正常。驗收 Agent 讀程式判斷 `html { scrollbar-gutter: stable }` 不影響 `gridOffset`、段落偵測、`ScrollCueDock` 位置；三個刪除的 z-index Token 無殘留。
+- 重複實作：共用檔案以外無 `matchMedia`、`registerPlugin`、`scrollTo`、`BASE_URL`、`IntersectionObserver`、`keydown`、`role="dialog"`、`aria-modal`；`showModal`、`<dialog`、`style.overflow` 只在 AppDialog，`scrollbar-gutter` 只在 `_reset.scss`；閱讀判斷沒有其他地方自己鎖捲動或記住焦點。
+- 文件：QF 的盤點表含 AppDialog、DevDialogPage，版本紀錄含 0.0.17、0.0.18；DESIGN、待辦、交叉引用一致。驗收提出的低嚴重度項目：規格 §4.8 補記「打開前讓打開者失去焦點」（已補）；常駐捲軸時遮罩可能蓋不到右側捲軸那條、`AppDialog.vue` 的 lockTarget 註解寫「浮層的對話框元素」與規格「浮層的捲動框」用詞不同（皆寫入待辦）。結論：有條件通過，條件（QF 三個指令、首頁與 `/dev/brush/` 與合併前一致）已滿足。
