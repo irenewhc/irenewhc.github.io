@@ -49,6 +49,7 @@
   --duration-scroll-max: 1800ms;
   --duration-scroll-cue-float: 2000ms; // Scroll Cue 浮動一個循環（06）
   --duration-scroll-cue-fade: 250ms; // Scroll Cue 碰到 Projects 時淡出（06）
+  --duration-scroll-cue-press-hold: 300ms; // Scroll Cue 觸控放開後紅橘停留多久，之後瞬間變回；不是動畫，減少動態時不歸零（09）
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
   --ease-scroll: cubic-bezier(0.49, 0.28, 0.3, 1);
