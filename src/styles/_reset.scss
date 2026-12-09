@@ -41,8 +41,9 @@ input {
   font: inherit;
 }
 
-// 螢幕閱讀器可讀、視覺隱藏
+// 螢幕閱讀器可讀、視覺隱藏。inline-block：放在文字行裡的 span 才會只占 1px（行內元素的寬高設定無效，09，2026-12-09 批准）
 .sr-only {
+  display: inline-block;
   inline-size: 1px;
   block-size: 1px;
   margin: 0;

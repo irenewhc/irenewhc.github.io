@@ -39,6 +39,11 @@ const EXCLUSIVE_PATTERNS = [
     useInstead: 'HighlighterBrush 的 draw／show／hide／setProgress',
   },
   {
+    pattern: 'strokeDashoffset:',
+    allowed: [],
+    useInstead: 'HighlighterBrush 的 apply()（GSAP 直接動畫會加 px 並四捨五入成整數，筆刷前半看不到、過半突然出現）',
+  },
+  {
     pattern: 'BASE_URL',
     allowed: ['src/utils/paths.js', 'src/main.js'],
     useInstead: 'publicUrl()（src/main.js 的 Router base 為 Vite 標準寫法，例外）',

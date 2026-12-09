@@ -2,7 +2,7 @@
 //
 // 主要責任：
 // 1. 第一次使用時（必定在 onMounted 之後）註冊 ScrollTrigger、Observer、SplitText、CustomEase、ScrollToPlugin 五個外掛，
-//    並依 CSS 變數 --ease-standard、--ease-pop、--ease-scroll、--ease-float 的 cubic-bezier() 建立 CustomEase 曲線。只做一次。
+//    並依 CSS 變數 --ease-standard、--ease-pop、--ease-scroll、--ease-float、--ease-brush 的 cubic-bezier() 建立 CustomEase 曲線。只做一次。
 // 2. useMotion(條件名稱, setup)：只把「傳入的條件」登記給 gsap.matchMedia，條件改變時拆除並重跑 setup；
 //    元件卸載時 revert，拆除該段所有動畫。
 // 3. isMatched(名稱)：當下問一次條件是否成立（不監聽）。
@@ -32,15 +32,18 @@ export const MOTION_QUERIES = {
   aboutPinned: '(min-width: 1024px) and (min-height: 720px)', // mixin about-pinned
 }
 
-// 供測試使用，各段不使用：把 CSS 時間字串換算成秒，例如 '600ms' → 0.6、'0ms' → 0；不是 ms 單位時丟出錯誤
+// 供測試使用，各段不使用：把 CSS 時間字串換算成秒，例如 '600ms' → 0.6、'0ms' → 0、'.3s' → 0.3、'2s' → 2；
+// 同時接受 ms 與 s：正式建置的 CSS 壓縮會把 Token 的時間改寫成秒（2000ms → 2s、300ms → .3s），
+// 只接受 ms 的話建置後 duration() 全部會丟錯誤。不是 ms 或 s 單位時丟出錯誤
 export function toSeconds(value) {
-  const match = /^\s*(-?\d*\.?\d+)ms\s*$/.exec(String(value))
-  if (!match) throw new Error(`無法換算時間（需為 ms 單位）：「${value}」`)
-  return Number(match[1]) / 1000
+  const match = /^\s*(-?\d*\.?\d+)(ms|s)\s*$/.exec(String(value))
+  if (!match) throw new Error(`無法換算時間（需為 ms 或 s 單位）：「${value}」`)
+  const number = Number(match[1])
+  return match[2] === 'ms' ? number / 1000 : number
 }
 
-// 需要建立 CustomEase 的曲線名稱（對應 --ease-standard、--ease-pop、--ease-scroll、--ease-float）
-const EASE_NAMES = ['standard', 'pop', 'scroll', 'float']
+// 需要建立 CustomEase 的曲線名稱（對應 --ease-standard、--ease-pop、--ease-scroll、--ease-float、--ease-brush）
+const EASE_NAMES = ['standard', 'pop', 'scroll', 'float', 'brush']
 
 let initialized = false // 外掛與曲線只初始化一次
 const eases = {} // 名稱 → CustomEase 曲線
@@ -131,7 +134,7 @@ export function duration(name) {
 }
 
 /**
- * 回傳對應 --ease-${name} 的 CustomEase 曲線，供 GSAP 的 ease 使用（目前有 standard、pop、scroll、float）。
+ * 回傳對應 --ease-${name} 的 CustomEase 曲線，供 GSAP 的 ease 使用（目前有 standard、pop、scroll、float、brush）。
  * 名稱不存在時丟出錯誤。只能在瀏覽器 onMounted 之後呼叫；若尚未初始化會先初始化。
  */
 export function ease(name) {

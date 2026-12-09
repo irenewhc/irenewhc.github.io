@@ -149,7 +149,10 @@ useMotion(['reducedMotion'], ({ reducedMotion }) => {
   }
 })
 
-// 從頭畫到尾（duration('brush')、ease('standard')）。正在畫時忽略；減少動態時直接完整
+// 從頭畫到尾（duration('brush')、ease('brush')）。正在畫時忽略；減少動態時直接完整。
+// 不讓 GSAP 直接動畫元素的 dashoffset：GSAP 的 CSSPlugin 會替數值加上 px 並四捨五入成整數，
+// 而這裡的值只在 0～1 之間，結果前半段看不到、過半突然出現。
+// 改為動畫一個普通物件的進度（0→1），每一格由 onUpdate 呼叫 apply 直接寫入（不帶單位、不四捨五入）。
 function draw() {
   if (!strokeEl.value || tween?.isActive()) return
   stopTween()
@@ -157,13 +160,15 @@ function draw() {
     apply(1)
     return
   }
+  const progress = { value: 0 }
   tween = gsap.fromTo(
-    strokeEl.value,
-    { strokeDashoffset: 1 },
+    progress,
+    { value: 0 },
     {
-      strokeDashoffset: 0,
+      value: 1,
       duration: duration('brush'),
-      ease: ease('standard'),
+      ease: ease('brush'),
+      onUpdate: () => apply(progress.value),
       onComplete: () => {
         tween = null
       },

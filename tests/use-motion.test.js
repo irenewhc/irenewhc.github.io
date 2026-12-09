@@ -41,9 +41,18 @@ describe('toSeconds', () => {
     expect(toSeconds('250ms')).toBe(0.25)
     expect(toSeconds('0ms')).toBe(0)
   })
-  it('不是 ms 單位時丟出錯誤', () => {
-    expect(() => toSeconds('0.6s')).toThrow()
+  it('正式建置的 CSS 壓縮會把 ms 改成 s，兩種寫法都要能換算', () => {
+    expect(toSeconds('0.6s')).toBe(0.6)
+    expect(toSeconds('.3s')).toBe(0.3)
+    expect(toSeconds('2s')).toBe(2)
+    expect(toSeconds('0s')).toBe(0)
+    expect(toSeconds('.25s')).toBe(0.25)
+    expect(toSeconds(' 600ms ')).toBe(0.6)
+  })
+  it('不是 ms 或 s 單位時丟出錯誤', () => {
     expect(() => toSeconds('')).toThrow()
+    expect(() => toSeconds('600')).toThrow()
+    expect(() => toSeconds('1min')).toThrow()
   })
 })
 

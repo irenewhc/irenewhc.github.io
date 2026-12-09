@@ -16,6 +16,16 @@
       }
     ],
     "media-feature-range-notation": "prefix",
+    "declaration-property-value-disallowed-list": [
+      {
+        "/^margin/": [
+          "/(^|[\\s(,])-(\\d|\\.)/"
+        ]
+      },
+      {
+        "message": "不使用負值 margin（只有 Hero 大標是白名單例外）；請改用 Grid／Flex／padding／正值 margin 補位置"
+      }
+    ],
     "selector-disallowed-list": [
       [
         "/:global\\((?:[^()]|\\([^()]*\\))*\\)\\s*[^\\s,]/"
@@ -26,6 +36,14 @@
     ]
   },
   "overrides": [
+    {
+      "files": [
+        "src/sections/HeroSection.vue"
+      ],
+      "rules": {
+        "declaration-property-value-disallowed-list": null
+      }
+    },
     {
       "files": [
         "src/styles/_tokens.scss"

@@ -172,7 +172,7 @@
 | `--gutter` | 24px；900px 以上 64px | 全站左右邊界 |
 | `--tap-min` | 44px | 最小點擊範圍 |
 | `--scroll-cue-bottom` | 23px；900px 以上 52px | Scroll Cue 距畫面底部（右邊對齊 `--gutter`；依實際畫面微調） |
-| `--scroll-cue-ring-hover` | 1.5px | Scroll Cue hover／聚焦時圓框粗細（平常 1px；09 實際畫面定案） |
+| `--scroll-cue-ring-hover` | 1.5px | Scroll Cue hover／聚焦時圓框粗細（平常 1px；09 使用者在 Mac 本機確認，2026-12-09 定案） |
 | `--scroll-cue-shift` | 4px | Scroll Cue 箭頭浮動幅度，同時是 hover／聚焦下移距離（兩者共用，移開時才不會跳） |
 | `--nav-bottom` | 56px；900px 以上 80px | 導覽列下緣離畫面頂端的距離（Figma：桌機 40–80、Mobile Nav Y0＋H56）；導覽列在各段同高。段落偵測以它判斷深色反轉與離開頁首（07），導覽列也用它決定位置與高度（12） |
 | `--active-section-line` | 0.35 | 目前段落切換線，畫面高度的比例：段落頂端到達畫面 35% 時切換（07） |
@@ -196,6 +196,7 @@
 | `--ease-pop` | cubic-bezier(.3, 1.6, .5, 1) | 紅點回彈 |
 | `--ease-scroll` | cubic-bezier(.49, .28, .3, 1) | 平滑捲動（`--ease-standard` 與頭尾都慢曲線混合 65%） |
 | `--ease-float` | cubic-bezier(.42, 0, .58, 1) | Scroll Cue 浮動（頭尾都慢、左右對稱） |
+| `--ease-brush` | cubic-bezier(.65, 0, .35, 1) | 螢光筆刷 `draw()`（頭尾都慢，像手揮過去；09，2026-12-09 使用者在 iPhone 與 Mac 比較後選定） |
 
 `prefers-reduced-motion: reduce` 時所有 duration Token 改為 0ms；GSAP 動畫在 `gsap.matchMedia` 內同步關閉。
 
@@ -203,6 +204,7 @@
 
 | Token | 值 | 用在 |
 | --- | --- | --- |
+| `--z-over-brush` | 1 | 壓在螢光筆刷上的文字（例如 Hero 副標）：放在 Grid／Flex 子元素上，不需要定位（09，2026-12-09 批准） |
 | `--z-card-hover` | 10 | hover 的作品卡浮到最上 |
 | `--z-sticky` | 20 | About 大數字帶狀區 |
 | `--z-scroll-cue` | 30 | 固定在畫面右下的 Scroll Cue |
@@ -282,11 +284,14 @@
 
 | 項目 | 桌機 | 手機（900px 以下） |
 | --- | --- | --- |
-| 標題 | 一行「QUESTION FIRST.」，clamp(96px, 14vw, 210px) | 兩行「QUESTION / FIRST.」靠左，clamp(52px, 17vw, 168px)，375 時約 64px |
+| 標題 | 兩行「QUESTION / FIRST.」，同手機（`<br>` 固定換行），clamp(96px, 14vw, 210px)；1440 寬時約 202px（Figma 以上限 210 繪製，小約 4% 屬預期）。左緣以負 em margin 讓 F 的直筆對齊眉標、副標（白名單「大標左緣對齊」；09，2026-12-09 改，原寫「一行」，1440 時一行放不下且 Figma 為兩行） | 兩行「QUESTION / FIRST.」靠左，clamp(52px, 17vw, 168px)，375 時約 64px |
 | 筆刷 | 斜跨標題，平衡版面比重（不是強調單字） | 斜跨兩行、左右出血，角度同桌機；寬高用 em 綁標題字級 |
-| 筆刷動畫 | SVG mask 的粗線以 stroke-dashoffset 從左下往右上畫出，0.6s ease-out；進站延遲 0.3s 播一次 | 同桌機；hover 重播只在 `(hover: hover)` |
-| 眉標 | 一行沒有框的 Mono Bold 字「PORTFOLIO 2026 — 0=>1 × PRODUCT THINKING」（不是段落眉標） | 在「—」斷成兩行（破折號 900px 以下隱藏、加 br） |
-| 副標 | 32／48 | 18／28，在逗號後換行，加 `text-wrap: pretty` |
+| 筆刷動畫 | SVG mask 的粗線以 stroke-dashoffset 從左下往右上畫出，0.6s `--ease-brush`（頭尾都慢；09 由 ease-out 改）；進站延遲 0.3s 播一次；滑鼠移入大標方框時重播（正在畫時忽略；減少動態不重播） | 同桌機；hover 重播只在 `(hover: hover)` |
+| 眉標 | 一行沒有框的 Mono Bold 14／20 字「PORTFOLIO 2026 — 0⇒1 × PRODUCT THINKING」（不是段落眉標）；「⇒」是從 Figma 匯出的 SVG 圖示（寬約 15／14em、`currentColor`、`vertical-align: middle`），旁邊給螢幕閱讀器念「到」（Google Fonts 的 JetBrains Mono 沒有 ⇒ 字形，「=>」合字遇到字距會被瀏覽器關掉；09） | 在「—」斷成兩行（破折號 900px 以下隱藏、加 br） |
+| 副標 | 32／48，`--color-purple-900`；壓在筆刷上（`z-index: var(--z-over-brush)`） | 18／28，在逗號後換行，加 `text-wrap: pretty` |
+| 高度與位置 | 至少一屏（外框 `full-screen="small"`，`100svh`）；內容區塊上下空白照 Figma 比例 200：152，上方至少 `--section-top`；放不下時長高 | 同左，比例 263：281（09） |
+| 間距 | 眉標 → 大標 32、大標 → 副標 30 | 20、28 |
+| 沒有 JS | Hero 右下放連結版 Scroll Cue（`href="#about"`），有 JS 時隱藏 | 同左 |
 
 ### 01 About — 思維模型
 
@@ -363,6 +368,7 @@
 | 擴大點擊範圍 | `position: relative` ＋ `::before` 的 `absolute` | 進度線、章節小圓點等不足 44px 的控制項 |
 | 卡片 hover 浮起 | `position: relative` ＋ `z-index` | 02a hover 的作品卡 |
 | 下載圖示下移 | `transform: translateY(2px)`；移開時 `transform` 過渡（`--duration-fast`） | `DownloadIcon`：外層連結 hover／聚焦時（03，2026-12-06 批准） |
+| 大標左緣對齊 | 負值 margin（em，`-0.086em`，跟著字級縮放） | Hero 大標 `.hero-section__title`：讓字形（F 的直筆）左緣對齊眉標與副標；所有寬度（09，2026-12-09 批准）。Stylelint 擋其他檔案的負 margin |
 | 眉標擺放 | 獨立屬性 `rotate: -2deg`、`translate`（往左移左內距）、`transform-origin: left top`；不用 `transform`，避免 GSAP 寫入時被蓋掉 | `SectionEyebrow`（05，2026-12-07 批准） |
 | 段落偵測測試頁假導覽列 | `position: sticky`＋`top: 0`＋`z-index: var(--z-nav)` | 只在 `DevActiveSectionPage.vue`（`/dev/active-section/`，開發用）：捲動測試時狀態一直看得到（07，2026-12-08 批准） |
 | 整頁格線連續 | JS 計算並寫入 --grid-paper-offset（只移動背景圖，不移動元素） | `SectionShell`；13 About 手機帶狀區（05，2026-12-07 批准） |
@@ -401,12 +407,12 @@
 - 讀的文字用 rem（尊重使用者的瀏覽器預設字級）；Hero、Contact 大標與 About 大題號用 px 的 clamp，避免撐破版面。
 - 包住文字的東西尺寸跟著文字走：按鈕、標籤的內距用 em，不寫死寬高。
 - 邊框、格線、版面邊界、圖示視覺尺寸用 px；行高用 4 的倍數 px 或不加單位。
-- 手機全螢幕高度用 `dvh`，不用 `vh`。
+- 手機全螢幕高度用 `dvh`，不用 `vh`。例外：Hero 用 `svh`（外框 `full-screen="small"`），頁首捲動時網址列收起不會讓 Hero 長高、About 跟著移動（09，2026-12-09 批准；iPhone 實機比較後可改回 `dvh`）。
 
 ### 6. 版面與文字
 
 - 全域 `box-sizing: border-box`。
-- 容器不設固定高度或最小高度，由內容撐開。例外：段落外框的 `full-screen`（`min-height: 100dvh`），目前用在 Contact。
+- 容器不設固定高度或最小高度，由內容撐開。例外：段落外框的 `full-screen`（`min-height: 100dvh`，目前用在 Contact；`full-screen="small"` 為 `100svh`，用在 Hero）。
 - 中文自然折行；英文在單字間折行；只有超長網址才在字元間斷行（`overflow-wrap: anywhere`）；不出現水平捲軸。
 - 隱藏但要保留版位時用 `visibility: hidden`；避免內容多寡改變外框造成畫面跳動。
 
@@ -434,6 +440,6 @@
 
 ### 11. 用工具守規則：Stylelint
 
-Stylelint 在存檔時逐行檢查 CSS，違規處直接在 VS Code 標紅。檢查項目：禁止 `!important`、禁止 ID 選擇器、巢狀最多 3 層、Token 檔以外禁止色碼、BEM 命名格式、`:global(…)` 括號後面不得再接選擇器（`selector-disallowed-list`）。
+Stylelint 在存檔時逐行檢查 CSS，違規處直接在 VS Code 標紅。檢查項目：禁止 `!important`、禁止 ID 選擇器、巢狀最多 3 層、Token 檔以外禁止色碼、BEM 命名格式、`:global(…)` 括號後面不得再接選擇器（`selector-disallowed-list`）。margin 不得為負值（`declaration-property-value-disallowed-list`；只有 `src/sections/HeroSection.vue` 例外，見白名單「大標左緣對齊」，09）。
 
 Vue scoped 樣式的 `:global(…)`：整串選擇器都要包在括號內，例如 `:global(.has-js .x)`。寫成 `:global(.has-js) .x`，或在 `:global(.has-js) { … }` 裡面再巢狀規則，Vue 編譯時都會丟掉後半段、只剩 `.has-js`（02 的舊問題，08 修正）。前者由 Stylelint 擋下；後者 Stylelint 看不到（SCSS 展開前是兩條規則），由 `tests/style-rules.test.js` 檢查（隨 `npm run test` 執行）。GitHub Actions 部署前先跑一次，不合規則就不部署。設定檔為專案根目錄的 `.stylelintrc.json`。

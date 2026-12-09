@@ -4,7 +4,7 @@
   主要責任：
   1. 根元素為 section：id、aria-label（取自 sections.js 的 label）、深色段的 data-theme（只有 Contact）；
      使用 .grid-paper 畫整頁連續的方格紙與底色（格線與底色由 .grid-paper 負責，這裡不另外畫）。
-  2. 各段透明度（桌機值，手機 × 0.6 由 .grid-paper 處理）；fullScreen 為 true 時至少一屏高（100dvh）。
+  2. 各段透明度（桌機值，手機 × 0.6 由 .grid-paper 處理）；fullScreen 為 true（或屬性不帶值）時至少一屏高（100dvh）、為 'small' 時至少 100svh（手機網址列縮放時不隨之長高）、為 false 時不設；其他值丟出錯誤。
   3. 水平方向以 overflow-x: clip 只裁左右，垂直方向不裁切。
   4. 整頁格線連續：只在瀏覽器（onMounted 之後）量這一段在整頁的位置，用 gridOffset 算出第一條橫線的位置，
      寫入 --grid-paper-offset（禁用 CSS 例外：JS 寫入格線位置，只移動背景圖、不移動元素）。
@@ -25,7 +25,10 @@
       'section-shell',
       'grid-paper',
       `section-shell--${section.id}`,
-      { 'section-shell--full-screen': fullScreen },
+      {
+        'section-shell--full-screen': fullScreen === true || fullScreen === '',
+        'section-shell--full-screen-small': fullScreen === 'small',
+      },
     ]"
     :style="offsetStyle"
   >
@@ -77,9 +80,14 @@ import { gridOffset } from '@/utils/grid.js'
 const props = defineProps({
   // 段落 id，必須是 sections.js 內存在的 id
   id: { type: String, required: true },
-  // 是否至少一屏高（min-block-size: 100dvh）；Contact 打開
-  fullScreen: { type: Boolean, default: false },
+  // 是否至少一屏高：true（或屬性不帶值）＝100dvh（Contact）；'small'＝100svh（Hero）；false＝不設；其他值丟出錯誤
+  fullScreen: { type: [Boolean, String], default: false },
 })
+
+// 檢查 fullScreen；不合法時丟出錯誤，讓開發與建置都失敗（屬性不帶值時 Vue 會傳入空字串，視同 true）
+if (![true, false, '', 'small'].includes(props.fullScreen)) {
+  throw new Error(`SectionShell 的 full-screen 只能是 true、false 或 'small'（收到「${props.fullScreen}」）`)
+}
 
 // 以 id 找這一段的資料；找不到時丟出錯誤，讓開發與建置都失敗
 const section = sections.find((item) => item.id === props.id)
@@ -141,5 +149,10 @@ onBeforeUnmount(() => {
 
 .section-shell--full-screen {
   min-block-size: 100dvh;
+}
+
+// 手機網址列縮放時高度不變動（Hero）
+.section-shell--full-screen-small {
+  min-block-size: 100svh;
 }
 </style>

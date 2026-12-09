@@ -1,20 +1,21 @@
 <!--
-  首頁骨架：依 sections.js 的順序放置五個段落的占位區塊。
-  占位段落暫由首頁用 SectionShell 包住（Contact 至少一屏）；正式段落（src/sections/）做好後，
+  首頁骨架：依 sections.js 的順序放置五個段落。
+  Hero 為正式段落（HeroSection，自己用 SectionShell 當最外層，Hero 標記 data-nav-marker 在它的內容區塊上）；
+  其餘四段暫由首頁用 SectionShell 包住占位區塊（Contact 至少一屏），正式段落（src/sections/）做好後，
   改由各段自己用 SectionShell 當最外層，屆時此處的占位區塊與外框隨之替換。
-  占位區塊保留 100dvh 高度給 04 的捲動測試，正式段落做好後隨占位拿掉；Hero 以外放眉標。
+  占位區塊保留 100dvh 高度給 04 的捲動測試，正式段落做好後隨占位拿掉；占位放眉標。
   固定的 Scroll Cue（ScrollCueDock）放在 Hero 之後，Tab 順序為 Hero → Scroll Cue → About；
   13 完成前在 About 也是 Hero 狀態（暫時）。
-  首頁啟動段落偵測（07，useActiveSection）；Hero 標記（data-nav-marker）暫放在占位文字上，
-  09 做正式 Hero 時移到第一個內容（含凸出的筆刷）上。
+  首頁啟動段落偵測（07，useActiveSection）。
 -->
 <template>
   <main class="home-page">
     <template v-for="(section, index) in sections" :key="section.id">
-      <SectionShell :id="section.id" :full-screen="section.id === 'contact'">
+      <HeroSection v-if="section.id === 'hero'" />
+      <SectionShell v-else :id="section.id" :full-screen="section.id === 'contact'">
         <div class="home-page__placeholder">
-          <SectionEyebrow v-if="section.id !== 'hero'" :number="pad(index)" :name="section.name.toUpperCase()" />
-          <p class="home-page__label" :data-nav-marker="section.id === 'hero' ? '' : undefined">{{ pad(index) }} — {{ section.name }}（占位）</p>
+          <SectionEyebrow :number="pad(index)" :name="section.name.toUpperCase()" />
+          <p class="home-page__label">{{ pad(index) }} — {{ section.name }}（占位）</p>
         </div>
       </SectionShell>
       <ScrollCueDock v-if="section.id === 'hero'" />
@@ -24,6 +25,7 @@
 
 <script setup>
 import SectionShell from '@/components/SectionShell.vue'
+import HeroSection from '@/sections/HeroSection.vue'
 import SectionEyebrow from '@/components/SectionEyebrow.vue'
 import ScrollCueDock from '@/components/ScrollCueDock.vue'
 import { sections } from '@/data/sections.js'
