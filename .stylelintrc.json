@@ -23,7 +23,7 @@
         ]
       },
       {
-        "message": "不使用負值 margin（只有 Hero 大標是白名單例外）；請改用 Grid／Flex／padding／正值 margin 補位置"
+        "message": "不使用負值 margin（只有 Hero、Contact 大標是白名單例外）；請改用 Grid／Flex／padding／正值 margin 補位置"
       }
     ],
     "selector-disallowed-list": [
@@ -38,7 +38,8 @@
   "overrides": [
     {
       "files": [
-        "src/sections/HeroSection.vue"
+        "src/sections/HeroSection.vue",
+        "src/sections/ContactSection.vue"
       ],
       "rules": {
         "declaration-property-value-disallowed-list": null

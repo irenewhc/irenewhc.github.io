@@ -9,7 +9,7 @@
   3. 進站動畫：onMounted 後延遲 duration('brush-delay') 秒呼叫筆刷 draw()；hover 大標方框時（只在 hover 裝置）重播。
   4. 沒有 JS 時，右下角顯示連結版 ScrollCue（href="#about"）；有 JS 時由 HomePage 的 ScrollCueDock 負責，這個備用版隱藏。
   限制：
-  - 大標的負 em margin 是白名單例外（大標左緣對齊：讓 F 的直筆對齊眉標與副標），只限 .hero-section__title。
+  - 大標的負 em margin 是白名單例外（大標左緣對齊：以 Q 對齊左邊界，Q 左側留白 0.052em，Hero 與 Contact 同值），只限 .hero-section__title。
   - GSAP、window、document 只在 onMounted 之後（事件處理）使用，vite-ssg 建置時不碰瀏覽器。
   - 外框的 background 不能寫簡寫（會蓋掉格線）；版面樣式寫在 .hero-section（Vue 會把 class 與 scope 屬性帶到 SectionShell 根 section）。
 -->
@@ -119,7 +119,7 @@ function onTitleEnter() {
 // 大標：負 em margin 為白名單例外（大標左緣對齊），只限這個 class；數值為主 Agent 量測值
 .hero-section__title {
   margin-block-start: 20px;
-  margin-inline-start: -0.086em; // F 字形左側留白約 0.086em（主 Agent 實測）
+  margin-inline-start: -0.052em; // 以 Q 對齊左邊界（Q 左側留白 0.052em，Hero 與 Contact 同值）
   font-size: var(--display-hero);
   font-weight: 900;
   line-height: 1;

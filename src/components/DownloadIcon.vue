@@ -7,11 +7,13 @@
   2. 大小只由元件變數 --download-icon-size 設定（預設 16px，不是 Token），放的地方自行設定。
   3. 外層連結（a）hover 或 :focus-visible 時圖示往下 2px；移進去瞬間，移開時以 --duration-fast、--ease-standard 回到原位。
      規則寫在本元件內，任何連結裡的下載圖示都自動有此行為（禁用 CSS 例外：下載圖示 hover 下移 2px）。
+  4. prop still（預設 false）：為 true 時根元素加 download-icon--still，不套用上述 hover／聚焦下移
+     （Contact 手機第三列的圖示由外層做錯開推，自己不下移；工作單 11）。預設行為不變。
   裝飾性圖示，aria-hidden；連結的文字負責說明。
 -->
 <template>
   <svg
-    class="download-icon"
+    :class="['download-icon', { 'download-icon--still': still }]"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -27,6 +29,13 @@
   </svg>
 </template>
 
+<script setup>
+defineProps({
+  // 是否不下移：true 時 hover／聚焦也不位移（預設 false）
+  still: { type: Boolean, default: false },
+})
+</script>
+
 <style scoped lang="scss">
 .download-icon {
   flex-shrink: 0;
@@ -35,15 +44,15 @@
   transition: transform var(--duration-fast) var(--ease-standard); // 移開時回到原位
 }
 
-// 外層連結聚焦：往下 2px，瞬間（:focus-visible 不包在 hover mixin 內）
-a:focus-visible .download-icon {
+// 外層連結聚焦：往下 2px，瞬間（:focus-visible 不包在 hover mixin 內）；still 時不套用
+a:focus-visible .download-icon:not(.download-icon--still) {
   transform: translateY(2px);
   transition: none;
 }
 
 // 外層連結 hover：同上
 @include hover {
-  a:hover .download-icon {
+  a:hover .download-icon:not(.download-icon--still) {
     transform: translateY(2px);
     transition: none;
   }

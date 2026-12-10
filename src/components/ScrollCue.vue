@@ -12,9 +12,9 @@
      名稱以 aria-labelledby 只取畫面文字與中文說明，通知區不算進名稱。
      kind 改變且焦點正停在本元件上時，以 aria-live="polite" 通知完整名稱。
   4. 強調狀態（hover、鍵盤聚焦、按下）：三個來源分開記，都解除才離開；離開時箭頭從最低點接著往上浮，位置不跳。
-     按下以 pointerdown 加 class is-pressed（觸控沒有 hover，不使用 CSS :active，因為 iOS Safari 的 :active 不穩定）；
-     不依 hover 條件，一律登記。放開（pointerup／pointercancel／pointerleave）後 is-pressed 再維持
-     --duration-scroll-cue-press-hold（300ms）才移除，讓手指離開後仍看得到紅橘；停留期間再次按下則取消計時、維持按下。
+     按下與放開後的停留由 usePressHold 處理（pointerdown 加 class is-pressed，觸控沒有 hover，不使用 CSS :active，
+     因為 iOS Safari 的 :active 不穩定；不依 hover 條件，一律登記）。放開（pointerup／pointercancel／pointerleave）後
+     is-pressed 再維持 --duration-scroll-cue-press-hold（300ms）才移除，讓手指離開後仍看得到紅橘；停留期間再次按下則取消計時、維持按下。
      移除那一刻字、圓框、箭頭同一格一起變回：暫時加 is-press-releasing（transition: none），過兩個畫面後拿掉。
      停留期間箭頭維持最低點，移除後照原本邏輯接著浮動。
      減少動態時不浮動，但 hover／聚焦時箭頭仍瞬間下移。
@@ -70,6 +70,7 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import { gsap } from 'gsap'
 import { useMotion, duration, ease } from '@/composables/useMotion.js'
 import { smoothScroll } from '@/composables/smoothScroll.js'
+import { usePressHold } from '@/composables/usePressHold.js'
 import { sections } from '@/data/sections.js'
 
 const props = defineProps({
@@ -102,8 +103,7 @@ if (typeof props.to === 'number' && !Number.isFinite(props.to)) {
 
 const rootEl = ref(null) // 根元素（按鈕或連結）
 const arrowEl = ref(null) // 箭頭 svg（位置只由 GSAP 控制）
-const pressed = ref(false) // 按下中（pointerdown 到 pointerup／pointercancel／pointerleave），綁到 is-pressed class
-const releasing = ref(false) // 觸控停留結束的那一刻（綁到 is-press-releasing class，讓這一次變回沒有過渡）
+const { pressed, releasing, attach: attachPressHold } = usePressHold() // 按下與放開後停留（綁 is-pressed、is-press-releasing）
 const liveText = ref('') // aria-live 通知區的文字，平常為空
 const nameId = `${useId()}-name` // 無障礙名稱（畫面文字＋中文說明）的 id，供 aria-labelledby 使用
 
@@ -152,7 +152,7 @@ function onClick() {
 
 // 浮動與 hover／聚焦／按下下移：條件為 reducedMotion（不浮動）與 hover（是否登記滑鼠事件）。
 // 強調狀態分三個來源（鍵盤聚焦、滑鼠、按下），都解除才離開。離開時一般從最低點接著往上浮，
-// 減少動態時箭頭立刻回 0。按下事件不依 hover 條件，一律登記；class 以響應式 pressed 綁定，不直接操作 classList。
+// 減少動態時箭頭立刻回 0。按下事件由 usePressHold 登記（不依 hover 條件，一律登記）；class 以響應式 pressed 綁定，不直接操作 classList。
 // 回傳清除函式：移除事件、拆除動畫、箭頭回到 0、pressed 還原。
 useMotion(['reducedMotion', 'hover'], ({ reducedMotion, hover }) => {
   const root = rootEl.value
@@ -174,11 +174,8 @@ useMotion(['reducedMotion', 'hover'], ({ reducedMotion, hover }) => {
 
   let focusActive = root.matches(':focus-visible')
   let hoverActive = hover && root.matches(':hover')
-  let pressActive = false
+  let pressActive = false // 按下中（含放開後的停留），由 usePressHold 的 onChange 更新
   let emphasized = false
-  let holding = false // 已放開、正在停留（is-pressed 還沒移除）
-  let holdTimer = 0 // 停留計時器
-  let rafId = 0 // 拿掉 is-press-releasing 的排程
 
   // 依三個來源重新判斷強調狀態；狀態沒變就不動
   function update() {
@@ -214,53 +211,13 @@ useMotion(['reducedMotion', 'hover'], ({ reducedMotion, hover }) => {
     update()
   }
 
-  // 取消停留計時與 is-press-releasing 的排程，並拿掉 is-press-releasing
-  function cancelHold() {
-    window.clearTimeout(holdTimer)
-    holdTimer = 0
-    window.cancelAnimationFrame(rafId)
-    rafId = 0
-    holding = false
-    releasing.value = false
-  }
-
-  // 按下：取消停留（若有），維持／進入按下狀態
-  function onDown() {
-    cancelHold()
-    pressActive = true
-    pressed.value = true
-    update()
-  }
-
-  // 放開（pointerup／pointercancel／pointerleave 都會進來，只處理第一次）：
-  // 不立刻解除，等 --duration-scroll-cue-press-hold 秒後才呼叫 release
-  function onUp() {
-    if (!pressActive || holding) return
-    holding = true
-    holdTimer = window.setTimeout(release, duration('scroll-cue-press-hold') * 1000)
-  }
-
-  // 停留結束：移除按下狀態，同一刻加 is-press-releasing 讓字、圓框一起瞬間變回（沒有過渡），
-  // 等兩個畫面（第一個畫面已用 transition: none 算過樣式）後拿掉；箭頭照 update 的原本邏輯接著浮動
-  function release() {
-    holdTimer = 0
-    holding = false
-    pressActive = false
-    pressed.value = false
-    releasing.value = true
-    update()
-    rafId = window.requestAnimationFrame(() => {
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0
-        releasing.value = false
-      })
-    })
-  }
-
-  root.addEventListener('pointerdown', onDown)
-  root.addEventListener('pointerup', onUp)
-  root.addEventListener('pointercancel', onUp)
-  root.addEventListener('pointerleave', onUp)
+  // 按下：進入與停留結束時更新 pressActive，再重新判斷強調狀態
+  const detachPressHold = attachPressHold(root, {
+    onChange: (active) => {
+      pressActive = active
+      update()
+    },
+  })
   root.addEventListener('focus', onFocus)
   root.addEventListener('blur', onBlur)
   if (hover) {
@@ -270,12 +227,7 @@ useMotion(['reducedMotion', 'hover'], ({ reducedMotion, hover }) => {
   update()
 
   return () => {
-    root.removeEventListener('pointerdown', onDown)
-    root.removeEventListener('pointerup', onUp)
-    root.removeEventListener('pointercancel', onUp)
-    root.removeEventListener('pointerleave', onUp)
-    cancelHold()
-    pressed.value = false
+    detachPressHold()
     root.removeEventListener('focus', onFocus)
     root.removeEventListener('blur', onBlur)
     root.removeEventListener('mouseenter', onEnter)

@@ -62,7 +62,7 @@
 ### 版面
 
 - 內容在左、動作在右（例如 Close 在右、BACK TO TOP 靠右、Scroll Cue 在右下）。
-- 全站左右邊界：桌機 64px、手機 24px；導覽列、眉標文字、標題、Scroll Cue 的邊緣都對齊這條線（眉標的框往左凸出內距的距離）。
+- 全站左右邊界：桌機 64px、600–899 48px、手機 24px（600–899 為 11 新增：大標與 Contact 筆刷離邊緣太近，2026-12-10 使用者批准）；導覽列、眉標文字、標題、Scroll Cue 的邊緣都對齊這條線（眉標的框往左凸出內距的距離）。
 - 各段內容的左右邊界一律用 `--gutter`，不另寫數值；只有要跑出邊界的單一元素例外（Projects 卡片列往右延伸、Hero 與 Contact 筆刷出血），段落裡其他內容照樣對齊（05，2026-12-07 使用者決定）。
 - 一個區塊只有一個破曉紅橘焦點，例如聯絡資訊一列只亮一個圖示。
 
@@ -98,7 +98,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | neutral/grid | `--color-grid` | #ECEBF2 | 格線、卡片分隔線 |
 
 - 螢光筆刷圖形內的淺色筆觸（#F4FF7A 70%）屬於筆刷 SVG 的一部分，整個匯出成圖檔，不是 CSS 顏色。
-- 半透明只用在版面效果：導覽列底 `rgb(255 255 255 / .9)`（深色段落為墨紫 90%）＋背景模糊；作品浮層遮罩為墨紫 55%；方格紙的蓋淡層與 Hero 交界漸變（由 `--color-page-bg` 以 color-mix() 算出，05）。
+- 半透明只用在版面效果：導覽列底 `rgb(255 255 255 / .9)`（深色段落為墨紫 90%）＋背景模糊；作品浮層遮罩為墨紫 55%；方格紙的蓋淡層與 Hero 交界漸變（由 `--color-page-bg` 以 color-mix() 算出，05）；Contact 版權列與 BACK TO TOP 文字底下的墊底，為段落底色 70%（color-mix()，元件變數 --contact-foot-mix，避免格線穿過文字；11，2026-12-10 使用者比較後選定）。
 - Figma 注意：綁定變數會把填色透明度重設為 100%，綁定後要把透明度補回並讀回確認。
 
 ### 字級表
@@ -107,8 +107,8 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 | 角色 | 字體・字重 | 桌機 | 手機 | 用在 |
 | --- | --- | --- | --- | --- |
-| Display | TC Black | clamp(96px, 14vw, 210px) | clamp(52px, 17vw, 168px) | Hero 大標（行高 1、字距 -0.03em） |
-| Display（Contact） | TC Black | clamp(96px, 10.4vw, 150px) | clamp(42px, 13.6vw, 125px) | Contact 大標；「?」為 1.45 倍 |
+| Display | TC Black | clamp(96px, 14vw, 210px) | clamp(52px, 17vw, 168px)；600 以上另受可用寬度限制 | Hero 大標（行高 1、字距 -0.03em）。600 以上不超過左右邊界之間的寬度，避免 QUESTION 被斷字（11 追加 19） |
+| Display（Contact） | TC Black | clamp(96px, 10.4vw, 150px)，另受螢幕高度限制（最小 96） | clamp(42px, 13.6vw, 125px)；600 以上另受螢幕高度限制 | Contact 大標（行高 1.067、字距 -0.027em）；「?」為 1.6 倍（Figma 1.45，使用者實看後放大）、順時針傾斜 6.6°、往上 0.05em、與 QUESTION 間距 0.12em（11） |
 | Number | Mono ExtraBold | 128 | 80 | About 大題號（字距 -0.04em） |
 | Question XL | TC Bold | 60／72 | — | About 焦點題（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5） |
 | Title | TC Bold | 48／60 | 32／44 | 段落標題（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5） |
@@ -130,7 +130,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | Micro | Mono Bold／Medium | 12 | 12 | SCROLL、CV、資訊表標籤（Bold）；計數、手機段落標示（Medium） |
 | Logo | TC Black | 18 | 18 | IRENE CHENG●（字距 2px） |
 
-1200px 時兩個 Display 公式剛好接上（Hero 168px、Contact 125px），不會跳。
+1200px 時兩個 Display 公式剛好接上（Hero 168px、Contact 125px），不會跳。Contact 大標的高度限制讓 Contact 一屏放得下（600 以上；手機直放不縮）；畫面寬但矮時，900 寬的大標可能比 599 寬的小（11，使用者接受）。
 
 ### Mono 字距（四級）
 
@@ -147,7 +147,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | --- | --- | --- |
 | 格線 | 40px、1px；淺色段 `--color-grid` #ECEBF2，深色段（`data-theme="dark"`）`--color-purple-900`，由 `--color-page-grid` 自動切換 | 24px |
 | 格線起點 | 整頁連續，從頁首往下 `--grid-origin`（預設 0，依實際畫面微調）；各段由外框以 JS 對齊整頁 | 同左 |
-| 左右邊界 | 64px | 24px |
+| 左右邊界 | 64px | 24px；600–899 48px（11） |
 | 格線透明度 | Hero 100%、About／Projects／Career 50%、Contact 60%；Hero 底部最後 `--grid-fade-cells` 格（1 格）漸變到 About 的深淺 | 桌機 × 0.6：Hero 60%、About／Projects／Career 30%、Contact 36% |
 | 段落頂端到眉標 | `--section-top` 112px（留給導覽列；各段自己留） | 108px（Figma 四段 105～113 不一致，暫定，依實際畫面微調） |
 | 全螢幕選單格線 | — | 比照背後頁面：Dark 36%、Light 30% |
@@ -161,8 +161,8 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | `--color-page-bg` | 預設 `--color-white`；`data-theme="dark"` 時 `--color-ink-950` | 段落底色（眉標框背景跟著它） |
 | `--font-sans` | "Noto Sans TC", sans-serif | 中文字體 |
 | `--font-mono` | "JetBrains Mono", monospace | Mono 字體 |
-| `--display-hero` | 手機 clamp(52px, 17vw, 168px)；1200px 以上 clamp(96px, 14vw, 210px) | Hero 大標 |
-| `--display-contact` | 手機 clamp(42px, 13.6vw, 125px)；1200px 以上 clamp(96px, 10.4vw, 150px) | Contact 大標 |
+| `--display-hero` | 手機 clamp(52px, 17vw, 168px)；600px 以上 clamp(52px, min(17vw, (100vw − 2 × `--gutter` − 16px) ÷ 5.04), 168px)；1200px 以上 clamp(96px, 14vw, 210px) | Hero 大標（5.04＝QUESTION 寬度÷字級；16px 預留給會佔寬度的捲軸；11） |
+| `--display-contact` | 手機 clamp(42px, 13.6vw, 125px)；600px 以上 clamp(42px, min(13.6vw, (100dvh − 545px) ÷ 2.134), 125px)；700px 以上 clamp(42px, min(13.6vw, (100dvh − 409px) ÷ 2.134), 125px)；900px 以上 clamp(96px, min(13.6vw, (100dvh − 500px) ÷ 2.16), 125px)；1200px 以上 clamp(96px, min(10.4vw, (100dvh − 500px) ÷ 2.16), 150px) | Contact 大標。545／409／500＝除了大標以外的最小高度（600–699 一欄／700–899 雙欄／900 以上雙欄），2.134／2.16＝大標兩行高度÷字級（主 Agent 實測；版面改動時要重量；11） |
 | `--tracking-sm` | 0.08em | Mono 字距「小」 |
 | `--tracking-md` | 0.16em | Mono 字距「中」 |
 | `--tracking-lg` | 0.25em | Mono 字距「大」 |
@@ -171,7 +171,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | `--grid-origin` | 0（桌機、手機分開寫） | 整頁格線起點：整張方格紙往下推多少 px |
 | `--grid-fade-cells` | 1 | Hero → About 交界，格線深淺漸變的格數 |
 | `--section-top` | 108px；900px 以上 112px | 段落頂端到眉標的距離（留給導覽列） |
-| `--gutter` | 24px；900px 以上 64px | 全站左右邊界 |
+| `--gutter` | 24px；600px 以上 48px；900px 以上 64px | 全站左右邊界（600 為 11 新增） |
 | `--tap-min` | 44px | 最小點擊範圍 |
 | `--scroll-cue-bottom` | 23px；900px 以上 52px | Scroll Cue 距畫面底部（右邊對齊 `--gutter`；依實際畫面微調） |
 | `--scroll-cue-ring-hover` | 1.5px | Scroll Cue hover／聚焦時圓框粗細（平常 1px；09 使用者在 Mac 本機確認，2026-12-09 定案） |
@@ -193,15 +193,18 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | `--duration-scroll-per-screen` | 0.12s | 平滑捲動每多一個畫面增加的時間 |
 | `--duration-scroll-max` | 1.8s | 平滑捲動的最長時間 |
 | `--duration-scroll-cue-float` | 2s | Scroll Cue 浮動一個循環（往下＋往上） |
-| `--duration-scroll-cue-press-hold` | 0.3s | Scroll Cue 按下放開後（觸控、滑鼠相同，09 追加題 25），紅橘停留的時間，之後三部分瞬間一起變回（iPhone 上有過渡時字、圓框、箭頭會分開變色；09，2026-12-09 使用者在 iPhone 比較後選定）。不是動畫，**減少動態時不歸零**（例外） |
+| `--duration-scroll-cue-press-hold` | 0.3s | Scroll Cue 與 Career → Contact 標示（11 起共用，`usePressHold`）按下放開後（觸控、滑鼠相同，09 追加題 25），紅橘停留的時間，之後三部分瞬間一起變回（iPhone 上有過渡時字、圓框、箭頭會分開變色；09，2026-12-09 使用者在 iPhone 比較後選定）。不是動畫，**減少動態時不歸零**（例外） |
 | `--duration-scroll-cue-fade` | 0.25s | Scroll Cue 碰到 Projects 時淡出、往回捲時淡入 |
+| `--duration-copied` | 1.4s | Contact 複製 Email 後 COPIED 顯示多久。不是動畫，**減少動態時不歸零**（例外；11，2026-12-10 批准） |
+| `--duration-contact-stagger` | 0.04s | Contact 聯絡資訊 hover 錯開推：數值與圖示比標籤晚開始（11，2026-12-10 批准） |
+| `--duration-chevron-flow` | 1.6s（使用者比較後定案） | Career → Contact 標示（`ChevronCue`）箭頭由上往下流動一輪（11，2026-12-10 批准） |
 | `--ease-standard` | cubic-bezier(.2, .8, .2, 1) | 一般轉場 |
 | `--ease-pop` | cubic-bezier(.3, 1.6, .5, 1) | 紅點回彈 |
 | `--ease-scroll` | cubic-bezier(.49, .28, .3, 1) | 平滑捲動（`--ease-standard` 與頭尾都慢曲線混合 65%） |
 | `--ease-float` | cubic-bezier(.42, 0, .58, 1) | Scroll Cue 浮動（頭尾都慢、左右對稱） |
 | `--ease-brush` | cubic-bezier(.65, 0, .35, 1) | 螢光筆刷 `draw()`（頭尾都慢，像手揮過去；09，2026-12-09 使用者在 iPhone 與 Mac 比較後選定） |
 
-`prefers-reduced-motion: reduce` 時所有 duration Token 改為 0ms（例外：`--duration-scroll-cue-press-hold`，顏色停留不是動畫）；GSAP 動畫在 `gsap.matchMedia` 內同步關閉。
+`prefers-reduced-motion: reduce` 時所有 duration Token 改為 0ms（例外：`--duration-scroll-cue-press-hold`、`--duration-copied`，停留時間不是動畫；11 加入 copied，2026-12-10）；GSAP 動畫在 `gsap.matchMedia` 內同步關閉。
 
 ### 圖層順序 z-index（建議值，待元件盤點確認）
 
@@ -217,7 +220,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 ### 尺寸
 
-- 點擊範圍最少 44 × 44px；章節小圓點 24 × 24px（WCAG 2.2 最低標準），視覺 6px。
+- 點擊範圍最少 44 × 44px；章節小圓點 24 × 24px（WCAG 2.2 最低標準），視覺 6px。例外：Contact 手機聯絡資訊每列高 40（Figma 原值；三列相鄰無法擴大，每列為整列寬的連結；11，2026-12-10 使用者批准）。
 - 眉標 L 形線：`box-shadow: 3px 3px 0 var(--color-signal)`，背景等於段落底色（白或墨紫），不能透明（透明時投影會變成文字形狀）。
 - 眉標擺放：斜 2°（右端較高，照 Figma「Tape Sticker Badge」）；框左右內距約 12px（em），框往左移內距的距離，讓框裡的文字對齊左邊界。
 
@@ -227,7 +230,9 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 | 條件 | Media query | 切換什麼 |
 | --- | --- | --- |
-| 寬 900px | `(min-width: 900px)` | 桌機導覽列 ↔ Mobile Nav；Hero 眉標斷行；格線 40 ↔ 24px；手機 hover 圖示常駐；Career 橫向時間軸 ↔ 手風琴（10） |
+| 寬 600px | `(min-width: 600px)` | 左右邊界 24 → 48px；Contact 聯絡資訊整塊靠右；Hero 大標受可用寬度限制、Contact 大標受螢幕高度限制（mixin `mq(tablet)`；11） |
+| 寬 700px | `(min-width: 700px)` | Contact 雙欄（版權與 BACK TO TOP 同列；700–899 右欄為三列小尺寸聯絡資訊）（mixin `mq(split)`；11 追加 21） |
+| 寬 900px | `(min-width: 900px)` | 桌機導覽列 ↔ Mobile Nav；Hero 眉標斷行；格線 40 ↔ 24px；手機 hover 圖示常駐；Career 橫向時間軸 ↔ 手風琴（10）；Contact 聯絡資訊桌機尺寸、大按鈕 ↔ 第三列（11） |
 | 寬 1024px | `(min-width: 1024px)` | 作品浮層雙欄 Sheet ↔ 單欄全螢幕 |
 | 寬 1024px 且高 720px | `(min-width: 1024px) and (min-height: 720px)` | About 釘住版 ↔ 不釘住的聚光燈 |
 | 寬 1200px | `(min-width: 1200px)` | Hero、Contact 大標換成桌機公式（1200 時數值相同） |
@@ -239,7 +244,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 - 寫法一律 mobile-first：預設寫手機，再用 `min-width` 往上加；斷點只能透過 mixin 使用，不直接寫數字。
 - 模式切換用 `gsap.matchMedia`：切換前記住目前第幾張，切換後回到同一張；iPad 接上或拔掉鍵盤時即時切換。不用 User Agent 判斷裝置。
-- 768–1199px 沿用手機排法，字級隨 vw 放大。例外：Career 從 900 起就是橫向時間軸，900–1199 職稱字級漸變（10，2026-12-10 使用者在比較頁決定；左右分欄的過渡版使用者設計時已排除）。
+- 600–1199px 沿用手機排法（邊界 48px），字級隨 vw 放大（11 由 768 改為 600 起並加寬邊界）。例外：Career 從 900 起就是橫向時間軸，900–1199 職稱字級漸變（10，2026-12-10 使用者在比較頁決定；左右分欄的過渡版使用者設計時已排除）。
 
 ## 跨段共用元件與規則
 
@@ -257,8 +262,8 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | 對話框（`AppDialog`） | 手機全螢幕選單、作品浮層、大圖檢視 | 原生對話框，瀏覽器放到最上層（不用 z-index）；元件只歸零內距、邊框與尺寸上限並加 `overscroll-behavior: contain`，外觀、尺寸、`::backdrop` 遮罩由使用處設定。打開時網頁鎖住捲動、一直預留捲軸位置。見 `專案規格書.md` §4.8 |
 | Close Button | 作品浮層 | 桌機「× CLOSE」；手機只有 ×（Close Button / Icon），點擊範圍 44×44；hover／按下時框與文字變破曉紅橘 |
 | Carousel Counter | 作品長卷 | 「01 / N ━━● ━━━ →」，進度線末端不加直線；只有 →、不循環，最後一張 State=Last 變淡；拖曳中 State=Active，紅點 8→12px；感應區高 44px |
-| 下載圖示（`DownloadIcon`） | 桌機導覽列 CV、手機導覽列 CV、選單、Contact 按鈕、Contact 手機第三列 | 全站下載履歷只用 Tabler download（線寬為尺寸 × 0.075，24 單位時 1.8）；「↓」只代表往下捲。顏色跟著文字；大小由放的地方以元件變數 --download-icon-size 設定（不是 Token；Figma：手機 CV 10、桌機 CV 13、Contact 第三列 16、選單按鈕 35、大按鈕 41px）。放在連結裡時，連結 hover／聚焦圖示瞬間下移 2px，移開時以 `--duration-fast`、`--ease-standard` 滑回 |
-| Resume Button（`ResumeButton`） | Contact 桌機、全螢幕選單 | 「下載履歷」＋小字「PDF · 年份」＋下載圖示。900px 以上大：寬包住內容、至少 416px、高 96、框 2px、標題 Noto Sans TC Medium 24（2026-12-10 由 Black 改，10 追加 5）、圖示 41；以下小：撐滿寬度、高 72、框 1.5px、標題 Medium 18（2026-12-10 由 Bold 改，10 追加 5；手機實測後可能再改細）、圖示 35；小字皆為 Mono Medium 12、`--tracking-sm`。配色依所在區塊：`data-theme="dark"` 時框、標題、圖示白、小字 `--color-purple-300`；否則 `--color-ink-950`、小字 `--color-purple-800`。hover／聚焦時框、標題、圖示瞬間轉破曉紅橘（小字不變），移開時以 `--duration-fast`、`--ease-standard` 變回；深淺相同。聚焦不顯示瀏覽器預設外框，以變紅橘表示；外框改為透明，讓 Windows 高對比模式仍看得到。大尺寸寬度包住內容、不被容器拉寬 |
+| 下載圖示（`DownloadIcon`） | 桌機導覽列 CV、手機導覽列 CV、選單、Contact 按鈕、Contact 手機第三列 | 全站下載履歷只用 Tabler download（線寬為尺寸 × 0.075，24 單位時 1.8）；「↓」只代表往下捲。顏色跟著文字；大小由放的地方以元件變數 --download-icon-size 設定（不是 Token；Figma：手機 CV 10、桌機 CV 13、Contact 第三列 16、選單按鈕 35、大按鈕 28px（11 由 41 改））。放在連結裡時，連結 hover／聚焦圖示瞬間下移 2px，移開時以 `--duration-fast`、`--ease-standard` 滑回；`still` 時不下移（Contact 第三列，跟著整列錯開推；11） |
+| Resume Button（`ResumeButton`） | Contact 桌機、全螢幕選單 | 「下載履歷」＋小字「PDF · 年份」＋下載圖示。900px 以上大：寬包住內容、至少 360px（`22.5rem`）、高 96、框 1.5px、標題 Noto Sans TC Regular 20、圖示 28（11，2026-12-10 使用者比較後指定；原為至少 416、框 2、Medium 24、圖示 41）；以下小：撐滿寬度、高 72、框 1.5px、標題 Medium 18（2026-12-10 由 Bold 改，10 追加 5；手機實測後可能再改細）、圖示 35；小字皆為 Mono Medium 12、`--tracking-sm`。配色依所在區塊：`data-theme="dark"` 時框、標題、圖示白、小字 `--color-purple-300`；否則 `--color-ink-950`、小字 `--color-purple-800`。hover／聚焦時框、標題、圖示瞬間轉破曉紅橘（小字不變），移開時以 `--duration-fast`、`--ease-standard` 變回；深淺相同。聚焦不顯示瀏覽器預設外框，以變紅橘表示；外框改為透明，讓 Windows 高對比模式仍看得到。大尺寸寬度包住內容、不被容器拉寬 |
 | Project Card | 作品長卷 | 500×441（手機寬 min(260px, 72vw)、高度依內容）；hover 底色淡紫 #F3F2FB＋右上紅點、z-index 浮到最上層 |
 | Skill Chip | Career | Active=On 時刷螢光黃（墨紫框與字、Bold）；其他技能降到 60%，瞬間切換。桌機 14px、內距 0.5714em／1.1429em、框 1px；手機 12px（Figma 元件縮放成 9.84px，網站依最小字級 12px） |
 | 螢光筆刷（`HighlighterBrush`） | Hero、Contact 標題、About 焦點題、Career 職稱、作品浮層問句 | 四種筆觸、五個圖形檔：大斜刷（Hero、Contact 各一個角度）、About、Career、Project，圖形檔在 `src/assets/brush/`；Figma 擺放對照見 `工作單/02-shared-brush.md`；疊層與「畫」的動作在元件內，各段決定觸發；位置與大小只用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定；有 JS 時開頁一律先是未畫（含減少動態），沒有 JS 時直接完整 |
@@ -266,7 +271,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 ### 共用狀態規則
 
 - **hover**：只寫在 `(hover: hover)` 裡；同一個樣式同時套用到 `:focus-visible`，鍵盤使用者也看得到回饋。
-- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。例外：履歷下載入口（Resume Button、Contact 第三列、CV 小按鈕）聚焦時只變破曉紅橘、外框透明，不顯示焦點框（03，2026-12-06 使用者決定）；Scroll Cue 同樣只變紅橘、外框透明（06，2026-12-08 使用者決定；全站焦點框定案時回頭檢查）。例外：平滑捲動到達後被聚焦的目的地（段落、章節，由 `smoothScroll` 加上 `data-scroll-target`）不顯示焦點框；它只是位置標記、不是可操作的控制項，規則寫在 `_reset.scss`（04，2026-12-06 使用者批准）。例外：對話框打開時先聚焦的標題（`AppDialog` 聚焦 `data-dialog-start`）不顯示焦點框，理由同上，規則寫在 `_reset.scss`（08，2026-12-09 使用者批准）。例外：Career 橫向時間軸的節點按鈕聚焦時就會被選中，以選中樣子（紅圓點、Bold、筆刷）表示，外框透明（10，2026-12-10 使用者決定；全站焦點框定案時回頭檢查）。
+- **焦點框**：只在 `:focus-visible` 顯示，2px 實線、外距 2px；不能只寫 `outline: none`。例外：履歷下載入口（Resume Button、Contact 第三列、CV 小按鈕）聚焦時只變破曉紅橘、外框透明，不顯示焦點框（03，2026-12-06 使用者決定）；Scroll Cue 同樣只變紅橘、外框透明（06，2026-12-08 使用者決定；全站焦點框定案時回頭檢查）。例外：平滑捲動到達後被聚焦的目的地（段落、章節，由 `smoothScroll` 加上 `data-scroll-target`）不顯示焦點框；它只是位置標記、不是可操作的控制項，規則寫在 `_reset.scss`（04，2026-12-06 使用者批准）。例外：對話框打開時先聚焦的標題（`AppDialog` 聚焦 `data-dialog-start`）不顯示焦點框，理由同上，規則寫在 `_reset.scss`（08，2026-12-09 使用者批准）。例外：Career 橫向時間軸的節點按鈕聚焦時就會被選中，以選中樣子（紅圓點、Bold、筆刷）表示，外框透明（10，2026-12-10 使用者決定；全站焦點框定案時回頭檢查）。例外：Contact 聯絡資訊（Email、GitHub）、BACK TO TOP、Career → Contact 標示（`ChevronCue`）聚焦時顯示 hover 的樣子、外框透明（11，2026-12-10 使用者決定；全站焦點框定案時回頭檢查）。
 - **停用**：維持原配色，透明度 .45、游標 `not-allowed`，不變色、不位移。
 - **點擊範圍不足 44px**：用 `::before` 擴大感應區，不改變視覺大小。
 - **隱藏元素保留版位**：用 `visibility: hidden`，避免畫面跳動；固定預留區塊的高度，內容多寡不改變外框。
@@ -287,7 +292,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 | 項目 | 桌機 | 手機（900px 以下） |
 | --- | --- | --- |
-| 標題 | 兩行「QUESTION / FIRST.」，同手機（`<br>` 固定換行），clamp(96px, 14vw, 210px)；1440 寬時約 202px（Figma 以上限 210 繪製，小約 4% 屬預期）。左緣以負 em margin 讓 F 的直筆對齊眉標、副標（白名單「大標左緣對齊」；09，2026-12-09 改，原寫「一行」，1440 時一行放不下且 Figma 為兩行） | 兩行「QUESTION / FIRST.」靠左，clamp(52px, 17vw, 168px)，375 時約 64px |
+| 標題 | 兩行「QUESTION / FIRST.」，同手機（`<br>` 固定換行），clamp(96px, 14vw, 210px)；1440 寬時約 202px（Figma 以上限 210 繪製，小約 4% 屬預期）。左緣以負 em margin（`-0.052em`）讓 Q 對齊眉標、副標，與 Contact 大標同值（白名單「大標左緣對齊」；09 原為 F 對齊 `-0.086em`，11 改為 Q，2026-12-10 使用者批准） | 兩行「QUESTION / FIRST.」靠左，clamp(52px, 17vw, 168px)，375 時約 64px；600 以上不超過可用寬度（11） |
 | 筆刷 | 斜跨標題，平衡版面比重（不是強調單字） | 斜跨兩行、左右出血，角度同桌機；寬高用 em 綁標題字級 |
 | 筆刷動畫 | SVG mask 的粗線以 stroke-dashoffset 從左下往右上畫出，0.6s `--ease-brush`（頭尾都慢；09 由 ease-out 改）；進站延遲 0.3s 播一次；滑鼠移入大標方框時重播（正在畫時忽略；減少動態不重播） | 同桌機；hover 重播只在 `(hover: hover)` |
 | 眉標 | 一行沒有框的 Mono Bold 14／20 字「PORTFOLIO 2026 — 0⇒1 × PRODUCT THINKING」（不是段落眉標）；「⇒」是從 Figma 匯出的 SVG 圖示（寬約 15／14em、`currentColor`、`vertical-align: middle`），旁邊給螢幕閱讀器念「到」（Google Fonts 的 JetBrains Mono 沒有 ⇒ 字形，「=>」合字遇到字距會被瀏覽器關掉；09） | 在「—」斷成兩行（破折號 900px 以下隱藏、加 br） |
@@ -346,11 +351,13 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | 項目 | 桌機 | 手機 |
 | --- | --- | --- |
 | 底色 | 午夜墨紫，導覽列跟著反轉 | 同左（Mobile Nav State=Contact） |
-| 標題 | 「ANY QUESTION?」clamp(96px, 10.4vw, 150px) | 兩行，clamp(42px, 13.6vw, 125px)，375 時約 51px |
-| 聯絡資訊 | hover 錯開推：標籤右移 2px、數值右移 6px 轉橘紅並長出圖示 | 圖示一直顯示（`hover: none`） |
-| 履歷 | 大按鈕 Resume Button | 併入聯絡資訊第三列 RESUME |
-| 頁尾 | 版權上方兩格長橘紅短記號 80px | 48px；BACK TO TOP 在版權上方三格、靠右。版權列、BACK TO TOP 不要求對齊格子中心（05 取消）；加半透明底色避免格線干擾，由 11 決定 |
-| 高度 | 至少一屏（外框 `full-screen`，`min-height: 100dvh`） | 同左：上組靠上、下組靠下、中間留白隨高度伸縮 |
+| 標題 | 「ANY / QUESTION?」兩行，`h2`；ANY 白、QUESTION? 墨紫（筆刷上）；Q 以負 em margin 對齊邊界；筆刷直接顯示（不刷，11 使用者比較後選定）；字級見〈字級表〉 | 同左，375 時約 51px |
+| 聯絡資訊 | Email（點擊複製，不能複製時打開郵件程式；COPIED 取代圖示 `--duration-copied`）、GitHub（新分頁）。hover／聚焦錯開推：標籤右移 2px 變白、數值晚 `--duration-contact-stagger` 右移 6px 轉橘紅、圖示滑入，雙向 `--duration-base`；標籤與數值基線對齊；數值 Regular 18；每列高 50 | 三列（含 RESUME），每列高 40，數值 16；圖示一直顯示（`hover: none`） |
+| 履歷 | 900 以上大按鈕 Resume Button | 900 以下併入聯絡資訊第三列 RESUME |
+| 頁尾 | 版權上方短記號 80px；版權與 BACK TO TOP 同一列；文字底下墊段落底色 70% | 48px；BACK TO TOP 在聯絡資訊下 24px、靠右，到短記號 26px；同樣墊底色。BACK TO TOP 平滑捲回 Hero，hover／聚焦瞬間紅橘、移開慢慢變回 |
+| 排法 | 900 以上雙欄：右欄兩列（標籤欄 136、數值 18、每列 50）＋大按鈕；700–899 雙欄：右欄三列小尺寸（標籤欄 72、數值 16、每列 40）；邀請句兩個分句各自不斷行，只在逗號後換行（11 追加 21） | 600–699 一欄、聯絡資訊整塊靠右（文字靠左）；599 以下一欄、靠左 |
+| 高度 | 至少一屏（外框 `full-screen`，`min-height: 100dvh`）；上組（眉標、標題、邀請句）靠上，下組靠下，中間最少 48；大標依螢幕高度縮小，1440×780 時一屏放得下 | 同左；中間最少 24（網址列收起的 iPhone 13 mini 放得下） |
+| Career → Contact 標示 | `ChevronCue`：3 個箭頭（頭寬 12、頂點間距 12），右下黏在畫面底部（`--scroll-cue-bottom`），Career 捲到底時跟著滑走；Career 成為目前段落時淡入；持續由上往下流動（`--duration-chevron-flow`），hover／聚焦停止並變紅橘；點擊平滑捲到 Contact | 同左，但要等 ALL SKILLS 頂端到達畫面 50% 才出現 |
 
 ## 樣式規範
 
@@ -370,18 +377,20 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | 作品卡散落 | `transform: rotate()`、`translateY()` | 02a 作品卡 |
 | 浮層背景縮放 | `transform: scale(.95)` | 02b 背後的長卷 |
 | 筆刷疊層 | `position: relative`（容器）＋ `absolute`（筆刷）；`isolation: isolate`（容器）＋筆刷 `z-index: -1`，讓筆刷在文字後面。位置與大小只能用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定，不算人工偏移補位置；以上只寫在 `HighlighterBrush.vue` | Hero、Contact 標題、About 焦點題、Career 職稱、作品浮層問句 |
-| 黏住的區塊 | `position: sticky` | 導覽列、About 釘住版、About 手機大數字帶狀區、02b 左欄與精簡頂列 |
+| 黏住的區塊 | `position: sticky` | 導覽列、About 釘住版、About 手機大數字帶狀區、02b 左欄與精簡頂列；Career 的 `ChevronCue` 外層（`bottom: var(--scroll-cue-bottom)`，11，2026-12-10 批准） |
 | 全螢幕層 | `position: fixed` | 作品浮層、大圖檢視、手機全螢幕選單 |
 | Scroll Cue 固定 | `position: fixed`＋`z-index: var(--z-scroll-cue)` | `ScrollCueDock`：固定在畫面右下，碰到 Projects 淡出（06，2026-12-08 批准） |
-| 擴大點擊範圍 | `position: relative` ＋ `::before` 的 `absolute` | 進度線、章節小圓點等不足 44px 的控制項 |
+| 擴大點擊範圍 | `position: relative` ＋ `::before` 的 `absolute` | 進度線、章節小圓點等不足 44px 的控制項；`ChevronCue`、Contact BACK TO TOP（11） |
 | 卡片 hover 浮起 | `position: relative` ＋ `z-index` | 02a hover 的作品卡 |
 | 下載圖示下移 | `transform: translateY(2px)`；移開時 `transform` 過渡（`--duration-fast`） | `DownloadIcon`：外層連結 hover／聚焦時（03，2026-12-06 批准） |
-| 大標左緣對齊 | 負值 margin（em，`-0.086em`，跟著字級縮放） | Hero 大標 `.hero-section__title`：讓字形（F 的直筆）左緣對齊眉標與副標；所有寬度（09，2026-12-09 批准）。Stylelint 擋其他檔案的負 margin |
+| 大標左緣對齊 | 負值 margin（em，`-0.052em`，跟著字級縮放） | Hero 大標 `.hero-section__title`、Contact 大標 `.contact-section__title`：讓 Q 的左緣對齊左邊界（Q 左側留白 0.052em，兩者同值，任何寬度都準）；所有寬度（09 批准；11 擴大到 Contact、改為以 Q 對齊，2026-12-10 批准）。Stylelint 擋其他檔案的負 margin |
 | 眉標擺放 | 獨立屬性 `rotate: -2deg`、`translate`（往左移左內距）、`transform-origin: left top`；不用 `transform`，避免 GSAP 寫入時被蓋掉 | `SectionEyebrow`（05，2026-12-07 批准） |
 | 段落偵測測試頁假導覽列 | `position: sticky`＋`top: 0`＋`z-index: var(--z-nav)` | 只在 `DevActiveSectionPage.vue`（`/dev/active-section/`，開發用）：捲動測試時狀態一直看得到（07，2026-12-08 批准） |
 | 整頁格線連續 | JS 計算並寫入 --grid-paper-offset（只移動背景圖，不移動元素） | `SectionShell`；13 About 手機帶狀區（05，2026-12-07 批准） |
 | Career 狀態轉場 | `transform: scale()`（選中的圓點）、`transform: rotate(180deg)`（手風琴展開的箭頭）；各自只過渡 transform（圓點 `--duration-fast`＋`--ease-pop`、箭頭 `--duration-base`＋`--ease-standard`） | `CareerSection.vue`（10，2026-12-10 批准）。替代方案：瞬間改尺寸或換圖示（沒有動態）、GSAP（開頁與沒有 JS 時預設圓點不會放大）、動畫寬高（違反只動 transform） |
-| 移開時變回原色 | 只在離開 hover／聚焦時對顏色加過渡（`--duration-fast`、`--ease-standard`）；移進去瞬間。履歷入口：`color`、`border-color`；Scroll Cue：`color`、圓框的 `box-shadow` | 履歷下載入口：Resume Button（03）、Contact 第三列（11）、CV 小按鈕（12）（03，2026-12-06 批准）；`ScrollCue`（06，2026-12-08 批准） |
+| 移開時變回原色 | 只在離開 hover／聚焦時對顏色加過渡（`--duration-fast`、`--ease-standard`）；移進去瞬間。履歷入口：`color`、`border-color`；Scroll Cue：`color`、圓框的 `box-shadow`；BACK TO TOP、`ChevronCue`：`color` | 履歷下載入口：Resume Button（03）、CV 小按鈕（12）（03，2026-12-06 批准）；`ScrollCue`（06，2026-12-08 批准）；Contact BACK TO TOP、`ChevronCue`（11，2026-12-10 批准）。Contact 第三列改用錯開推（11 第 12 題） |
+| Contact 聯絡資訊錯開推 | `transform: translateX()`；`transform`、`color`、`opacity` 雙向過渡（`--duration-base`、`--ease-standard`，數值與圖示延遲 `--duration-contact-stagger`） | `ContactSection.vue` 聯絡資訊三列的標籤、數值、圖示外層（11，2026-12-10 批准）。替代：動畫 padding／寬度會重新排版 |
+| Contact 大標問號傾斜 | `transform: rotate(6.6deg)`，靜態、不動畫 | `ContactSection.vue` 的「?」（11，2026-12-10 批准）。替代：獨立屬性 `rotate:` 為 05 專屬寫法 |
 
 白名單以外的使用，必須在一開始的修改提案中逐項寫明（沒有例外時也要寫明「本次不使用禁用 CSS／補位置方式」）：
 
@@ -432,7 +441,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 ### 8. 動畫
 
-- 只動 `transform` 與 `opacity`；例外是筆刷的 `stroke-dashoffset` 與遮罩，以及履歷下載入口、Scroll Cue 移開時的顏色過渡（見白名單「移開時變回原色」）。
+- 只動 `transform` 與 `opacity`；例外是筆刷的 `stroke-dashoffset` 與遮罩，Contact 聯絡資訊錯開推的顏色過渡（11），以及履歷下載入口、Scroll Cue 移開時的顏色過渡（見白名單「移開時變回原色」）。
 - 同一個屬性只由一方控制：GSAP 在動的屬性，CSS 不寫 `transition`。
 - 每個動畫都有 reduced-motion 版本；`will-change` 只在動畫進行中加上。
 
@@ -449,6 +458,6 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 ### 11. 用工具守規則：Stylelint
 
-Stylelint 在存檔時逐行檢查 CSS，違規處直接在 VS Code 標紅。檢查項目：禁止 `!important`、禁止 ID 選擇器、巢狀最多 3 層、Token 檔以外禁止色碼、BEM 命名格式、`:global(…)` 括號後面不得再接選擇器（`selector-disallowed-list`）。margin 不得為負值（`declaration-property-value-disallowed-list`；只有 `src/sections/HeroSection.vue` 例外，見白名單「大標左緣對齊」，09）。
+Stylelint 在存檔時逐行檢查 CSS，違規處直接在 VS Code 標紅。檢查項目：禁止 `!important`、禁止 ID 選擇器、巢狀最多 3 層、Token 檔以外禁止色碼、BEM 命名格式、`:global(…)` 括號後面不得再接選擇器（`selector-disallowed-list`）。margin 不得為負值（`declaration-property-value-disallowed-list`；只有 `src/sections/HeroSection.vue`、`src/sections/ContactSection.vue` 例外，見白名單「大標左緣對齊」，09、11）。
 
 Vue scoped 樣式的 `:global(…)`：整串選擇器都要包在括號內，例如 `:global(.has-js .x)`。寫成 `:global(.has-js) .x`，或在 `:global(.has-js) { … }` 裡面再巢狀規則，Vue 編譯時都會丟掉後半段、只剩 `.has-js`（02 的舊問題，08 修正）。前者由 Stylelint 擋下；後者 Stylelint 看不到（SCSS 展開前是兩條規則），由 `tests/style-rules.test.js` 檢查（隨 `npm run test` 執行）。GitHub Actions 部署前先跑一次，不合規則就不部署。設定檔為專案根目錄的 `.stylelintrc.json`。

@@ -50,6 +50,9 @@
   --duration-scroll-cue-float: 2000ms; // Scroll Cue 浮動一個循環（06）
   --duration-scroll-cue-fade: 250ms; // Scroll Cue 碰到 Projects 時淡出（06）
   --duration-scroll-cue-press-hold: 300ms; // Scroll Cue 觸控放開後紅橘停留多久，之後瞬間變回；不是動畫，減少動態時不歸零（09）
+  --duration-copied: 1400ms; // Contact 複製 Email 後 COPIED 顯示多久；不是動畫，減少動態時不歸零（11）
+  --duration-contact-stagger: 40ms; // Contact 聯絡資訊 hover 錯開推：數值、圖示比標籤晚開始（11）
+  --duration-chevron-flow: 1600ms; // Career → Contact 標示的箭頭流動一輪（11；比較後定案）
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
   --ease-scroll: cubic-bezier(0.49, 0.28, 0.3, 1);
@@ -63,6 +66,22 @@
   --z-scroll-cue: 30; // 固定在畫面右下的 Scroll Cue（06）
   --z-nav: 100;
 
+  @include mq(tablet) {
+    --gutter: 48px; // 600–899：手機格線兩格（11，2026-12-10 使用者批准）
+
+    // Contact 大標：600 以上受螢幕高度限制（11 追加 18）。一欄排法下除了大標以外最少 545px（邀請句一行）、大標兩行＝字級 × 2.134（主 Agent 在 650 寬實測，11 追加 21 後）
+    --display-contact: clamp(42px, min(13.6vw, (100dvh - 545px) / 2.134), 125px);
+
+    // Hero 大標：600 以上不得超過左右邊界之間的寬度，否則 QUESTION 會被斷字（11 追加 19）。
+    // 5.04＝QUESTION 寬度÷字級（扣掉 Q 往左凸出的 0.052em，主 Agent 實測）；16px 預留給會佔寬度的捲軸。900 以上 --gutter 自動換成 64px
+    --display-hero: clamp(52px, min(17vw, (100vw - 2 * var(--gutter) - 16px) / 5.04), 168px);
+  }
+
+  // Contact 大標：700–899 Contact 已是雙欄排法（11 追加 21），除了大標以外最少 409px（主 Agent 在 750 寬實測：高度＝409 ＋ 2.134 × 字級）
+  @include mq(split) {
+    --display-contact: clamp(42px, min(13.6vw, (100dvh - 409px) / 2.134), 125px);
+  }
+
   @include mq(nav) {
     --grid-size: 40px;
     --grid-origin: 0;
@@ -70,11 +89,15 @@
     --section-top: 112px;
     --scroll-cue-bottom: 52px;
     --nav-bottom: 80px;
+
+    // Contact 大標：900 以上另受螢幕高度限制，讓 Contact 一屏放得下（11）。
+    // 500px＝Contact 除了大標以外的最小高度、2.16＝大標兩行的高度÷字級（主 Agent 在 1440×820 實測）；下限 96px
+    --display-contact: clamp(96px, min(13.6vw, (100dvh - 500px) / 2.16), 125px);
   }
 
   @include mq(display) {
     --display-hero: clamp(96px, 14vw, 210px);
-    --display-contact: clamp(96px, 10.4vw, 150px);
+    --display-contact: clamp(96px, min(10.4vw, (100dvh - 500px) / 2.16), 150px);
   }
 
   @include reduced-motion {
@@ -89,6 +112,8 @@
     --duration-scroll-max: 0ms;
     --duration-scroll-cue-float: 0ms;
     --duration-scroll-cue-fade: 0ms;
+    --duration-contact-stagger: 0ms;
+    --duration-chevron-flow: 0ms;
   }
 }
 

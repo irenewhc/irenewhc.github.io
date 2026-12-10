@@ -2,6 +2,8 @@
 @use "sass:map";
 
 $breakpoints: (
+  tablet: 600px, // 左右邊界 24 → 48px（11：大標與筆刷離邊緣太近）
+  split: 700px, // Contact 雙欄（11 追加 21）
   nav: 900px, // 桌機導覽列、格線 40px
   sheet: 1024px, // 作品浮層雙欄
   display: 1200px, // 大標換桌機公式

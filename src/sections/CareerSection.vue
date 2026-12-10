@@ -15,8 +15,16 @@
   5. 職稱筆刷只放在選中（或展開）的節點（v-if），以函式 ref 依索引收集；
      換節點時舊筆刷元件隨 v-if 移除（直接消失），新元件掛好後（nextTick）才呼叫 draw()。
      兩種版面目前存在的筆刷都畫，切換寬度時已經完整。
+  6. 內容最後放 ChevronCue（Career → Contact 的箭頭標示，工作單 11）：外層 .career-section__cue 靠右，
+     sticky 停在畫面右下（bottom: --scroll-cue-bottom；禁用 CSS 例外 P11）：Career 一進畫面就看得到，
+     捲到 Career 底部時回到內容最後、跟著滑走。
+     出現時機（追加 14）：cueShown＝段落偵測的 current 為 career，而且若 ALL SKILLS 區塊正在顯示（手機版面），
+     其頂端已到畫面 50%（CUE_ALL_SKILLS_LINE）；ALL SKILLS 沒顯示（900px 以上）時只看 current。
+     量測在 onMounted 之後：scroll（passive）、resize 與 current 改變時，以 requestAnimationFrame 合併到下一個畫面才量；
+     不用觀察器，也不判斷寬度（以 ALL SKILLS 是否顯示為準）。
   限制：
-  - 禁用 CSS 例外只有兩項（工作單批准）：選中圓點的 transform 縮放、手風琴展開箭頭的 transform 旋轉，各自只過渡 transform。
+  - 禁用 CSS 例外只有三項（工作單批准）：選中圓點的 transform 縮放、手風琴展開箭頭的 transform 旋轉，各自只過渡 transform；
+    P11：.career-section__cue 的 position: sticky（ChevronCue 停在畫面右下，工作單 11 追加 2）。
   - 時間軸與手風琴的線用背景漸層畫，不用定位、負 margin 或 :nth-child()。
   - 橫向版節點聚焦不顯示焦點框，以選中樣子表示（外框透明，Windows 高對比模式仍看得到）；手風琴按鈕維持瀏覽器預設焦點框。
   - 外框的 background 不能寫簡寫（會蓋掉格線）；版面樣式寫在 .career-section。
@@ -131,7 +139,7 @@
         </li>
       </ol>
 
-      <div class="career-section__all">
+      <div ref="allEl" class="career-section__all">
         <p class="career-section__label">ALL SKILLS</p>
         <div class="career-section__all-groups">
           <div v-for="group in skillGroups" :key="group.key">
@@ -144,6 +152,10 @@
         </div>
       </div>
     </div>
+
+    <div class="career-section__cue">
+      <ChevronCue :shown="cueShown" />
+    </div>
   </SectionShell>
 </template>
 
@@ -152,10 +164,20 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } fro
 import SectionShell from '@/components/SectionShell.vue'
 import SectionEyebrow from '@/components/SectionEyebrow.vue'
 import HighlighterBrush from '@/components/HighlighterBrush.vue'
+import ChevronCue from '@/components/ChevronCue.vue'
 import { career, skillGroups } from '@/data/career.js'
 import { sections } from '@/data/sections.js'
 import { isMatched } from '@/composables/useMotion.js'
 import { useActiveSectionStore } from '@/stores/activeSection.js'
+
+// ALL SKILLS 頂端到達畫面 50%（11 使用者決定）：手機版面中，ChevronCue 要等它到這條線才顯示
+const CUE_ALL_SKILLS_LINE = 0.5
+
+const sectionStore = useActiveSectionStore()
+const allEl = ref(null) // ALL SKILLS 區塊（手機版面才顯示）
+const cueShown = ref(true) // ChevronCue 是否顯示；掛載前一律顯示
+let cueFrame = 0 // 量測排程的 requestAnimationFrame id
+let stopCueWatch = null // current 改變監聽的停止函式
 
 const selected = ref(0) // 最後選中的節點索引，一定有值，開頁為最新
 const expanded = ref(true) // 手機是否展開 selected
@@ -236,21 +258,61 @@ onMounted(() => {
   )
 })
 
+// 重新計算 ChevronCue 是否顯示：current 為 career，且（ALL SKILLS 正在顯示時）其頂端已到畫面 50%。
+// 副作用：改 cueShown；只能在瀏覽器（onMounted 之後）呼叫
+function updateCue() {
+  cueFrame = 0
+  const all = allEl.value
+  const allVisible = Boolean(all) && all.getClientRects().length > 0
+  cueShown.value =
+    sectionStore.current === 'career' &&
+    (!allVisible || all.getBoundingClientRect().top <= window.innerHeight * CUE_ALL_SKILLS_LINE)
+}
+
+// 排程量測：同一個畫面內多次呼叫只量一次（合併到下一個畫面）
+function scheduleCue() {
+  if (cueFrame) return
+  cueFrame = window.requestAnimationFrame(updateCue)
+}
+
+// 掛載後立刻量一次，並在捲動（passive）、視窗大小與 current 改變時重算
+onMounted(() => {
+  updateCue()
+  window.addEventListener('scroll', scheduleCue, { passive: true })
+  window.addEventListener('resize', scheduleCue)
+  stopCueWatch = watch(() => sectionStore.current, scheduleCue)
+})
+
 onBeforeUnmount(() => {
   stopSectionWatch?.()
   stopSectionWatch = null
+  stopCueWatch?.()
+  stopCueWatch = null
+  window.removeEventListener('scroll', scheduleCue)
+  window.removeEventListener('resize', scheduleCue)
+  window.cancelAnimationFrame(cueFrame)
+  cueFrame = 0
 })
 </script>
 
 <style scoped lang="scss">
-// 外框內距：左右 --gutter、上方 --section-top、下方桌機 116px／手機 102px（擺放數值）。不寫 background 簡寫
+// 外框內距：左右 --gutter、上方 --section-top、下方桌機 77px／手機 68px（原 116／102 的三分之二，11 使用者決定）。不寫 background 簡寫
 .career-section {
   padding-inline: var(--gutter);
-  padding-block: var(--section-top) 102px;
+  padding-block: var(--section-top) 68px;
 
   @include mq(nav) {
-    padding-block-end: 116px;
+    padding-block-end: 77px;
   }
+}
+
+// 箭頭標示（ChevronCue 的外層）：靠右，sticky 停在畫面右下（禁用 CSS 例外 P11）。
+// 沒有上方外距：標示停在內容最後，Career 捲到底時它就在內容最後面
+.career-section__cue {
+  position: sticky;
+  bottom: var(--scroll-cue-bottom);
+  display: flex;
+  justify-content: flex-end;
 }
 
 // 標題（DESIGN 字級表 Title）：眉標下緣 → 標題上緣 手機 8px、桌機 28px
