@@ -91,12 +91,12 @@ import { resume } from '@/utils/paths.js'
 
 .resume-button__title {
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.45;
 
   @include mq(nav) {
     font-size: 1.5rem;
-    font-weight: 900;
+    font-weight: 500;
     line-height: 1.46;
   }
 }
