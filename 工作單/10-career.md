@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-10）
+狀態：☑️ 已完成（2026-12-10）（✅ 已批准：Irene，2026-12-10）
 
 ## 決定總表（Grill 20 題，2026-12-10）
 
@@ -302,8 +302,10 @@ SectionShell.career-section
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-10（QF `f16932d`，驗收 Agent：Sonnet，一般風險）。唯讀驗收，未改檔、未做 git 寫入。
+- 指令結果：使用者合併前在 `10-career` 分支執行 `lint:css` 無錯誤、`test` 12 檔 **168** 項通過（〈實作回報〉寫的 166 是追加 5 加版本紀錄檢查前的數字）、`build` 成功（4 頁）；Resume Button 在 `/dev/resume/` 實機看過 OK。驗收 Agent 以 node 跑 stylelint exit 0、`@vue/compiler-sfc` 編譯 script／template 無錯；未自行跑 Vitest、build、瀏覽器。
+- 受影響的畫面：`HighlighterBrush`、`SectionShell`、`useActiveSection` 本身未動，只多一個使用者（Career）；`ResumeButton` 只改兩個 `font-weight`。驗收 Agent 讀程式未見破壞。Career 區塊加高後的首頁整頁格線銜接、active-section 切換位置、Hero Scroll Cue 的捲動距離，屬瀏覽器行為，驗收 Agent 無法驗證；主 Agent 先前已在開發模式量測並由使用者確認驗收清單第 1～8 項，第 9～13 項（減少動態、沒有 JS、iPhone）依約延後到 11-contact 一起測。
+- 重複實作：無。CareerSection 沒有 `matchMedia`、`registerPlugin`、`scrollTo`、`BASE_URL`、`IntersectionObserver`、`keydown`、直接 gsap import；只用 `useMotion`（`isMatched('hover')`）、`useActiveSectionStore`、`sections.js`、`HighlighterBrush`、`SectionShell`、`SectionEyebrow`。其他命中的檔案都是既有檔案。
+- 範圍與規範：變更恰為 10 個檔案，`src/styles/`、`.github/workflows/` 未動；`transform` 只有圓點縮放與箭頭旋轉兩處（白名單「Career 狀態轉場」）；無 `position`、負 margin、`:nth-child`、`!important`、ID 選擇器、`:global`；`z-index` 三處皆 `--z-over-brush`。字重：選中職稱 700、未選 500、h2／h3 700、Resume Button 兩尺寸 500。`career.js` 資料實際載入驗證：`skillGroups` 3 組（WHY 5、WHAT 5、HOW 6）、每個技能只屬一組。
+- 文件：專案規格書版本紀錄 0.0.25、0.0.26、§3.2、§5.5、盤點表，與待辦清單、開發規劃第 10 列皆與實作一致。驗收 Agent 建議 DESIGN〈字重規則〉補一句 Node、Resume Button 用 Medium，使用者批准，已補（DESIGN.md，2026-12-10）。
+- 結論：可整合，無不通過項目。延後項目：減少動態、沒有 JS、iPhone 實機、VoiceOver、小尺寸 Resume Button 字重、Career 筆刷速度（整站完成後檢視）、圓點收回的回彈感。

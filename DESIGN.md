@@ -77,6 +77,8 @@
 
 Display（Hero、Contact 大標）與 Logo 用 Noto Sans TC Black；其他標題層級（Title、Question、Heading、Menu）與導言、強調用 Bold（2026-12-10 改，原為「標題層級用 Black」；10 追加 4、5）。
 
+Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Button 標題用 Medium；字級見〈字級〉表的 Node 列與 Resume Button 列（2026-12-10 補，讓規則段與字級表一致；10 整合驗收建議，使用者批准）。
+
 ## Design Tokens
 
 所有顏色、字級、間距、時間都從 Token 來；程式碼裡不直接出現色碼或秒數。Figma 變數與 CSS 變數一一對應，需要新值時先討論再加，不新增近似色。
