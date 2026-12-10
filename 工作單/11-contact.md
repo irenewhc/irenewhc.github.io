@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-10）
+狀態：☑️ 已完成（2026-12-11）（✅ 已批准：Irene，2026-12-10）
 
 ## 決定總表（Grill 23 題＋追加 1，2026-12-10）
 
@@ -346,8 +346,10 @@ SectionShell.contact-section（Grid，見〈版面〉）
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-11（QF `02bf587`，驗收 Agent：Sonnet，一般風險；不是實作者、也不是任務驗收的 Agent）。唯讀驗收，未寫入專案檔案、未做 git 寫入。
+- 指令結果：使用者在 QF 執行 `lint:css` 無錯誤、`test` 13 檔 173 項通過、`build` 成功（4 頁）。
+- 受影響的畫面：共用檔逐段讀程式核對，未見破壞——`usePressHold` 與原 ScrollCue 邏輯一致（按下、只處理第一次放開、停留後同一格變回、清除）；ResumeButton 大尺寸 900 起 360／1.5px／Regular 20／圖示 28、小尺寸不變；DownloadIcon `still` 預設 false、預設行為不變；Hero 大標 -0.052em；`--gutter` 600 起 48 只經由 `var(--gutter)` 影響各段與 ScrollCueDock；`--display-hero` 1200 以上被桌機公式覆寫；`--display-contact` 四層與 DESIGN 一致；`--duration-copied` 減少動態不歸零。畫面於合併前由使用者在建置版與 iPhone 實測（見〈實作回報〉），合併內容與任務分支相同。
+- 重複實作：無。`matchMedia`、`registerPlugin`、`scrollTo`、`BASE_URL` 只在共用檔；`IntersectionObserver` 未出現；新的 `pointerdown`／rAF 都在 `usePressHold.js`，三個使用處共用。CareerSection 自己的 scroll＋rAF 只量 ALL SKILLS 位置（`useActiveSection` 沒有的功能，追加 14 批准），目前段落仍讀 store。
+- 文件：盤點表（ContactSection、ChevronCue、usePressHold、HomePage、CareerSection、DownloadIcon）、§3.3、§4.4、§4.6、§5.5、§5.6、版本紀錄 0.0.27 一筆一句；DESIGN 與程式逐項一致；待辦清單已刪完成項目、新增「Contact（11）留給後續」。
+- 建議（已寫入待辦）：`usePressHold` 補單元測試；合併重複的 Figma 待修正項目。另：〈批准範圍〉正文為最初版本，已加註以追加表為準。
+- 結論：通過。延後的 10 第 9～13 項已在本工作單測試完成（使用者回報沒有問題）。

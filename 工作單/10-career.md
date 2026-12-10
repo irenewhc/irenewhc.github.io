@@ -308,4 +308,5 @@ SectionShell.career-section
 - 重複實作：無。CareerSection 沒有 `matchMedia`、`registerPlugin`、`scrollTo`、`BASE_URL`、`IntersectionObserver`、`keydown`、直接 gsap import；只用 `useMotion`（`isMatched('hover')`）、`useActiveSectionStore`、`sections.js`、`HighlighterBrush`、`SectionShell`、`SectionEyebrow`。其他命中的檔案都是既有檔案。
 - 範圍與規範：變更恰為 10 個檔案，`src/styles/`、`.github/workflows/` 未動；`transform` 只有圓點縮放與箭頭旋轉兩處（白名單「Career 狀態轉場」）；無 `position`、負 margin、`:nth-child`、`!important`、ID 選擇器、`:global`；`z-index` 三處皆 `--z-over-brush`。字重：選中職稱 700、未選 500、h2／h3 700、Resume Button 兩尺寸 500。`career.js` 資料實際載入驗證：`skillGroups` 3 組（WHY 5、WHAT 5、HOW 6）、每個技能只屬一組。
 - 文件：專案規格書版本紀錄 0.0.25、0.0.26、§3.2、§5.5、盤點表，與待辦清單、開發規劃第 10 列皆與實作一致。驗收 Agent 建議 DESIGN〈字重規則〉補一句 Node、Resume Button 用 Medium，使用者批准，已補（DESIGN.md，2026-12-10）。
+- 延後項目（第 9～13 項）的測試結果見 `工作單/11-contact.md`〈實作回報〉與〈整合驗收〉（2026-12-11，使用者回報沒有問題）。
 - 結論：可整合，無不通過項目。延後項目：減少動態、沒有 JS、iPhone 實機、VoiceOver、小尺寸 Resume Button 字重、Career 筆刷速度（整站完成後檢視）、圓點收回的回彈感。
