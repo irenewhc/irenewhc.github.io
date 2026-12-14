@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-14）
+狀態：☑️ 已完成（2026-12-14）（✅ 已批准：Irene，2026-12-14）
 
 ## 決定總表（Grill 17 題，2026-12-14）
 
@@ -267,8 +267,8 @@ CSS 參數以根元素行內樣式的自訂屬性寫入（只在有參數時）�
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-14（`QF`，提交 `3e90891`）；結論：通過
+- 指令結果：使用者在 `QF` 執行 `npm run lint:css`、`npm run test`（13 檔 176 項）、`npm run build` 皆通過；`npm run preview` 主控台無錯誤，Chrome、Safari 導覽列都有模糊（建置版 CSS 同時有 `-webkit-backdrop-filter` 與 `backdrop-filter`）。驗收 Agent 另跑 `npx stylelint` 通過。
+- 受影響的畫面：讀程式判斷。`HomePage` 改為 Grid 疊層後，`<main>` 沒有新增 overflow、z-index 或定位，Hero、Career、Contact、`ScrollCueDock`（fixed）、`ChevronCue`（sticky）不受影響；`--z-nav` 100 高於 `--z-scroll-cue` 30。`ResumeButton` 只改小尺寸標題字重，Contact 大尺寸、`/dev/resume/`、`/dev/dialog/` 不受影響。`--active-section-line` 0.25 由 `useActiveSection` 讀取，`ChevronCue` 顯示時機跟著變晚（預期），`DevActiveSectionPage` 不受影響。`SiteNav`、`SiteMenu` 與追加 1～15 逐項一致，沒有殘留比較參數。手機實機測試依追加 8 延到下一個分支。
+- 重複實作：共用程式檔案以外的 `matchMedia`、`registerPlugin`、`scrollTo`、`BASE_URL`、`IntersectionObserver`、`keydown` 都在既有位置；`SiteNav`、`SiteMenu` 一個都沒有。平滑捲動用 `smoothScroll`、選單用 `AppDialog`、按下回饋用 `usePressHold`、動態用 `useMotion`。「點擊 → `smoothScroll` → 焦點」在 `SiteNav`、`ChevronCue`、Contact 各寫一次，已記於待辦〈導覽列（12）留給後續〉第一項；`SiteNav` 與 `SiteMenu` 各有一份包裝 `usePressHold` 的小函式（`createPress`／`pressClass`），同項一併檢視。
+- 文件：規格書 §5.7、§7 盤點表（`SiteNav`、`SiteMenu`、`HomePage`、`ResumeButton`）、§9 版本紀錄 0.0.28 與程式一致；DESIGN 的 Token 值、白名單 E1～E6、元件列、焦點框例外已同步；待辦清單已記錄後續項目。
