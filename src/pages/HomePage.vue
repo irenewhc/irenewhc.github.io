@@ -1,5 +1,7 @@
 <!--
-  首頁骨架：依 sections.js 的順序放置五個段落。
+  首頁骨架：導覽列（SiteNav，工作單 12）＋依 sections.js 的順序放置五個段落。
+  根元素 .home-page 是 Grid：導覽列與 <main> 放在同一格（grid-area: 1 / 1），導覽列不佔版面高度，Hero 不被往下推；
+  導覽列黏住頂端（白名單「黏住的區塊」：導覽列）、圖層 --z-nav。黏住與圖層由這裡負責，SiteNav 本身不寫定位。
   Hero 為正式段落（HeroSection，自己用 SectionShell 當最外層，Hero 標記 data-nav-marker 在它的內容區塊上）；
   Career 為正式段落（CareerSection，同樣自己用 SectionShell 當最外層）；
   Contact 為正式段落（ContactSection，同樣自己用 SectionShell 當最外層，工作單 11）；
@@ -9,25 +11,30 @@
   固定的 Scroll Cue（ScrollCueDock）放在 Hero 之後，Tab 順序為 Hero → Scroll Cue → About；
   13 完成前在 About 也是 Hero 狀態（暫時）。
   首頁啟動段落偵測（07，useActiveSection）。
+
 -->
 <template>
-  <main class="home-page">
-    <template v-for="(section, index) in sections" :key="section.id">
-      <HeroSection v-if="section.id === 'hero'" />
-      <CareerSection v-else-if="section.id === 'career'" />
-      <ContactSection v-else-if="section.id === 'contact'" />
-      <SectionShell v-else :id="section.id">
-        <div class="home-page__placeholder">
-          <SectionEyebrow :number="pad(index)" :name="section.name.toUpperCase()" />
-          <p class="home-page__label">{{ pad(index) }} — {{ section.name }}（占位）</p>
-        </div>
-      </SectionShell>
-      <ScrollCueDock v-if="section.id === 'hero'" />
-    </template>
-  </main>
+  <div class="home-page">
+    <SiteNav class="home-page__nav" />
+    <main class="home-page__main">
+      <template v-for="(section, index) in sections" :key="section.id">
+        <HeroSection v-if="section.id === 'hero'" />
+        <CareerSection v-else-if="section.id === 'career'" />
+        <ContactSection v-else-if="section.id === 'contact'" />
+        <SectionShell v-else :id="section.id">
+          <div class="home-page__placeholder">
+            <SectionEyebrow :number="pad(index)" :name="section.name.toUpperCase()" />
+            <p class="home-page__label">{{ pad(index) }} — {{ section.name }}（占位）</p>
+          </div>
+        </SectionShell>
+        <ScrollCueDock v-if="section.id === 'hero'" />
+      </template>
+    </main>
+  </div>
 </template>
 
 <script setup>
+import SiteNav from '@/components/SiteNav.vue'
 import SectionShell from '@/components/SectionShell.vue'
 import HeroSection from '@/sections/HeroSection.vue'
 import CareerSection from '@/sections/CareerSection.vue'
@@ -47,6 +54,25 @@ function pad(index) {
 </script>
 
 <style scoped lang="scss">
+// 導覽列與 <main> 放在同一格；欄寬用 minmax(0, 1fr)，避免內容的最小寬度把整頁撐寬
+.home-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// 導覽列黏住頂端（白名單「黏住的區塊」：導覽列）；align-self: start 讓它只佔自己的高度（--nav-bottom）
+.home-page__nav {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-nav);
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.home-page__main {
+  grid-area: 1 / 1;
+}
+
 .home-page__placeholder {
   display: grid;
   align-content: start;

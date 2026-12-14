@@ -8,6 +8,7 @@
      都不被拉寬）、最少 22.5rem（360px，Contact 右欄寬）、框 1.5px、標題 20px Regular、圖示 28px、上下內距 1.306em 讓高度維持 96px；
      以下為小尺寸，撐滿所在空間；不接受 props。配色依所在區塊的 data-theme（淺底深色框字、深底白框白字）。
      來源：11 使用者 2026-12-10 指定；追加 20 曾改為 800、追加 21 撤回。
+     小尺寸標題 Regular（12 第 14 題，2026-12-14：由 Medium 改為 Regular，大小尺寸標題字重一致）。
   4. hover 與 :focus-visible：框線、標題、圖示變 --color-signal，小字不變，圖示下移由 DownloadIcon 負責。
      移進去瞬間；移開時 color、border-color 以 --duration-fast、--ease-standard 變回（禁用 CSS 例外：履歷入口移開過渡）。
   聚焦改以紅橘表示，不顯示瀏覽器預設藍框；外框設為透明（不寫 outline: none），
@@ -95,7 +96,7 @@ import { resume } from '@/utils/paths.js'
 
 .resume-button__title {
   font-size: 1.125rem;
-  font-weight: 500;
+  font-weight: 400; // 小尺寸標題 Regular（12 第 14 題，2026-12-14；原為 500）
   line-height: 1.45;
 
   @include mq(nav) {

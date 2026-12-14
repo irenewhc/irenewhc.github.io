@@ -35,7 +35,11 @@
   --scroll-cue-ring-hover: 1.5px; // Scroll Cue hover／聚焦時圓框粗細（06；09 定案）
   --scroll-cue-shift: 4px; // Scroll Cue 箭頭浮動幅度＝hover／聚焦下移距離（06）
   --nav-bottom: 56px; // 導覽列下緣離畫面頂端的距離；段落偵測判斷深色反轉與離開頁首（07），導覽列也用它（12）
-  --active-section-line: 0.35; // 目前段落切換線，畫面高度的比例（07）
+  --active-section-line: 0.25; // 目前段落切換線，畫面高度的比例（07；12 使用者實看後由 0.35 改為 0.25，2026-12-14）
+  --nav-bg-opacity-light: 0.65; // 導覽列淺色底的透明度（12；2026-12-14 使用者實際頁面比較後定案）
+  --nav-bg-opacity-dark: 0.65; // 導覽列深色底（墨紫）的透明度（12；同上）
+  --nav-blur: 16px; // 導覽列底色的背景模糊（12；同上）
+  --nav-logo-ring: 1.5px; // Logo 的點在 hover／聚焦／按下時變成空心圈的線寬（12；同上）
 
   // 動態
   --duration-fast: 250ms;
