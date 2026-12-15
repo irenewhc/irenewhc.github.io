@@ -317,7 +317,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | 大題號 | 左欄底部「01 / 03」128px，換題時往上滑出、新數字由下滑入（往回相反）`--duration-slow` | 底部 sticky 帶狀區（白底方格紙 0.5、高度由內容撐開約 144、`z-index: var(--z-sticky)`），數字 80px；右側留空，由固定的 Scroll Cue 疊在同一位置（06） |
 | 題目互動 | 一般標題，不能點、沒有 hover | 同左 |
 | 筆刷 | 題目頂端從畫面 60% 移到 35% 之間畫滿，往上捲倒帶 | 同左；與桌機同一個圖形，用 CSS 變數縮放 |
-| 沒有 JS | 兩欄、文字 100%、不顯示大題號，每題結尾右側有連結版 Scroll Cue；跳到題目時題目標籤停在離畫面頂端 196px，與 Q1 開頭的位置對齊（`scroll-margin-block-start`，追加 17、18） | 一欄，其餘同左 |
+| 沒有 JS | 兩欄、文字 100%、不顯示大題號，每題結尾右側有連結版 Scroll Cue；跳到題目時題目標籤停在離畫面頂端 196px，與 Q1 開頭的位置對齊（`scroll-margin-block-start`，追加 17、18） | 一欄，文字 100%、不顯示大題號，每題結尾右側有連結版 Scroll Cue；跳到題目時上方留 `--section-top` |
 
 ### 02a Projects — 橫向長卷
 

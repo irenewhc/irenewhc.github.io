@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-14）
+狀態：☑️ 已完成（2026-12-15）（✅ 已批准：Irene，2026-12-14）
 
 ## 決定總表（Grill 17 題＋追加 2 題，2026-12-14）
 
@@ -23,7 +23,7 @@
 | 追加 12 | SCROLL 目的地改看閱讀區（S3，2026-12-15） | 取代 T2 的「比目前位置低 2px」：焦點題的題目文字頂端已在畫面 60% 線以上（進入或越過閱讀區）→ 下一題的停點；還沒到 → 焦點題的停點。焦點題是 Q3 時照舊 NEXT → Projects。原因：n1 時 Q1 停點剛好在目前位置下方幾 px，第一次按只移動幾 px（使用者實測） |
 | 追加 13 | 兩欄條件（2026-12-15） | 只看寬度 ≥900（W900，H2；修改已完成的 01，使用者批准）：條件改名 `aboutColumns`、查詢 `(min-width: 900px)`，mixin `about-pinned` 改為 `about-columns`（主 Agent 已改 `_breakpoints.scss`）。題目字級在寬 900–1200 之間由 48 漸變到 60（clamp，依寬度）。追加 3（900 以上不釘住時的桌機字級）因 900 以上一律兩欄而不再需要 |
 | 追加 14 | 沒有 JS、寬 ≥900（2026-12-15） | 兩欄（N1）：兩欄樣式只用 `about-columns` mixin，不加 `.has-js`；沒有 JS 時文字全部 100%、大題號不顯示、每題結尾的連結版 Scroll Cue 照舊（取代第 12 題①「一律一欄」中 ≥900 的部分） |
-| 追加 15 | 手機帶狀區圖層與 DOM 順序（2026-12-15） | 帶狀區 `z-index: var(--z-sticky)`（Token 表原本就指定給「About 大數字帶狀區」；z-index 不在禁用清單；主 Agent 告知使用者，待使用者確認）。DOM 順序為 aside（眉標、導言、大題號）→ 題目；一欄時以 flex `order` 把大題號排到最後；大題號 `aria-hidden`、不可聚焦，不影響 Tab 與閱讀順序（取代〈批准範圍 3.〉「帶狀區放在 About 內容最後」） |
+| 追加 15 | 手機帶狀區圖層與 DOM 順序（2026-12-15） | 帶狀區 `z-index: var(--z-sticky)`（Token 表原本就指定給「About 大數字帶狀區」；z-index 不在禁用清單；使用者 2026-12-15 確認）。DOM 順序為 aside（眉標、導言、大題號）→ 題目；一欄時以 flex `order` 把大題號排到最後；大題號 `aria-hidden`、不可聚焦，不影響 Tab 與閱讀順序（取代〈批准範圍 3.〉「帶狀區放在 About 內容最後」） |
 | 追加 16 | 同一種版面裡寬度改變（2026-12-15） | 保持焦點題在畫面上的位置（R2）：寬度改變前持續記下焦點題 `article` 頂端在畫面的位置（px）；同一種版面（兩欄或一欄）內寬度改變、且目前段落是 About 時，版面與切行完成後以 `smoothScroll(…, { instant: true })` 捲回，讓焦點題頂端回到同一個畫面位置（ScrollTrigger refresh 後、SplitText 重切後各再套用一次）。只看寬度改變（高度改變不處理，避免 iPhone 網址列收放時被拉走）；減少動態也照樣處理。兩欄 ↔ 一欄維持 W1。原因：使用者實測一欄時寬 700 → 400 從第 3 題變第 2 題 |
 | 追加 17 | 沒有 JS 時跳到題目（2026-12-15） | 每題 `article` 加 `scroll-margin-block-start: var(--section-top)`，連結版 Scroll Cue 跳到 `#about-q2`／`#about-q3` 時題目不被導覽列蓋住（使用者實測關閉 JS 時偏上）；有 JS 時以數字捲動，不受影響。沒有 JS 時導覽列沒有底色、內容會從底下透出，屬 12 既有行為，記入待辦 |
 | 追加 18 | 沒有 JS 時跳到題目的高度（2026-12-15） | 兩欄時題目跳到的位置與 Q1 開頭相同（題目標籤離畫面頂端 196px，與右欄上方空白同一個值），讓問句對齊；一欄維持 `--section-top`（使用者要求） |
@@ -367,8 +367,8 @@ answer（照抄，不改標點）：
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-15（驗收 Agent：Opus；`QF` @ `65eb286`）。結論：有條件通過，沒有需要 `13-about-fix` 的程式問題。
+- 指令結果：使用者本機 `npm run lint:css` 無錯誤、`npm run test` 15 檔 196 項通過、`npm run build` 成功（4 頁）；驗收 Agent 另跑 stylelint 通過、compiler-sfc 編譯成功、node 試算 `aboutProgress` 正確。vitest、build 不是驗收 Agent 執行。
+- 受影響的畫面：`smoothScroll` 的 `instant` 預設 `false`，其他呼叫處（ScrollCue、ChevronCue、SiteNav、ContactSection、開發測試頁）行為不變；`aboutPinned`／`about-pinned` 在 `src`、`tests` 已無殘留；HomePage 與 `ScrollCueDock` 的 Hero 狀態、淡出程式未變動。畫面量測見〈主 Agent 量測〉；使用者 Mac 實測鍵盤、寬但矮、減少動態、關閉 JS 通過；手機實機移交 14。未實測：Scroll Cue 碰到 Projects 淡出（記待辦）。
+- 重複實作：六種寫法只出現在各自的共用程式；About 的捲動、條件、時間、筆刷、格線都用共用程式。追加 16 還原期間監聽 `wheel`、`touchstart` 判定不算重複實作（`instant` 不建立一趟捲動，共用的中斷偵測不會作用；用途是結束還原期間），鍵盤與捲軸未涵蓋記待辦。
+- 文件：盤點表（AboutSection、aboutProgress 及函式）、版本紀錄 0.0.29 正確。依建議補：規格書 §4.4 `instant` 用途加上追加 16；DESIGN〈01 About〉手機「沒有 JS」寫明；待辦加 2 項。〈使用的既有共用程式〉的 `usePressHold` 在階段二已不使用、About 未直接用 `sections.js`，以階段二為準。
