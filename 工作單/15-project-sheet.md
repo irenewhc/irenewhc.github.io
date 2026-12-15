@@ -141,6 +141,22 @@ P1、E1～E4、T1、D1 與風險「高」使用者於 2026-12-15 批准。
 - [ ] 長卷（14）回歸：釘住、對齊、跳轉不受影響
 - [ ] 中文註解、文件同步、沒有重複實作共用程式
 
+## 開工前注意事項（14 整合驗收，2026-12-15）
+
+實作方式：
+
+1. 關閉後還焦點給卡片時，不可觸發 `onSlotFocusIn` 的 `goTo`（`:focus-visible` 會成立），否則頁面會自己捲動。
+2. 隱藏原卡片用 `opacity: 0`，不用 `visibility: hidden`（會接不到焦點）；`AppDialog` 明確傳 `returnFocus`＝卡片連結。
+3. 目前沒有「直接跳到第 i 張」的介面：`goTo` 一律平滑，滑動模式只捲卡片列。直接打開網址要先跳頁面到 Projects，再跳卡片列。
+4. 直接打開網址時，跳之前先 `store.markEntered()` 並停掉已登記的進場，等 ScrollTrigger 量好位置再跳。
+5. 浮層放在 `.projects-section__stage` 與卡片 `li` 外面（stage 會攔 `wheel`，`li` 有聚焦與方向鍵處理）。
+6. 目前沒有 `scrollBehavior`；加上後要一併確認重新整理、上一頁、直接打開 `/#career`，以及只改 `#` 時不捲動。「從首頁點進來」或「直接打開」要自己判斷。
+7. 關閉動畫在關閉當下重新量卡片位置（打開時頁面可能還在平滑捲動）。
+8. `projects.js` 不可 import `paths.js`（`vite.config.js` 會直接載入它，那時沒有 `BASE_URL`）；資料只寫檔名，由 `paths.js` 組路徑。
+9. `HomePage` 沒有宣告路由的 `id` prop，直接打開作品網址時根元素會多出 `id="代號"`，改 `HomePage` 時一併處理。
+
+文件要同步：規格書 §3.1 `info` 改 `{ role, time }`；§5.4（下拉關閉、筆刷觸發）；DESIGN 02b（背景 `scale(.95)`）、導言 16／28、Question M 浮層字級；`tests/projects.test.js` 的欄位；待辦寫「14+」而屬於浮層的項目改標 15。
+
 ## 比較結果與追加決定
 
 （待使用者看實際畫面後填寫：左欄收緊數值等）
