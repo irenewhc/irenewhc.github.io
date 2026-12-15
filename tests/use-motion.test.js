@@ -14,7 +14,7 @@ const MIXIN_OF = {
   reducedMotion: 'reduced-motion',
   finePointer: 'fine-pointer',
   hover: 'hover',
-  aboutPinned: 'about-pinned',
+  aboutColumns: 'about-columns',
 }
 
 // 取出某個 mixin 內 @media 後面的查詢字串；找不到回傳 null

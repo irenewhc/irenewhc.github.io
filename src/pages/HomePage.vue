@@ -5,13 +5,13 @@
   Hero 為正式段落（HeroSection，自己用 SectionShell 當最外層，Hero 標記 data-nav-marker 在它的內容區塊上）；
   Career 為正式段落（CareerSection，同樣自己用 SectionShell 當最外層）；
   Contact 為正式段落（ContactSection，同樣自己用 SectionShell 當最外層，工作單 11）；
-  其餘兩段（About、Projects）暫由首頁用 SectionShell 包住占位區塊，正式段落（src/sections/）做好後，
-  改由各段自己用 SectionShell 當最外層，屆時此處的占位區塊與外框隨之替換。
+  About 為正式段落（AboutSection，同樣自己用 SectionShell 當最外層，工作單 13）：它發出 cue-change（Scroll Cue 的種類與目的地），
+  首頁存成 aboutCue；目前段落（useActiveSectionStore.current）是 about 時傳給 ScrollCueDock，其他時候是 Hero 狀態（SCROLL → About）。
+  其餘一段（Projects）暫由首頁用 SectionShell 包住占位區塊，正式段落（src/sections/）做好後，
+  改由該段自己用 SectionShell 當最外層，屆時此處的占位區塊與外框隨之替換。
   占位區塊保留 100dvh 高度給 04 的捲動測試，正式段落做好後隨占位拿掉；占位放眉標。
-  固定的 Scroll Cue（ScrollCueDock）放在 Hero 之後，Tab 順序為 Hero → Scroll Cue → About；
-  13 完成前在 About 也是 Hero 狀態（暫時）。
+  固定的 Scroll Cue（ScrollCueDock）放在 Hero 之後，Tab 順序為 Hero → Scroll Cue → About。
   首頁啟動段落偵測（07，useActiveSection）。
-
 -->
 <template>
   <div class="home-page">
@@ -19,6 +19,7 @@
     <main class="home-page__main">
       <template v-for="(section, index) in sections" :key="section.id">
         <HeroSection v-if="section.id === 'hero'" />
+        <AboutSection v-else-if="section.id === 'about'" @cue-change="onAboutCue" />
         <CareerSection v-else-if="section.id === 'career'" />
         <ContactSection v-else-if="section.id === 'contact'" />
         <SectionShell v-else :id="section.id">
@@ -27,25 +28,39 @@
             <p class="home-page__label">{{ pad(index) }} — {{ section.name }}（占位）</p>
           </div>
         </SectionShell>
-        <ScrollCueDock v-if="section.id === 'hero'" />
+        <ScrollCueDock v-if="section.id === 'hero'" :kind="dockCue.kind" :to="dockCue.to" />
       </template>
     </main>
   </div>
 </template>
 
 <script setup>
+import { computed, ref } from 'vue'
 import SiteNav from '@/components/SiteNav.vue'
 import SectionShell from '@/components/SectionShell.vue'
 import HeroSection from '@/sections/HeroSection.vue'
+import AboutSection from '@/sections/AboutSection.vue'
 import CareerSection from '@/sections/CareerSection.vue'
 import ContactSection from '@/sections/ContactSection.vue'
 import SectionEyebrow from '@/components/SectionEyebrow.vue'
 import ScrollCueDock from '@/components/ScrollCueDock.vue'
 import { sections } from '@/data/sections.js'
 import { useActiveSection } from '@/composables/useActiveSection.js'
+import { useActiveSectionStore } from '@/stores/activeSection.js'
 
 // 啟動段落偵測（全站只在首頁呼叫一次）
 useActiveSection()
+
+const sectionStore = useActiveSectionStore()
+
+// About 發出的 Scroll Cue 狀態（預設同 Hero 狀態）；目前段落是 about 時才傳給 Dock
+const aboutCue = ref({ kind: 'scroll', to: 'about' })
+const dockCue = computed(() => (sectionStore.current === 'about' ? aboutCue.value : { kind: 'scroll', to: 'about' }))
+
+// 接收 About 的 cue-change：{ kind, to }
+function onAboutCue(cue) {
+  aboutCue.value = cue
+}
 
 // 順序轉兩位數字串，例如 0 → '00'
 function pad(index) {

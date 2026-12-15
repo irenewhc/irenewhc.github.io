@@ -29,7 +29,7 @@ export const MOTION_QUERIES = {
   reducedMotion: '(prefers-reduced-motion: reduce)', // mixin reduced-motion
   finePointer: '(any-pointer: fine)', // mixin fine-pointer
   hover: '(hover: hover)', // mixin hover
-  aboutPinned: '(min-width: 1024px) and (min-height: 720px)', // mixin about-pinned
+  aboutColumns: '(min-width: 900px)', // mixin about-columns（About 兩欄：左欄黏住、右欄捲動；13 追加 13）
 }
 
 // 供測試使用，各段不使用：把 CSS 時間字串換算成秒，例如 '600ms' → 0.6、'0ms' → 0、'.3s' → 0.3、'2s' → 2；

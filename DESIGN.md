@@ -109,23 +109,24 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | --- | --- | --- | --- | --- |
 | Display | TC Black | clamp(96px, 14vw, 210px) | clamp(52px, 17vw, 168px)；600 以上另受可用寬度限制 | Hero 大標（行高 1、字距 -0.03em）。600 以上不超過左右邊界之間的寬度，避免 QUESTION 被斷字（11 追加 19） |
 | Display（Contact） | TC Black | clamp(96px, 10.4vw, 150px)，另受螢幕高度限制（最小 96） | clamp(42px, 13.6vw, 125px)；600 以上另受螢幕高度限制 | Contact 大標（行高 1.067、字距 -0.027em）；「?」為 1.6 倍（Figma 1.45，使用者實看後放大）、順時針傾斜 6.6°、往上 0.05em、與 QUESTION 間距 0.12em（11） |
-| Number | Mono ExtraBold | 128 | 80 | About 大題號（字距 -0.04em） |
-| Question XL | TC Bold | 60／72 | — | About 焦點題（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5） |
+| Number | Mono ExtraBold | 128（行高 1） | 80（行高 104px） | About 大題號（字距 -0.04em）；後接「/ 03」Mono Medium 桌機 24、手機 16、`--color-purple-800`，基線對齊、間距桌機 10、手機 6（13，2026-12-15） |
+| Question XL | TC Bold | 60／72；900–1199 為 clamp 48→60（行高 1.2） | 24／32 | About 題目（13 起三題同一字級、手機 24／32，2026-12-15；原為焦點題）（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5） |
 | Title | TC Bold | 48／60 | 32／44 | 段落標題（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5） |
-| Question L | TC Bold | 40／56 | — | About 排隊題（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5） |
+| Question L | TC Bold | 40／56 | — | 目前沒有使用（13 改版後 About 沒有排隊題，2026-12-15；14+ 用不到時刪除）（原為 About 排隊題；2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5） |
 | Menu | TC Bold | — | 36／52 | 手機全螢幕選單（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5）；行高 44 → 52 照 Figma（12，2026-12-14 使用者決定） |
 | Question M | TC Bold | 32／44 | 20／28 | 作品問句（卡片、浮層）（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5） |
 | Subtitle | TC Bold | 32／48 | 18／28 | Hero 副標 |
 | Heading | TC Bold | 24／32 | 24／32 | 浮層章節、Career 技能欄（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 技能欄太粗，整個角色一起改，浮層章節 14+ 照此） |
 | Node | TC Medium（選中 Bold） | 平常 24、選中 28；900–1199 選中 clamp 20→28、平常＝選中 × 24／28（最小 20） | 20（選中 Bold 20，不放大） | Career 節點職稱。Figma 未選中為 Bold、選中為 Black，10 改為未選中 Medium、選中 Bold：900 寬時選中與平常同為 20px，用字重區分；Black 實機看太粗（2026-12-10 使用者在比較頁決定）；900–1199 漸變的字級不一定是偶數（同 Display 用 clamp） |
-| Lead | TC Bold | 24／36 | 18／28 | About 導言 |
-| Body L | TC Regular | 18／32 | 16／28 | About 答案 |
+| Lead | TC Bold | 24／36 | 18／28 | About 小標（每題題目下方一句）|
+| Body L | TC Regular | 18／32（最寬 780px） | 16／28 | About 答案；兩段之間 16px（13，2026-12-15） |
 | Body | TC Regular | 16／28 | 16／28 | 浮層內文 |
 | Body S | TC Regular | 16／24 | 16／24 | 卡片說明（最多 3 行）、浮層導言 |
 | Info | TC Medium | 18、16／24 | 16／24 | 聯絡資訊、浮層資訊表 |
 | Caption | TC Medium／Regular | 14／20 | 14／20 | 技能標籤、圖說（Medium）；補充說明（Regular） |
 | Small | TC Medium／Regular | 12／20 | 12／20 | 手機技能標籤、註記 |
 | Label | Mono Bold 18、Regular 16、Medium 16 | 18、16 | 18、16 | 卡片編號、[ THE QUESTION ]、技術標籤 |
+| About 結尾標籤 | Mono Bold | 12／16 | 12／16 | ESSENCE 本質等：框 1px `--color-ink-950`、內距 `0.5em 1.1667em`；與答案距離桌機 68、手機 40（13，2026-12-15） |
 | Eyebrow | Mono Medium／Bold | 14／20 | 14／20 | 段落眉標、導覽列（Medium）；PORTFOLIO 2026、Q · WHY（Bold） |
 | Micro | Mono Bold／Medium | 12 | 12 | SCROLL、CV、資訊表標籤（Bold）；計數、手機段落標示（Medium） |
 | Logo | 桌機 TC Black；手機 Mono Bold | 18（字距 2px） | 12（字距 `--tracking-md`） | IRENE CHENG●；手機在 Hero 以外縮成 IRENE C.●（手機照 Figma，12，2026-12-14 使用者決定） |
@@ -190,7 +191,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | `--duration-fast` | 0.25s | 導覽列紅點彈出 |
 | `--duration-base` | 0.3s | hover、導覽列底色淡入淡出與深淺切換、手機選單開關、聯絡資訊 |
 | `--duration-slow` | 0.35s | About 大數字切換 |
-| `--duration-slower` | 0.4s | 答案展開 |
+| `--duration-slower` | 0.4s | 目前沒有使用（原為 About 答案展開，13 改版後不展開，2026-12-15） |
 | `--duration-brush` | 0.6s | 螢光筆刷出 |
 | `--duration-brush-delay` | 0.3s | Hero 進站後等待多久才開始刷筆刷 |
 | `--duration-scroll-base` | 0.4s | 平滑捲動的基本時間（距離 0 時） |
@@ -230,15 +231,14 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 ## 斷點與模式切換
 
-切換條件不只看寬度：作品長卷看輸入裝置，About 看空間（寬＋高），其他看寬度。寬度只決定排版與尺寸，不決定互動模式。
+切換條件不只看寬度：作品長卷看輸入裝置，其他看寬度（About 原本看寬＋高，13 改為只看寬度 900，2026-12-15）。寬度只決定排版與尺寸，不決定互動模式。
 
 | 條件 | Media query | 切換什麼 |
 | --- | --- | --- |
 | 寬 600px | `(min-width: 600px)` | 左右邊界 24 → 48px；Contact 聯絡資訊整塊靠右；Hero 大標受可用寬度限制、Contact 大標受螢幕高度限制（mixin `mq(tablet)`；11） |
 | 寬 700px | `(min-width: 700px)` | Contact 雙欄（版權與 BACK TO TOP 同列；700–899 右欄為三列小尺寸聯絡資訊）（mixin `mq(split)`；11 追加 21） |
-| 寬 900px | `(min-width: 900px)` | 桌機導覽列 ↔ Mobile Nav；Hero 眉標斷行；格線 40 ↔ 24px；手機 hover 圖示常駐；Career 橫向時間軸 ↔ 手風琴（10）；Contact 聯絡資訊桌機尺寸、大按鈕 ↔ 第三列（11） |
+| 寬 900px | `(min-width: 900px)` | About 兩欄 ↔ 一欄（mixin `about-columns`，JS 條件 `aboutColumns`；13）；桌機導覽列 ↔ Mobile Nav；Hero 眉標斷行；格線 40 ↔ 24px；手機 hover 圖示常駐；Career 橫向時間軸 ↔ 手風琴（10）；Contact 聯絡資訊桌機尺寸、大按鈕 ↔ 第三列（11） |
 | 寬 1024px | `(min-width: 1024px)` | 作品浮層雙欄 Sheet ↔ 單欄全螢幕 |
-| 寬 1024px 且高 720px | `(min-width: 1024px) and (min-height: 720px)` | About 釘住版 ↔ 不釘住的聚光燈 |
 | 寬 1200px | `(min-width: 1200px)` | Hero、Contact 大標換成桌機公式（1200 時數值相同） |
 | 寬 1440px | `(min-width: 1440px)` | 作品浮層寬度 90vw → 75vw |
 | 有精細指標 | `(any-pointer: fine)` | 作品長卷：釘住模式 ↔ 滑動模式 |
@@ -270,7 +270,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | Resume Button（`ResumeButton`） | Contact 桌機、全螢幕選單 | 「下載履歷」＋小字「PDF · 年份」＋下載圖示。900px 以上大：寬包住內容、至少 360px（`22.5rem`）、高 96、框 1.5px、標題 Noto Sans TC Regular 20、圖示 28（11，2026-12-10 使用者比較後指定；原為至少 416、框 2、Medium 24、圖示 41）；以下小：撐滿寬度、高 72、框 1.5px、標題 Regular 18（2026-12-10 由 Bold 改為 Medium，12 第 14 題 2026-12-14 再改為 Regular）、圖示 35；小字皆為 Mono Medium 12、`--tracking-sm`。配色依所在區塊：`data-theme="dark"` 時框、標題、圖示白、小字 `--color-purple-300`；否則 `--color-ink-950`、小字 `--color-purple-800`。hover／聚焦時框、標題、圖示瞬間轉破曉紅橘（小字不變），移開時以 `--duration-fast`、`--ease-standard` 變回；深淺相同。聚焦不顯示瀏覽器預設外框，以變紅橘表示；外框改為透明，讓 Windows 高對比模式仍看得到。大尺寸寬度包住內容、不被容器拉寬 |
 | Project Card | 作品長卷 | 500×441（手機寬 min(260px, 72vw)、高度依內容）；hover 底色淡紫 #F3F2FB＋右上紅點、z-index 浮到最上層 |
 | Skill Chip | Career | Active=On 時刷螢光黃（墨紫框與字、Bold）；其他技能降到 60%，瞬間切換。桌機 14px、內距 0.5714em／1.1429em、框 1px；手機 12px（Figma 元件縮放成 9.84px，網站依最小字級 12px） |
-| 螢光筆刷（`HighlighterBrush`） | Hero、Contact 標題、About 焦點題、Career 職稱、作品浮層問句 | 四種筆觸、五個圖形檔：大斜刷（Hero、Contact 各一個角度）、About、Career、Project，圖形檔在 `src/assets/brush/`；Figma 擺放對照見 `工作單/02-shared-brush.md`；疊層與「畫」的動作在元件內，各段決定觸發；位置與大小只用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定；有 JS 時開頁一律先是未畫（含減少動態），沒有 JS 時直接完整 |
+| 螢光筆刷（`HighlighterBrush`） | Hero、Contact 標題、About 題目、Career 職稱、作品浮層問句 | 四種筆觸、五個圖形檔：大斜刷（Hero、Contact 各一個角度）、About、Career、Project，圖形檔在 `src/assets/brush/`；Figma 擺放對照見 `工作單/02-shared-brush.md`；疊層與「畫」的動作在元件內，各段決定觸發；位置與大小只用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定；有 JS 時開頁一律先是未畫（含減少動態），沒有 JS 時直接完整 |
 
 ### 共用狀態規則
 
@@ -307,14 +307,17 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 ### 01 About — 思維模型
 
-| 項目 | 桌機（≥1024 且 ≥720 高） | 手機與其他 |
+13（2026-12-15）使用者在實際頁面比較後，桌機改為「左欄黏住、右欄捲動」，取代 Figma 註解的「區塊 300vh、讀過的收合」（Figma 待修正，見待辦）。
+
+| 項目 | 桌機（寬 ≥900） | 手機（900 以下） |
 | --- | --- | --- |
-| 結構 | 區塊 300vh、內容 sticky 100vh；0–33% Q1、34–66% Q2、67–100% Q3 | 不釘住，三題依序往下，答案一直存在 |
-| 漸變 | 答案用 SplitText 切行，該題前 1/3 逐行點亮、最後 1/4 逐行退回 30% | 依每行在畫面的位置：閱讀區（35–60%）全黑，上下 20% 內漸變到 30% |
-| 標籤 | ESSENCE 本質／DEPTH 底蘊／VALUE 價值，視為答案最後一行一起漸變 | 同左；與內文距離 40px |
-| 大題號 | 左欄「01 / 03」128px，換題時往上滑出、新數字由下滑入 0.35s | 底部 sticky 白底帶狀區 80px，背景是同一組 24px 格線；帶狀區右側留空，由固定的 Scroll Cue 疊在同一位置（06） |
-| 題目標籤 | Q · WHY／WHAT／HOW，與 Career 三欄呼應 | 同左 |
-| 筆刷 | 焦點題的筆刷跟著捲動畫出、往上捲倒帶；捲過後隨整題退到 30%（實作後確認手感） | 同左；與桌機同一個圖形，用 CSS 變數縮放 |
+| 結構 | 兩欄（432fr／816fr、間距 64）。左欄（眉標、導言、大題號）整塊黏住、高一個畫面（`100dvh`），大題號貼底部、底部空白 110；右欄三題全部展開，從 196px 開始，題與題 160、最後一題下方 160 | 一欄，三題依序往下，題與題 64；導言 → Q1 64 |
+| 題目 | 標籤（Q · WHY 等，Mono Bold 14／20、`--tracking-md`）在上方；題目 Question XL；間距：標籤→題目 10、題目→小標 32、小標→答案 20、答案→結尾標籤 68 | 題目 24／32；間距 12，答案→結尾標籤 40 |
+| 漸變 | 每一行依中心位置：閱讀區（畫面 35–60%）100%，上下 20% 內漸變到 30%；標籤、題目、結尾標籤各算一行 | 同左 |
+| 大題號 | 左欄底部「01 / 03」128px，換題時往上滑出、新數字由下滑入（往回相反）`--duration-slow` | 底部 sticky 帶狀區（白底方格紙 0.5、高度由內容撐開約 144、`z-index: var(--z-sticky)`），數字 80px；右側留空，由固定的 Scroll Cue 疊在同一位置（06） |
+| 題目互動 | 一般標題，不能點、沒有 hover | 同左 |
+| 筆刷 | 題目頂端從畫面 60% 移到 35% 之間畫滿，往上捲倒帶 | 同左；與桌機同一個圖形，用 CSS 變數縮放 |
+| 沒有 JS | 兩欄、文字 100%、不顯示大題號，每題結尾右側有連結版 Scroll Cue；跳到題目時題目標籤停在離畫面頂端 196px，與 Q1 開頭的位置對齊（`scroll-margin-block-start`，追加 17、18） | 一欄，其餘同左 |
 
 ### 02a Projects — 橫向長卷
 
@@ -380,8 +383,9 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | GSAP 動畫 | `transform`（由 GSAP 寫入） | 進場、筆刷、大數字切換、FLIP 開關浮層、Scroll Cue 浮動與 hover／聚焦下移（06 擴大，2026-12-08 批准）、手機選單開關的淡入淡出（`SiteMenu`，12 E4，2026-12-14 批准；最後選定只動 opacity） |
 | 作品卡散落 | `transform: rotate()`、`translateY()` | 02a 作品卡 |
 | 浮層背景縮放 | `transform: scale(.95)` | 02b 背後的長卷 |
-| 筆刷疊層 | `position: relative`（容器）＋ `absolute`（筆刷）；`isolation: isolate`（容器）＋筆刷 `z-index: -1`，讓筆刷在文字後面。位置與大小只能用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定，不算人工偏移補位置；以上只寫在 `HighlighterBrush.vue` | Hero、Contact 標題、About 焦點題、Career 職稱、作品浮層問句 |
-| 黏住的區塊 | `position: sticky` | 導覽列（`HomePage.vue` 的 `.home-page__nav`，與 `<main>` 疊在同一格 Grid，不佔版面高度；12）、About 釘住版、About 手機大數字帶狀區、02b 左欄與精簡頂列；Career 的 `ChevronCue` 外層（`bottom: var(--scroll-cue-bottom)`，11，2026-12-10 批准） |
+| 筆刷疊層 | `position: relative`（容器）＋ `absolute`（筆刷）；`isolation: isolate`（容器）＋筆刷 `z-index: -1`，讓筆刷在文字後面。位置與大小只能用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定，不算人工偏移補位置；以上只寫在 `HighlighterBrush.vue` | Hero、Contact 標題、About 題目、Career 職稱、作品浮層問句 |
+| 黏住的區塊 | `position: sticky` | 導覽列（`HomePage.vue` 的 `.home-page__nav`，與 `<main>` 疊在同一格 Grid，不佔版面高度；12）、About 兩欄左欄（`.about-section__aside`）、About 手機大數字帶狀區（13 改，原為 About 釘住版）、02b 左欄與精簡頂列；Career 的 `ChevronCue` 外層（`bottom: var(--scroll-cue-bottom)`，11，2026-12-10 批准） |
+| 容器固定高度 | `block-size: 100dvh` | `AboutSection.vue` 兩欄左欄 `.about-section__aside`（13，2026-12-15 批准）。替代：左欄的眉標與大題號分開黏住，會在 About 頭尾重疊（使用者截圖） |
 | 全螢幕層 | `position: fixed` | 作品浮層、大圖檢視（手機全螢幕選單改用原生對話框，用不到，12 刪除；浮層、大圖 14+ 確認） |
 | Scroll Cue 固定 | `position: fixed`＋`z-index: var(--z-scroll-cue)` | `ScrollCueDock`：固定在畫面右下，碰到 Projects 淡出（06，2026-12-08 批准） |
 | 擴大點擊範圍 | `position: relative` ＋ `::before` 的 `absolute` | 進度線、章節小圓點等不足 44px 的控制項；`ChevronCue`、Contact BACK TO TOP（11）；導覽列 Logo、連結、CV、漢堡，手機選單 Logo、×（12 E5，2026-12-14 批准；`::before` 以元素中心擴大到至少 `--tap-min`） |
@@ -428,7 +432,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 ### 5. 單位
 
-- 讀的文字用 rem（尊重使用者的瀏覽器預設字級）；Hero、Contact 大標與 About 大題號用 px 的 clamp，避免撐破版面。
+- 讀的文字用 rem（尊重使用者的瀏覽器預設字級）；Hero、Contact 大標用 px 的 clamp，避免撐破版面；About 大題號用固定 px（手機 80、桌機 128；13 實作為固定值，2026-12-15 文件更正）。
 - 包住文字的東西尺寸跟著文字走：按鈕、標籤的內距用 em，不寫死寬高。
 - 邊框、格線、版面邊界、圖示視覺尺寸用 px；行高用 4 的倍數 px 或不加單位。
 - 手機全螢幕高度用 `dvh`，不用 `vh`。例外：Hero 用 `svh`（外框 `full-screen="small"`），頁首捲動時網址列收起不會讓 Hero 長高、About 跟著移動（09，2026-12-09 批准；iPhone 實機比較後可改回 `dvh`）。
@@ -436,7 +440,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 ### 6. 版面與文字
 
 - 全域 `box-sizing: border-box`。
-- 容器不設固定高度或最小高度，由內容撐開。例外：段落外框的 `full-screen`（`min-height: 100dvh`，目前用在 Contact；`full-screen="small"` 為 `100svh`，用在 Hero）。
+- 容器不設固定高度或最小高度，由內容撐開。例外：段落外框的 `full-screen`（`min-height: 100dvh`，目前用在 Contact；`full-screen="small"` 為 `100svh`，用在 Hero）。例外：About 兩欄左欄 `.about-section__aside` `block-size: 100dvh`（眉標、導言、大題號整塊黏住、一起離開，避免分開黏住時在 About 頭尾重疊；13，2026-12-15 批准）。
 - 中文自然折行；英文在單字間折行；只有超長網址才在字元間斷行（`overflow-wrap: anywhere`）；不出現水平捲軸。
 - 隱藏但要保留版位時用 `visibility: hidden`；避免內容多寡改變外框造成畫面跳動。
 

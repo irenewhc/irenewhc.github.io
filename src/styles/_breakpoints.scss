@@ -14,8 +14,9 @@ $breakpoints: (
   @media (min-width: map.get($breakpoints, $name)) { @content; }
 }
 
-@mixin about-pinned {
-  @media (min-width: 1024px) and (min-height: 720px) { @content; }
+// About 兩欄（左欄黏住、右欄捲動）：寬 900 以上，與桌機導覽列同時切換（13 追加 13，2026-12-15；原為 about-pinned：寬 1024 且高 720）
+@mixin about-columns {
+  @media (min-width: 900px) { @content; }
 }
 
 @mixin hover {

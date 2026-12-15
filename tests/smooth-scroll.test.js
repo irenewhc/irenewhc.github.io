@@ -87,4 +87,14 @@ describe('smoothScroll 參數檢查', () => {
   it('offset 不是數字時丟出錯誤', () => {
     expect(() => smoothScroll(0, { offset: '56' })).toThrow()
   })
+
+  it('instant 不是布林時丟出錯誤', () => {
+    expect(() => smoothScroll(0, { instant: 'true' })).toThrow()
+    expect(() => smoothScroll(0, { instant: 1 })).toThrow()
+    expect(() => smoothScroll(0, { instant: null })).toThrow()
+  })
+
+  it('instant 為 true 時仍先檢查 target', () => {
+    expect(() => smoothScroll('#about', { instant: true })).toThrow()
+  })
 })

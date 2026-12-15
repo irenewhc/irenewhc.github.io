@@ -17,6 +17,8 @@
     | `hover` | `(hover: hover)` | `hover` |
     | `aboutPinned` | `(min-width: 1024px) and (min-height: 720px)` | `about-pinned` |
 
+    （2026-12-15 註：13 改為 `aboutColumns`、`(min-width: 900px)`、mixin `about-columns`，見 `工作單/13-about.md` 追加 13）
+
     寬度條件（900／1024／1200／1440）與 forced-colors 不在範圍內，由 CSS mixin 處理。
 2. **初始化（只做一次）**：第一次被呼叫時（必定在 `onMounted` 之後），`gsap.registerPlugin` 註冊 ScrollTrigger、Observer、SplitText、CustomEase 四個外掛，並以 CustomEase 依 `--ease-standard`、`--ease-pop` 的 `cubic-bezier()` 值建立曲線。之後的呼叫直接沿用。不得註冊其他外掛。
 3. **`useMotion(conditionNames, setup)`**：在元件 setup 中呼叫。

@@ -13,6 +13,8 @@
 //    （因此 keydown 首次出現在 src/：GSAP 沒有鍵盤偵測，只能自己聽；它只在捲動期間掛在 document，結束即移除。）該趟結束（到達、停下、被取代）時一律移除所有監聽。
 // 3. 到達後若有 focusTo，把焦點移到該元素（不再捲動頁面）。
 // 4. 減少動態時直接跳到目的地（時間 Token 為 0，仍走同一套流程）。
+//    options.instant 為 true 時走同一個「直接跳」的分支（停掉進行中的那一趟、直接跳、有 focusTo 時移焦點、回傳 'arrived'）；
+//    只用在非點擊造成的捲動（例如 About 切換模式後回到同一題、直接打開網址），點擊一律平滑。
 // 5. scrollDuration：換算秒數的純函式，供測試使用。
 //
 // 限制：
@@ -72,7 +74,7 @@ export function scrollDuration(distance, viewport, { base, perScreen, max }) {
 }
 
 // 檢查參數；不合法時丟出錯誤。在碰到任何瀏覽器 API 之前執行，讓 node 環境也能驗證
-function assertArguments(target, offset) {
+function assertArguments(target, offset, instant) {
   const isNumber = typeof target === 'number' && Number.isFinite(target)
   const isElement = typeof Element !== 'undefined' && target instanceof Element
   if (!isNumber && !isElement) {
@@ -80,6 +82,9 @@ function assertArguments(target, offset) {
   }
   if (typeof offset !== 'number' || !Number.isFinite(offset)) {
     throw new Error('smoothScroll 的 offset 必須是數字（px）')
+  }
+  if (typeof instant !== 'boolean') {
+    throw new Error('smoothScroll 的 instant 必須是布林值')
   }
 }
 
@@ -186,11 +191,13 @@ function replaceRun(container) {
  * - options.container：要捲的容器，預設 window；也可傳入可捲動的元素。
  * - options.offset：數字 px，預設 0；只在 target 是元素時使用（目的地頂端往下讓出的距離）。
  * - options.focusTo：Element；到達後把焦點移到它。不給就不移焦點。
+ * - options.instant：布林，預設 false；true 時不平滑、直接跳（行為同減少動態：停掉進行中的那一趟、有 focusTo 時移焦點、回傳 'arrived'）。
+ *   只用在非點擊造成的捲動（模式切換、直接打開網址），點擊一律平滑；不是布林時丟出錯誤。
  * 副作用：捲動容器、可能聚焦並在 focusTo 元素加上 tabindex 與 data-scroll-target；
  * 只能在瀏覽器的事件處理中呼叫。
  */
-export function smoothScroll(target, { container = window, offset = 0, focusTo } = {}) {
-  assertArguments(target, offset)
+export function smoothScroll(target, { container = window, offset = 0, focusTo, instant = false } = {}) {
+  assertArguments(target, offset, instant)
 
   // 先取得曲線：ease() 會確保外掛已註冊。減少動態分支用 gsap.set 跳轉，而 isMatched、duration 不會觸發註冊，
   // 若外掛尚未註冊，跳轉會無效，所以在量測與任何捲動之前先取得
@@ -199,8 +206,8 @@ export function smoothScroll(target, { container = window, offset = 0, focusTo }
   const position = measure(container)
   const destination = resolveDestination(target, container, offset, position)
 
-  // 減少動態：停掉進行中的那一趟，直接跳過去
-  if (isMatched('reducedMotion')) {
+  // 減少動態或 instant：停掉進行中的那一趟，直接跳過去
+  if (instant || isMatched('reducedMotion')) {
     replaceRun(container)
     gsap.set(container, { scrollTo: { y: destination, autoKill: false } })
     if (focusTo) moveFocus(focusTo)
