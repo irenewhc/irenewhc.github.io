@@ -57,6 +57,8 @@
   --duration-copied: 1400ms; // Contact 複製 Email 後 COPIED 顯示多久；不是動畫，減少動態時不歸零（11）
   --duration-contact-stagger: 40ms; // Contact 聯絡資訊 hover 錯開推：數值、圖示比標籤晚開始（11）
   --duration-chevron-flow: 1600ms; // Career → Contact 標示的箭頭流動一輪（11；比較後定案）
+  --duration-card-enter: 600ms; // 作品卡片進場：一張滑入落定（14）
+  --duration-card-stagger: 100ms; // 作品卡片進場：每張晚多久開始（14）
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
   --ease-scroll: cubic-bezier(0.49, 0.28, 0.3, 1);
@@ -118,6 +120,8 @@
     --duration-scroll-cue-fade: 0ms;
     --duration-contact-stagger: 0ms;
     --duration-chevron-flow: 0ms;
+    --duration-card-enter: 0ms;
+    --duration-card-stagger: 0ms;
   }
 }
 

@@ -599,7 +599,15 @@ useMotion(['aboutColumns', 'reducedMotion'], ({ aboutColumns, reducedMotion }) =
   position: sticky;
   inset-block-end: 0;
   z-index: var(--z-sticky); // 一欄：畫在題目之上（兩欄改回 auto）
-  padding-block: 24px 16px;
+  // 上緣 96px 由透明漸變到不透明（中間加一段讓開頭更柔和；40px 使用者覺得太短），文字滑進來時慢慢淡掉、不出現一條切線（14 M2）。
+  // 上方內距 24 → 104，多出的空間只給漸層，數字貼著底部、位置不變。遮罩只看透明度，顏色不影響
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--color-ink-950) 30%, transparent) 40px,
+    var(--color-ink-950) 96px
+  );
+  padding-block: 104px 16px;
   padding-inline: var(--gutter);
 }
 
@@ -683,6 +691,7 @@ useMotion(['aboutColumns', 'reducedMotion'], ({ aboutColumns, reducedMotion }) =
   :global(.has-js .about-section__band) {
     position: static;
     z-index: auto;
+    mask-image: none;
     margin-block-start: auto;
     padding-block: 0 110px;
     padding-inline: 0;

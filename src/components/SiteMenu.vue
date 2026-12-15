@@ -47,11 +47,12 @@
         </a>
         <button
           ref="closeEl"
-          :class="['site-menu__close', pressClass(closePress)]"
+          :class="['site-menu__close', { 'is-quiet': quietClose }, pressClass(closePress)]"
           type="button"
           aria-label="關閉選單"
           data-dialog-start
           tabindex="0"
+          @blur="quietClose = false"
           @click="finish"
         >
           <svg
@@ -109,6 +110,8 @@ const props = defineProps({
   shortLogo: { type: Boolean, default: false },
   // 目前段落 id 或 hero（紅點位置，打開當下記下）
   active: { type: String, default: 'hero' },
+  // 是否用鍵盤打開：不是時，打開後自動聚焦的 × 維持原色（14 M1）
+  byKeyboard: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['select', 'done', 'closed'])
@@ -133,6 +136,10 @@ function pressClass(press) {
 const logoPress = createPress()
 const closePress = createPress()
 const itemPresses = menuItems.map(createPress)
+
+// × 是否不以紅橘表示聚焦：用手指或滑鼠打開時，自動聚焦的 × 會被瀏覽器當成鍵盤聚焦而變色，所以先壓住；
+// 焦點離開 × 之後恢復，之後用 Tab 選回來照樣變色（14 M1）
+const quietClose = ref(false)
 
 const logoEl = ref(null)
 const closeEl = ref(null)
@@ -235,6 +242,7 @@ watch(
   (isOpen) => {
     if (isOpen) {
       finishing = false
+      quietClose.value = !props.byKeyboard
       playIn()
     } else {
       resetMotion()
@@ -405,7 +413,8 @@ onBeforeUnmount(() => {
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard);
 
-  &:focus-visible,
+  // is-quiet：用手指或滑鼠打開時，自動聚焦不變色（14 M1）；按下與 hover 照常
+  &:focus-visible:not(.is-quiet),
   &.is-pressed {
     @include signal-state;
   }
@@ -425,6 +434,7 @@ onBeforeUnmount(() => {
 .site-menu__close-icon {
   inline-size: calc(13.8px * 22 / 24);
   block-size: calc(13.8px * 22 / 24);
+  overflow: visible; // viewBox 貼齊線條外緣，落在小數像素時邊緣會被裁平（14 M3）
 }
 
 // ---- 項目 ----

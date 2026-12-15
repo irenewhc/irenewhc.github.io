@@ -94,9 +94,10 @@
         </a>
         <button
           ref="burgerEl"
-          :class="['site-nav__burger', pressClass(burgerPress)]"
+          :class="['site-nav__burger', { 'is-quiet': quietBurger }, pressClass(burgerPress)]"
           type="button"
           aria-label="選單"
+          @blur="quietBurger = false"
           @click="openMenu"
         >
           <svg
@@ -122,6 +123,7 @@
       :dark="menuDark"
       :short-logo="menuShortLogo"
       :active="menuActive"
+      :by-keyboard="menuByKeyboard"
       @select="onMenuSelect"
       @done="onMenuDone"
       @closed="onMenuClosed"
@@ -248,13 +250,22 @@ const menuOpen = ref(false)
 const menuDark = ref(false) // 打開當下記下：與導覽列相反
 const menuShortLogo = ref(false) // 打開當下記下：Logo 是否縮短
 const menuActive = ref('hero') // 打開當下記下：目前段落（紅點位置）
+const menuByKeyboard = ref(false) // 打開當下記下：是否用鍵盤打開（選單的 × 要不要以紅橘表示聚焦；14 M1）
 
-// 點漢堡：記下打開當下的狀態再打開選單
-function openMenu() {
+// 漢堡是否不以紅橘表示聚焦：用手指或滑鼠打開選單時，關閉後焦點自動回到漢堡，iPhone 會當成鍵盤聚焦而變色，所以先壓住；
+// 焦點離開漢堡之後恢復（14 M1）
+const quietBurger = ref(false)
+
+// 點漢堡：記下打開當下的狀態再打開選單。event.detail 為 0 表示由鍵盤（Enter、空白鍵）觸發。
+// quietBurger 等對話框打開後才設：打開時 AppDialog 會先讓漢堡失去焦點，太早設會被 blur 清掉
+async function openMenu(event) {
+  menuByKeyboard.value = event.detail === 0
   menuDark.value = !store.isDark
   menuShortLogo.value = shown.value !== 'hero'
   menuActive.value = shown.value
   menuOpen.value = true
+  await nextTick()
+  quietBurger.value = !menuByKeyboard.value
 }
 
 // 選單點選後、關閉動畫播完前的暫存：{ el, my }；沒有點選（× 或 Esc）時為 null
@@ -310,7 +321,7 @@ function onMenuClosed() {
     color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard);
 
-  &:focus-visible,
+  &:focus-visible:not(.is-quiet),
   &.is-pressed {
     @include signal-state;
   }
@@ -589,5 +600,6 @@ function onMenuClosed() {
 .site-nav__burger-icon {
   inline-size: calc(17.8px * 22 / 24);
   block-size: calc(9.8px * 22 / 24);
+  overflow: visible; // viewBox 貼齊線條外緣，落在小數像素時最下面的線會被裁細（14 M3）
 }
 </style>
