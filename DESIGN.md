@@ -116,7 +116,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | Menu | TC Bold | — | 36／52 | 手機全螢幕選單（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5）；行高 44 → 52 照 Figma（12，2026-12-14 使用者決定） |
 | Question M | TC Bold | 32／44 | 20／28 | 作品問句（卡片；浮層改用 Question L，15）（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 後決定，10 追加 5） |
 | Subtitle | TC Bold | 32／48 | 18／28 | Hero 副標 |
-| Heading | TC Bold | 24／32 | 24／32 | 浮層章節、Career 技能欄（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 技能欄太粗，整個角色一起改，浮層章節 14+ 照此） |
+| Heading | TC Bold | 24／32 | 24／32 | 浮層章節、Career 技能欄（2026-12-10 由 Black 改為 Bold：使用者實機看 Career 技能欄太粗，整個角色一起改，浮層章節 15 已套用） |
 | Node | TC Medium（選中 Bold） | 平常 24、選中 28；900–1199 選中 clamp 20→28、平常＝選中 × 24／28（最小 20） | 20（選中 Bold 20，不放大） | Career 節點職稱。Figma 未選中為 Bold、選中為 Black，10 改為未選中 Medium、選中 Bold：900 寬時選中與平常同為 20px，用字重區分；Black 實機看太粗（2026-12-10 使用者在比較頁決定）；900–1199 漸變的字級不一定是偶數（同 Display 用 clamp） |
 | Lead | TC Bold | 24／36 | 18／28 | About 小標（每題題目下方一句）|
 | Body L | TC Regular | 18／32（最寬 780px） | 16／28 | About 答案；兩段之間 16px（13，2026-12-15） |
