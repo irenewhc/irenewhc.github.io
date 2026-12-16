@@ -9,7 +9,7 @@
        右欄三題全部展開、跟著捲動，題與題之間 160px。
      - 一欄（<900）：三題依序往下，底部有 sticky 的大題號帶狀區（方格紙白底，格線與整頁對齊）。
      兩種版面共用同一套「閱讀區」規則：每一行（標籤、題目、小標各行、答案各行、結尾標籤）依中心在畫面的位置漸變
-     （35–60% 全黑、上下漸變到 30%）；焦點題＝中心已高於畫面 60% 的最後一題；焦點題筆刷依題目頂端位置畫（60% → 35%）。
+     （35–60% 全黑、上下漸變到 30%）；焦點題＝中心已高於畫面 60% 的最後一題（兩欄再加：題目 article 頂端已到停點 + 24px 以內也算，矮畫面才換得了題，工作單 19）；焦點題筆刷依題目頂端位置畫（60% → 35%）。
      沒有 JS 時所有文字 100%、沒有大題號、筆刷畫滿，每題結尾有連結版 Scroll Cue。
   3. 大題號：三個數字疊在同一格（overflow: hidden），換題時 GSAP 動 yPercent（往下換題舊的往上出、新的從下進，往回相反），
      途中又換題時直接接到最新那題。
@@ -103,7 +103,7 @@ import { useMotion, isMatched, duration, ease } from '@/composables/useMotion.js
 import { smoothScroll } from '@/composables/smoothScroll.js'
 import { useActiveSectionStore } from '@/stores/activeSection.js'
 import { gridOffset } from '@/utils/grid.js'
-import { readingOpacity, readingFocus, brushReading, readingTarget } from '@/utils/aboutProgress.js'
+import { readingOpacity, readingFocus, brushReading, readingTarget, STOP_TOLERANCE } from '@/utils/aboutProgress.js'
 
 const emit = defineEmits(['cue-change'])
 
@@ -126,6 +126,7 @@ const articleEls = []
 const brushes = [] // HighlighterBrush 元件實例（setProgress、hide）
 const digitEls = [] // 三個大題號數字
 
+let listTop = 0 // 兩欄：停點位置（--about-list-top 的計算值 px），算停點時讀一次，更新時沿用；一欄為 0
 let stops = [] // 三題的停點（整頁捲動位置 px）；每次建立、重切行、大小改變時重算
 let lastCue = null // 最後一次發出的 Scroll Cue 狀態，內容沒改變不重複發出
 let lastColumns = null // 上一次建立時是否為兩欄（null＝尚未建立過），用來判斷是否為版面切換
@@ -203,10 +204,11 @@ useMotion(['aboutColumns', 'reducedMotion'], ({ aboutColumns, reducedMotion }) =
   // ---- 停點與 Scroll Cue ----
 
   // 重算三題的停點（捲動位置）。兩欄：題目 article 頂端對準畫面頂端 --about-list-top（讀元件變數的計算值，
-  // 與 Q1 在 About 開頭、沒有 JS 時一致）；一欄：整題（標籤到結尾標籤）的中心對準畫面 47.5%（n1）。副作用：只讀版面
+  // 與 Q1 在 About 開頭、沒有 JS 時一致）；一欄：整題（標籤到結尾標籤）的中心對準畫面 47.5%（n1）。
+  // 兩欄的 --about-list-top 順便存進 listTop，給 updateReading 判斷「已到停點」，不在每一格重讀計算樣式。副作用：只讀版面、改 listTop
   function computeStops() {
     const h = window.innerHeight
-    const listTop = aboutColumns ? parseFloat(getComputedStyle(articleEls[0]).getPropertyValue('--about-list-top')) || 0 : 0
+    listTop = aboutColumns ? parseFloat(getComputedStyle(articleEls[0]).getPropertyValue('--about-list-top')) || 0 : 0
     stops = articleEls.map((el) => {
       const rect = el.getBoundingClientRect()
       if (aboutColumns) return rect.top + window.scrollY - listTop
@@ -315,7 +317,9 @@ useMotion(['aboutColumns', 'reducedMotion'], ({ aboutColumns, reducedMotion }) =
     const h = window.innerHeight
     const articleRects = articleEls.map((el) => el.getBoundingClientRect())
     const centerRatios = articleRects.map((rect) => (rect.top + rect.height / 2) / h)
-    const nextFocus = readingFocus(centerRatios)
+    // 兩欄才傳「是否已到停點」：矮畫面停好的題目中心可能還在 60% 線下方，否則換不了題（工作單 19）；一欄不傳
+    const atStops = aboutColumns ? articleRects.map((rect) => rect.top <= listTop + STOP_TOLERANCE) : undefined
+    const nextFocus = readingFocus(centerRatios, atStops)
     recordAnchor(nextFocus, articleRects[nextFocus].top)
     const topRatios = questionEls.map((el) => el.getBoundingClientRect().top / h)
     const rowEls = reducedMotion ? [] : aboutQuestions.flatMap((_, i) => [labelEls[i], questionEls[i], ...linesOf(i)])

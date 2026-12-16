@@ -29,6 +29,8 @@
      放開後 seek 到最近的一張並恢復 scroll-snap。減少動態照樣能拖，放開後直接跳到最近的一張。
   5. 進場（useProjectsStore.entered）：有 JS 時卡片先隱藏；onMounted 算好散落後改為透明（Tab 選得到），卡片列上緣到達畫面 75% 時播一次——畫面內看得到的卡片依序從右側滑入
      並帶角度落定（動 slot，不動卡片本身的散落），畫面外的直接顯示，播完清掉 GSAP 寫入的樣式。
+     滑動模式：從隱藏卡片起到進場動畫完成（或沒有可播的卡片、被中斷、拆除）暫停 scroll-snap（entering，沿用 is-seeking，與 seeking 分開），
+     否則 slot 的 transform 會讓 scroll-snap 的對齊位置跟著變，瀏覽器一直把卡片列拉回第 1 張（卡片來回跳）；播完先清 transform 再恢復。釘住模式本來就沒有 scroll-snap。
      從下方回來、開頁時已捲過觸發點、entered 已為 true、減少動態：直接顯示。
   6. 散落：結果存在 useProjectsStore（只在 onMounted 之後算，算好前不輸出任何亂數相關的值，預先產生的 HTML 與第一次 client render 相同）；
      以 CSS 變數交給 ProjectCard。
@@ -66,7 +68,7 @@
           <h2 class="projects-section__title">每個專案，<br class="projects-section__break">都從一個問題開始。</h2>
         </div>
 
-        <ul ref="listEl" :class="['projects-section__list', { 'is-seeking': seeking }]">
+        <ul ref="listEl" :class="['projects-section__list', { 'is-seeking': seeking || entering }]">
           <li
             v-for="(project, i) in projects"
             :key="project.id"
@@ -148,6 +150,7 @@ const listEl = ref(null)
 const slotEls = [] // 每張 li（函式 ref 依索引收集）
 const progress = ref(0) // 進度 0～1（計數列的紅線比例）
 const seeking = ref(false) // 滑動模式以程式捲動中：暫停 scroll-snap
+const entering = ref(false) // 進場還沒播完（從隱藏卡片起到進場動畫完成）：暫停 scroll-snap；與 seeking 分開，避免 seek、jump、scrubEnd 提早恢復
 const ready = computed(() => store.layout.length > 0) // 散落已算好（為 true 時卡片才顯示）
 
 let seek = null // 目前模式的「移到第幾張」；沒有（尚未建立、沒有 JS）時為 null
@@ -415,7 +418,10 @@ useMotion(['finePointer', 'reducedMotion'], ({ finePointer, reducedMotion }) => 
       ;(rect.right > 0 && rect.left < window.innerWidth ? visible : rest).push(slot)
     }
     gsap.set(rest, { clearProps: 'opacity' })
-    if (visible.length === 0) return
+    if (visible.length === 0) {
+      entering.value = false // 畫面內沒有卡片可播：直接恢復 scroll-snap
+      return
+    }
     enterTween = gsap.fromTo(
       visible,
       { x: window.innerWidth * ENTER_SHIFT_RATIO, rotation: ENTER_ROTATION, opacity: 0 },
@@ -426,7 +432,11 @@ useMotion(['finePointer', 'reducedMotion'], ({ finePointer, reducedMotion }) => 
         duration: duration('card-enter'),
         stagger: duration('card-stagger'),
         ease: ease('standard'),
-        onComplete: () => gsap.set(visible, { clearProps: 'transform,opacity' }),
+        // 先清掉 GSAP 寫入的 transform（停靠位置才回到原處），再恢復 scroll-snap
+        onComplete: () => {
+          gsap.set(visible, { clearProps: 'transform,opacity' })
+          entering.value = false
+        },
       },
     )
   }
@@ -436,6 +446,8 @@ useMotion(['finePointer', 'reducedMotion'], ({ finePointer, reducedMotion }) => 
     store.markEntered()
   } else {
     // 先全部透明，由 playEnter 帶入。只用 opacity、不用 visibility: hidden：進場前 Tab 也要選得到卡片（選到時捲過去並進場）
+    // 進場以 transform 移動 slot，scroll-snap 的對齊位置會跟著變、把卡片列拉回第 1 張，所以隱藏卡片時就暫停 scroll-snap
+    entering.value = true
     gsap.set(slots, { opacity: 0 })
     ScrollTrigger.create({ trigger: track, start: enterAt, once: true, invalidateOnRefresh: true, onEnter: playEnter })
   }
@@ -629,6 +641,7 @@ useMotion(['finePointer', 'reducedMotion'], ({ finePointer, reducedMotion }) => 
     enterTween?.kill()
     enterTween = null
     seeking.value = false
+    entering.value = false
     gsap.set(list, { clearProps: 'transform' })
     gsap.set(slots, { clearProps: 'transform,opacity' })
   }

@@ -3,6 +3,7 @@
 // 主要責任（兩欄與一欄共用同一套「閱讀區」規則，依元素在畫面高度的比例計算）：
 // 1. readingOpacity：行（或標籤、題目）的中心在畫面的位置 → 透明度（閱讀區全黑、上下漸變到 30%）。
 // 2. readingFocus：各題中心在畫面的位置 → 焦點題（中心已高於 60% 線的最後一題，都沒有時為第一題）。
+//    兩欄矮畫面時，停好的題目中心可能還在 60% 線下方，所以呼叫端可再傳「各題是否已到停點」，到停點的題也算（工作單 19）。
 // 3. brushReading：題目頂端在畫面的位置 → 筆刷進度（0～1）。
 // 4. readingTarget：焦點題與題目頂端的位置 → Scroll Cue 的目標（下一題、焦點題自己，或 NEXT）。
 //
@@ -17,6 +18,7 @@ const READ_FADE_TOP = 0.15 // 往上漸變到 LINE_DIM 的位置
 const READ_FADE_BOTTOM = 0.8 // 往下漸變到 LINE_DIM 的位置
 const BRUSH_FROM = 0.6 // 筆刷：題目頂端在 60% 時開始畫
 const BRUSH_TO = 0.35 // 筆刷：題目頂端到 35%（進閱讀區）時畫完
+export const STOP_TOLERANCE = 24 // 兩欄：題目 article 頂端在停點位置之下這麼多 px 以內，仍算「已到停點」（呼叫端用來算 atStops）
 
 // 把數字夾在 min 到 max 之間（預設 0～1）；不是有限數字時回傳 min
 function clamp(value, min = 0, max = 1) {
@@ -44,11 +46,13 @@ export function readingOpacity(ratio) {
 /**
  * 焦點題：centerRatios 是各題（整題）中心在畫面高度的比例（依題目順序），
  * 回傳中心已高於 60% 線（比例 ≤ 0.60）的最後一題的索引；都沒有時為 0。
+ * atStops 選填（只有兩欄傳）：各題是否已到停點（article 頂端 ≤ 停點位置 + STOP_TOLERANCE）的布林陣列；
+ * 傳入時，已到停點的題也算符合，同樣取符合的最後一題。不傳時行為與只看中心完全相同。
  */
-export function readingFocus(centerRatios) {
+export function readingFocus(centerRatios, atStops) {
   let focus = 0
   centerRatios.forEach((ratio, i) => {
-    if (ratio <= READ_FULL_END) focus = i
+    if (ratio <= READ_FULL_END || atStops?.[i] === true) focus = i
   })
   return focus
 }
