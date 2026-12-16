@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <!-- 標記 JS 已啟用：筆刷等元件在 JS 接手前依此決定開頁狀態（關閉 JS 時維持完整顯示） -->
     <script>document.documentElement.classList.add('has-js')</script>
+    <!-- 網址帶 # 時先隱藏首頁（data-placing，樣式在 HomePage.vue）：預先產生的 HTML 會先畫出首頁開頭，等網站程式定位好才顯示。
+         3 秒後自動移除，是網站程式沒有執行時的保險 -->
+    <script>
+      if (location.hash.length > 1) {
+        document.documentElement.setAttribute('data-placing', '')
+        setTimeout(function () {
+          document.documentElement.removeAttribute('data-placing')
+        }, 3000)
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Irene Cheng｜作品集</title>
     <meta name="description" content="QUESTION FIRST — Irene Cheng 的作品集。" />

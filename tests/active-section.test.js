@@ -1,7 +1,8 @@
-// resolveSectionState 的測試：段落偵測的三條規則（目前段落、導覽列是否在深色段上、是否已離開頁首）。
-// 基準：桌機畫面高 900、各段 900px（頂端 0／900／1800／2700／3600 減捲動量）、navBottom 80、lineRatio 0.35（35% 線 315）。
+// resolveSectionState、resolveStartTarget、resolveSavedPosition 的測試：段落偵測的三條規則（目前段落、導覽列是否在深色段上、是否已離開頁首）。
+// 基準：桌機畫面高 900、各段 900px（頂端 0／900／1800／2700／3600 減捲動量）、navBottom 80、lineRatio 0.35（315）。
+// 0.35 只是測試用的值（純函式不讀 Token）；實際比例由 Token --active-section-line 決定，目前為 0.25。
 import { describe, it, expect } from 'vitest'
-import { resolveSectionState } from '../src/utils/activeSection.js'
+import { resolveSectionState, resolveStartTarget, resolveSavedPosition } from '../src/utils/activeSection.js'
 
 const IDS = ['hero', 'about', 'projects', 'career', 'contact']
 
@@ -83,7 +84,7 @@ describe('resolveSectionState', () => {
     expect(resolve({ markerTop: null, scrollY: -5 }).isScrolled).toBe(false)
   })
 
-  it('手機（高 812、navBottom 56）：35% 線約 284.2，前後各一點', () => {
+  it('手機（高 812、navBottom 56）：線約 284.2，前後各一點', () => {
     const base = { viewportHeight: 812, navBottom: 56 }
     expect(resolve({ ...base, sections: build([-516, 284.3, 1184.3, 2084.3, 2984.3]) }).current).toBe('hero')
     expect(resolve({ ...base, sections: build([-516, 284, 1184, 2084, 2984]) }).current).toBe('about')
@@ -98,5 +99,42 @@ describe('resolveSectionState', () => {
     const r = resolve({ sections: [] })
     expect(r.current).toBe('hero')
     expect(r.isDark).toBe(false)
+  })
+})
+
+describe('resolveStartTarget', () => {
+  it('帶或不帶 # 都回傳段落 id', () => {
+    expect(resolveStartTarget('#career', IDS)).toBe('career')
+    expect(resolveStartTarget('career', IDS)).toBe('career')
+  })
+
+  it('hero、空字串、不存在的段落、不是段落的 hash 回傳空字串', () => {
+    expect(resolveStartTarget('#hero', IDS)).toBe('')
+    expect(resolveStartTarget('', IDS)).toBe('')
+    expect(resolveStartTarget('#nope', IDS)).toBe('')
+    expect(resolveStartTarget('#about-q2', IDS)).toBe('')
+  })
+})
+
+describe('resolveSavedPosition', () => {
+  const saved = { hash: '#career', y: 3200, width: 1440 }
+  const now = { hash: '#career', width: 1440, navigationType: 'reload' }
+
+  it('重新整理、上一頁且 hash、寬度相同：回傳記下的 y', () => {
+    expect(resolveSavedPosition(saved, now)).toBe(3200)
+    expect(resolveSavedPosition(saved, { ...now, navigationType: 'back_forward' })).toBe(3200)
+  })
+
+  it('y 為 0 要回傳 0', () => {
+    expect(resolveSavedPosition({ ...saved, y: 0 }, now)).toBe(0)
+  })
+
+  it('新開（navigate）、沒有記錄、hash 不同、寬度不同、y 不是有限數字：回傳 null', () => {
+    expect(resolveSavedPosition(saved, { ...now, navigationType: 'navigate' })).toBeNull()
+    expect(resolveSavedPosition(null, now)).toBeNull()
+    expect(resolveSavedPosition(saved, { ...now, hash: '#about' })).toBeNull()
+    expect(resolveSavedPosition(saved, { ...now, width: 375 })).toBeNull()
+    expect(resolveSavedPosition({ ...saved, y: NaN }, now)).toBeNull()
+    expect(resolveSavedPosition({ ...saved, y: '3200' }, now)).toBeNull()
   })
 })

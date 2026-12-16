@@ -14,6 +14,8 @@
   由它依網址開關作品浮層（工作單 15）；首頁網址沒有 id，為空字串。
   直接打開作品網址時，預先產生的 HTML 會先畫出首頁開頭、等 JS 接手才跳到該張卡片，看起來閃一下；
   所以有 id 時先加 is-placing 隱藏整頁（有 JS 時才隱藏），等 ProjectsSection 掛載、背景跳到定位後才顯示。
+  直接打開帶 # 的首頁網址（工作單 16 追加 1）同理：index.html 在 html 元素加 data-placing 先隱藏整頁（3 秒後自動移除當保險），
+  useActiveSection 定位好後移除，樣式在下方（不加底色）。
 -->
 <template>
   <div :class="['home-page', { 'is-placing': placing }]">
@@ -80,6 +82,11 @@ function onAboutCue(cue) {
 
 // 直接打開作品網址、背景還沒定位：隱藏但保留版位（量位置需要）。沒有 JS 時不隱藏
 :global(.has-js .home-page.is-placing) {
+  visibility: hidden;
+}
+
+// 直接打開帶 # 的網址、還沒定位好：同樣隱藏但保留版位。data-placing 由 index.html 加上、useActiveSection 移除（或 3 秒後自動移除）
+:global([data-placing] .home-page) {
   visibility: hidden;
 }
 
