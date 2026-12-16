@@ -28,6 +28,21 @@
      從下方回來、開頁時已捲過觸發點、entered 已為 true、減少動態：直接顯示。
   6. 散落：結果存在 useProjectsStore（只在 onMounted 之後算，算好前不輸出任何亂數相關的值，預先產生的 HTML 與第一次 client render 相同）；
      以 CSS 變數交給 ProjectCard。
+  7. 作品浮層（工作單 15）：<ProjectSheet> 放在 SectionShell 裡、stage 與 track 外面（stage 有 container-type，且攔 wheel；
+     卡片的 li 有聚焦與方向鍵處理）。路由是唯一的狀態來源：HomePage 傳入 projectId（/projects/:id/ 的代號，首頁為空字串），watch 它：
+     有效代號 → 打開、空 → 關閉、不存在的代號 → router.replace 到首頁的作品區並直接跳到 Projects。
+     - 關閉：×、Esc、遮罩（ProjectSheet 發出 close-request）→ leave()：只導航（立刻），關閉動畫由 projectId 的 watch 觸發，所以瀏覽器返回與 ×
+       走同一條路。從首頁點進來（history.state.back 解析後路由名為 home）用 router.back()，否則 router.push 回首頁的 #projects。
+       leave() 防連按（導航中或已在關閉時忽略）。動畫後段浮層淡出時卡片先恢復，播完才把 AppDialog 的 open 改 false。
+       closed('browser')（Chrome 直接關閉、沒有動畫）：立刻停掉動畫、收尾，再 leave()。
+     - 打開／關閉都從當下的位置接著走（打開途中關閉、關閉途中又打開都反向）；打開與關閉前若該卡片不在畫面內，先 jump(i) 到該張再量位置。
+     - 直接打開／重新整理作品網址：onMounted 先 markEntered（不播進場），浮層只淡入；背景用 jump(i) 直接跳（釘住模式＝頁面跳到 start ＋ 進度 × 距離，
+       滑動模式＝頁面先跳到段落再跳卡片列），浮層開著期間每次 ScrollTrigger refresh 後重跳（字型、圖片載入後位置會變）。
+       SSR 與第一次 client render 相同：浮層內容依代號輸出在關著的對話框裡，open 初始為 false，onMounted 後才打開。
+     - 卡片：浮層存在期間 lifted（opacity: 0）；returnFocus 明確傳該卡片的連結。還焦點時不觸發 onSlotFocusIn 的 goTo（ignoreFocus 旗標）。
+     - 不加 Router scrollBehavior：改用瀏覽器的 history.scrollRestoration——掛載後（window load 之後，避免影響重新整理的還原）設為 'manual'，
+       站內上一頁／下一頁時瀏覽器不會把頁面拉走；pagehide 時若在首頁路由設回 'auto'（重新整理與離站再回來照瀏覽器原本行為還原），
+       pageshow 再設 'manual'，卸載時還原。導航到作品網址前（router.beforeEach）若平滑捲動還在進行，先以 smoothScroll(window.scrollY, { instant: true }) 停下。
   限制：
   - 禁用 CSS 例外（工作單 14 批准）：E1（stage 的 sticky、固定高度、負的 inset-block-start）、E3（GSAP 寫入卡片列 x）、E5（scroll-margin-inline-start 算式）；
     E2 在 ProjectCard、E4 在 CarouselCounter。卡片的散落、hover 浮起（slot 的 position: relative＋z-index）屬既有白名單。
@@ -57,7 +72,7 @@
             @focusin="onSlotFocusIn(i, $event)"
             @keydown="onSlotKeydown"
           >
-            <ProjectCard :project="project" :index="i" :scatter="store.layout[i] ?? null" />
+            <ProjectCard :project="project" :index="i" :scatter="store.layout[i] ?? null" :lifted="liftedIndex === i" />
           </li>
         </ul>
 
@@ -71,17 +86,29 @@
         />
       </div>
     </div>
+
+    <ProjectSheet
+      ref="sheetRef"
+      :project="sheetProject"
+      :index="shownIndex"
+      :open="sheetOpen"
+      :return-focus="returnTarget"
+      @close-request="leave"
+      @closed="onSheetClosed"
+    />
   </SectionShell>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import SectionShell from '@/components/SectionShell.vue'
 import SectionEyebrow from '@/components/SectionEyebrow.vue'
 import ProjectCard from '@/components/ProjectCard.vue'
 import CarouselCounter from '@/components/CarouselCounter.vue'
+import ProjectSheet from '@/components/ProjectSheet.vue'
 import { projects } from '@/data/projects.js'
 import { useProjectsStore } from '@/stores/projects.js'
 import { useMotion, duration, ease } from '@/composables/useMotion.js'
@@ -96,8 +123,15 @@ const ENTER_ROTATION = 8
 // 觸控板左右滑：wheel 的 deltaMode 為「行」時，一行換算成幾 px
 const WHEEL_LINE_PX = 16
 
+const props = defineProps({
+  // 路由的作品代號（/projects/:id/）；首頁為空字串。浮層的開關依它決定（路由是唯一的狀態來源）
+  projectId: { type: String, default: '' },
+})
+
 const count = projects.length
 const store = useProjectsStore()
+const router = useRouter()
+const route = useRoute()
 
 // 段落根元素的行內樣式：張數（CSS 算 track 高度、停靠位置用）
 const rootStyle = { '--projects-count': count }
@@ -111,6 +145,7 @@ const seeking = ref(false) // 滑動模式以程式捲動中：暫停 scroll-sna
 const ready = computed(() => store.layout.length > 0) // 散落已算好（為 true 時卡片才顯示）
 
 let seek = null // 目前模式的「移到第幾張」；沒有（尚未建立、沒有 JS）時為 null
+let jump = null // 目前模式的「直接跳到第幾張」（不平滑，浮層用）；沒有時為 null
 let pending = null // 最近一次要求的目的地（0 起算），到達或被訪客停下後清除；→ 連按以它為基準
 
 // 移到第 i 張（超出範圍時夾住）；沒有 JS（seek 為 null）時什麼都不做
@@ -123,8 +158,10 @@ function onAdvance() {
   goTo((pending ?? store.current) + 1)
 }
 
-// Tab 選到卡片：只處理 :focus-visible（滑鼠點不處理），移到該張；焦點不移
+// Tab 選到卡片：只處理 :focus-visible（滑鼠點不處理），移到該張；焦點不移。
+// 浮層存在期間（含關閉後還焦點給卡片的那一刻）不處理，否則 :focus-visible 成立會讓頁面自己捲動
 function onSlotFocusIn(i, event) {
+  if (ignoreFocus) return
   if (event.target.matches?.(':focus-visible')) goTo(i)
 }
 
@@ -136,9 +173,183 @@ function onSlotKeydown(event) {
   goTo((pending ?? store.current) + (event.key === 'ArrowRight' ? 1 : -1))
 }
 
-// 散落要在 onMounted 之後才算（亂數）。必須比 useMotion 的 onMounted 早登記，讓 setup 執行時散落已存在
+// ── 作品浮層（工作單 15）──
+// 作品代號 → 第幾張（0 起算）；空字串或不存在時為 -1
+function indexOfProject(id) {
+  return projects.findIndex((project) => project.id === id)
+}
+
+const sheetRef = ref(null) // ProjectSheet
+const sheetOpen = ref(false) // AppDialog 的 open（動畫播完才改 false）
+const shownIndex = ref(indexOfProject(props.projectId)) // 浮層顯示哪一張的內容（關閉動畫期間仍保留）；SSR 與第一次 client render 相同
+const liftedIndex = ref(-1) // 原卡片隱藏中的是第幾張（-1＝沒有）
+const returnTarget = ref(null) // 關閉後焦點要回到的卡片連結
+const sheetProject = computed(() => projects[shownIndex.value] ?? null)
+
+let phase = 'closed' // 浮層狀態：closed、opening、open、closing
+let transition = 0 // 每次開關加 1：等待中的流程發現自己過期就停手
+let leaving = false // 已呼叫 leave()、導航尚未生效（防連按）
+let ignoreFocus = false // 浮層存在期間忽略 onSlotFocusIn（還焦點給卡片不可讓頁面捲動）
+let stopRejump = null // 直接打開時，ScrollTrigger refresh 後重跳的取消函式
+
+// 第 i 張卡片的連結元素；沒有時為 null
+function slotLink(i) {
+  return slotEls[i]?.querySelector('.project-card') ?? null
+}
+
+// 量第 i 張卡片：中心（getBoundingClientRect，旋轉不影響）、自身尺寸（offsetWidth／offsetHeight，不受 transform 影響）與傾斜角。沒有卡片時為 null
+function cardInfo(i) {
+  const link = slotLink(i)
+  if (!link) return null
+  const rect = link.getBoundingClientRect()
+  return {
+    cx: rect.left + rect.width / 2,
+    cy: rect.top + rect.height / 2,
+    width: link.offsetWidth,
+    height: link.offsetHeight,
+    tilt: store.layout[i]?.tilt ?? 0,
+  }
+}
+
+// 第 i 張卡片的中心不在畫面內時，先直接跳到該張（並讓 ScrollTrigger 更新），之後再量位置才準
+function ensureVisible(i) {
+  const card = cardInfo(i)
+  if (!card) return
+  if (card.cx > 0 && card.cx < window.innerWidth && card.cy > 0 && card.cy < window.innerHeight) return
+  jump?.(i)
+}
+
+// 直接打開時：浮層開著期間，每次 ScrollTrigger refresh 後重跳到該張（字型、圖片載入後位置會變）
+function startRejump(i) {
+  stopRejump?.()
+  const again = () => {
+    if (phase !== 'closed') jump?.(i)
+  }
+  ScrollTrigger.addEventListener('refresh', again)
+  stopRejump = () => ScrollTrigger.removeEventListener('refresh', again)
+}
+
+// 關閉收尾：改 open 為 false（AppDialog 關閉並還焦點給卡片）、卡片恢復（動畫後段通常已恢復），等對話框關完再清掉動畫樣式與忽略焦點旗標。
+async function finishClosed() {
+  sheetOpen.value = false
+  liftedIndex.value = -1
+  phase = 'closed'
+  stopRejump?.()
+  stopRejump = null
+  await nextTick()
+  sheetRef.value?.resetMotion()
+  ignoreFocus = false
+}
+
+// 打開第 index 張。direct 為 true＝直接打開／重新整理作品網址（背景直接跳到該張、浮層淡入、不放大）。
+// 關閉途中又打開同一張：從當下的位置反向；其他狀態先收乾淨再打開
+async function openSheet(index, { direct = false } = {}) {
+  const token = ++transition
+  if (phase === 'closing' && shownIndex.value === index) {
+    phase = 'opening'
+    liftedIndex.value = index // 關閉後段可能已恢復，重新隱藏
+    const finished = await sheetRef.value?.playOpen(null, { resume: true })
+    if (finished && token === transition) phase = 'open'
+    return
+  }
+  if (phase !== 'closed') {
+    sheetRef.value?.closeLightboxNow()
+    sheetRef.value?.killMotion()
+    await finishClosed()
+    if (token !== transition) return
+  }
+  if (direct) {
+    jump?.(index)
+    startRejump(index)
+  } else {
+    ensureVisible(index)
+  }
+  const card = direct ? null : cardInfo(index)
+  shownIndex.value = index
+  liftedIndex.value = index
+  returnTarget.value = slotLink(index)
+  ignoreFocus = true
+  phase = 'opening'
+  await nextTick() // 先讓浮層內容畫出來：AppDialog 打開時要找得到 data-dialog-start（問句）才聚焦得到
+  if (token !== transition) return
+  sheetOpen.value = true
+  await nextTick() // AppDialog 已打開；同一個任務內寫入起始狀態，第一幀才不會閃出全尺寸
+  if (token !== transition) return
+  const finished = await sheetRef.value?.playOpen(card)
+  if (finished && token === transition) phase = 'open'
+}
+
+// 關閉：先把大圖一起關，再重新量卡片位置、縮回卡片，播完才收尾。打開途中關閉從當下的位置縮回
+async function closeSheet() {
+  if (phase === 'closed' || phase === 'closing') return
+  const token = ++transition
+  phase = 'closing'
+  const sheet = sheetRef.value
+  sheet?.closeLightboxNow()
+  ensureVisible(shownIndex.value)
+  const finished = await sheet?.playClose(cardInfo(shownIndex.value), {
+    onReveal: () => {
+      liftedIndex.value = -1 // 浮層開始淡出：原卡片先恢復，內容不會等縮完才換回來
+    },
+  })
+  if (!finished || token !== transition) return
+  await finishClosed()
+}
+
+// 不存在的作品代號：站內改到首頁的作品區（不新增瀏覽紀錄），頁面直接跳到 Projects，不開浮層
+function rejectProject() {
+  router.replace({ path: '/', hash: '#projects' })
+  jump?.(store.current)
+}
+
+// 依網址的代號開關浮層（projectId 改變時呼叫）
+function syncRoute(id) {
+  const index = indexOfProject(id)
+  if (id && index < 0) rejectProject()
+  else if (index >= 0) openSheet(index)
+  else closeSheet()
+}
+
+watch(
+  () => props.projectId,
+  (id) => {
+    leaving = false
+    syncRoute(id)
+  },
+)
+
+// 離開作品網址（×、Esc、遮罩都走這裡）：只導航，關閉動畫由 projectId 的 watch 觸發。
+// 從首頁點進來（history.state.back 解析後路由名為 home）用 router.back()，否則 push 回首頁的作品區。
+// 導航中或已在關閉時忽略；導航失敗或沒有發生時解除
+function leave() {
+  if (leaving || phase === 'closing' || !props.projectId) return
+  leaving = true
+  const back = window.history.state?.back
+  if (typeof back === 'string' && router.resolve(back).name === 'home') {
+    router.back()
+    window.setTimeout(() => {
+      leaving = false // 保險：瀏覽器沒有真的返回時解除
+    }, 1000)
+  } else {
+    router.push({ path: '/', hash: '#projects' }).then((failure) => {
+      if (failure) leaving = false
+    })
+  }
+}
+
+// 對話框被瀏覽器強制關閉（Chrome 在沒有使用者操作時不讓攔，沒有動畫）：立刻停掉動畫、收尾，再導航離開作品網址
+function onSheetClosed() {
+  transition += 1
+  sheetRef.value?.killMotion()
+  finishClosed()
+  leave()
+}
+
+// 散落要在 onMounted 之後才算（亂數）。必須比 useMotion 的 onMounted 早登記，讓 setup 執行時散落已存在。
+// 直接打開作品網址時一併標記進場已處理（setup 才會跳過進場動畫，浮層只淡入）
 onMounted(() => {
   store.ensureLayout(count)
+  if (indexOfProject(props.projectId) >= 0) store.markEntered()
 })
 
 // 建立長卷的全部動態；條件（finePointer、reducedMotion）改變時由 useMotion 拆除、還原後重跑。
@@ -297,6 +508,15 @@ useMotion(['finePointer', 'reducedMotion'], ({ finePointer, reducedMotion }) => 
       })
     }
 
+    // 直接跳到第 i 張（不平滑，浮層用）：頁面跳到該張對應的位置（同時跳到 Projects），再讓 ScrollTrigger 立刻更新卡片列
+    jump = (i) => {
+      const index = Math.min(count - 1, Math.max(0, i))
+      pending = null
+      releaseHold()
+      smoothScroll(Math.round(st.start + indexToProgress(index, count) * (st.end - st.start)), { instant: true })
+      ScrollTrigger.update()
+    }
+
     // 觸控板左右滑：在釘住範圍內攔下，把水平距離換算成頁面捲動（卡片跟手 1:1），夾在 start～end
     const onWheel = (event) => {
       if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || lastOffset <= 0) return
@@ -342,10 +562,20 @@ useMotion(['finePointer', 'reducedMotion'], ({ finePointer, reducedMotion }) => 
         if (pending === index) pending = null
       })
     }
+
+    // 直接跳到第 i 張（不平滑，浮層用）：頁面先跳到段落，再跳卡片列
+    jump = (i) => {
+      const index = Math.min(count - 1, Math.max(0, i))
+      pending = null
+      seeking.value = false
+      smoothScroll(trackTop(), { instant: true })
+      smoothScroll(offsets[index], { container: list, axis: 'x', instant: true })
+    }
   }
 
   return () => {
     seek = null
+    jump = null
     pending = null
     cleanups.forEach((fn) => fn())
     enterTween?.kill()
@@ -354,6 +584,42 @@ useMotion(['finePointer', 'reducedMotion'], ({ finePointer, reducedMotion }) => 
     gsap.set(list, { clearProps: 'transform' })
     gsap.set(slots, { clearProps: 'transform,opacity' })
   }
+})
+
+// 浮層相關的頁面層級設定（必須在 useMotion 的 onMounted 之後，這時 jump 才存在）：
+// 1. 直接打開／重新整理作品網址：背景跳到該張、浮層淡入；不存在的代號改到首頁作品區。
+// 2. 瀏覽器的捲動還原：window load 之後設為 manual（站內上一頁／下一頁不被拉走，也不影響重新整理時的還原）；
+//    pagehide 時若在首頁路由設回 auto（重新整理與離站再回來照瀏覽器原本行為還原）、pageshow 再設 manual；卸載時還原。
+// 3. 導航到作品網址前，若平滑捲動還在進行，先停下（instant 到目前位置），之後量卡片位置才準。
+//    設為 manual 要透過 ScrollTrigger.clearScrollMemory：ScrollTrigger 每次 refresh 後會把 history.scrollRestoration 改回它記住的值，
+//    直接寫 history 的話，視窗大小改變一次就失效，關閉浮層時頁面會跳回舊位置。
+let removeGuard = null
+const restoreManual = () => ScrollTrigger.clearScrollMemory('manual')
+const restoreAuto = () => {
+  if (route.name === 'home') window.history.scrollRestoration = 'auto'
+}
+
+onMounted(() => {
+  if (document.readyState === 'complete') restoreManual()
+  else window.addEventListener('load', restoreManual, { once: true })
+  window.addEventListener('pagehide', restoreAuto)
+  window.addEventListener('pageshow', restoreManual)
+  removeGuard = router.beforeEach((to, from) => {
+    if (to.name === 'project' && from.name !== 'project') smoothScroll(window.scrollY, { instant: true })
+  })
+
+  const index = indexOfProject(props.projectId)
+  if (index >= 0) openSheet(index, { direct: true })
+  else if (props.projectId) rejectProject()
+})
+
+onBeforeUnmount(() => {
+  removeGuard?.()
+  stopRejump?.()
+  window.removeEventListener('load', restoreManual)
+  window.removeEventListener('pagehide', restoreAuto)
+  window.removeEventListener('pageshow', restoreManual)
+  ScrollTrigger.clearScrollMemory('auto')
 })
 </script>
 

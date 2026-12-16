@@ -1,4 +1,4 @@
-// 路由表：首頁與作品網址（作品網址顯示首頁＋作品浮層，浮層尚未實作）
+// 路由表：首頁與作品網址（作品網址顯示首頁＋作品浮層，由 ProjectsSection 依網址開關）
 import HomePage from '@/pages/HomePage.vue'
 
 export const routes = [

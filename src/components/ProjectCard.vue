@@ -2,7 +2,7 @@
   ProjectCard：作品長卷上的一張作品卡（工作單 14；Figma Project Card 2:43）。
 
   主要責任：
-  1. 整張卡是一個 RouterLink，連到 /projects/代號/（點了只改網址；作品浮層由工作單 15 處理）。
+  1. 整張卡是一個 RouterLink，連到 /projects/代號/（點了只改網址，作品浮層由 ProjectsSection 依路由打開（工作單 15））。
      內容依序為：編號「#1」與作品名、分隔線、[ THE QUESTION ] 標籤、問句、說明（最多 3 行）、技術標籤與 ↗（固定右下）。
      資料一律以文字插值顯示；問句可含一個換行，以 white-space: pre-line 顯示。
   2. 散落：由父層傳入 scatter（{ level, jitter, tilt }）；
@@ -12,6 +12,8 @@
   3. 膠帶：每張都有，100×28、螢光黃 90%、斜 -4°、左 34、上凸出（--project-tape-lift，預設 17.5px，矮螢幕由父層縮小）；裝飾，aria-hidden。
   4. hover（只在可 hover 的裝置）與 :focus-visible：底色淡紫、右上角出現紅點；瞬間變化，沒有過渡。
      紅點用 Grid 疊在同一格（不用定位）。聚焦時另有 2px 墨紫焦點框。
+  5. lifted（工作單 15）：作品浮層從這張卡片打開期間為 true，加上 is-lifted（opacity: 0，保留版位與焦點；不用 visibility: hidden，
+     它會讓卡片接不到焦點）；關閉動畫後段、浮層開始淡出時由父層改回 false。
   限制：
   - 禁用 CSS 例外 E2（工作單 14 批准）：膠帶 position: absolute＋transform: rotate(-4deg)。
     膠帶的定位容器是卡片本身，所以卡片根元素有 position: relative（屬同一個例外，沒有它膠帶沒有定位基準）。
@@ -23,7 +25,7 @@
   - 螢幕閱讀器名稱：結構必要的草稿（整張卡的文字內容即連結名稱），正式念法延到網站完成後。
 -->
 <template>
-  <RouterLink class="project-card" :to="`/projects/${project.id}/`" :style="scatterStyle">
+  <RouterLink :class="['project-card', { 'is-lifted': lifted }]" :to="`/projects/${project.id}/`" :style="scatterStyle">
     <span class="project-card__tape" aria-hidden="true"></span>
     <span class="project-card__dot" aria-hidden="true"></span>
     <span class="project-card__body">
@@ -53,6 +55,8 @@ const props = defineProps({
   index: { type: Number, required: true },
   // 散落結果 { level, jitter, tilt }；null 表示尚未算出，不寫樣式
   scatter: { type: Object, default: null },
+  // 作品浮層從這張卡片打開期間為 true（卡片變透明、保留版位與焦點）
+  lifted: { type: Boolean, default: false },
 })
 
 // 把散落三個數字寫成 CSS 變數；沒有散落時回傳 undefined（不輸出 style 屬性）
@@ -96,6 +100,11 @@ const scatterStyle = computed(() => {
     outline-offset: 2px;
 
     @include project-card-active;
+  }
+
+  // 浮層從這張打開期間：透明（不用 visibility: hidden，卡片要接得到焦點，關閉後才能還焦點）
+  &.is-lifted {
+    opacity: 0;
   }
 
   @include hover {
