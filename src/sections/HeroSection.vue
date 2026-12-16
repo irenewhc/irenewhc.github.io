@@ -26,7 +26,7 @@
         ><path d="M9.436 8.26L10.668 6.65H0V5.04H12.446L11.494 5.6C11.8393 5.14267 12.11 4.79733 12.306 4.564C12.502 4.33067 12.6233 4.19533 12.67 4.158C12.614 4.11133 12.488 3.96667 12.292 3.724C12.096 3.48133 11.816 3.11733 11.452 2.632L12.432 3.22H0V1.61H10.668L9.436 0H11.494L14.644 4.13L11.48 8.26H9.436Z" /></svg><span class="sr-only">到</span>1 × PRODUCT THINKING
       </p>
       <h1 class="hero-section__title">
-        <span class="sr-only">Irene Cheng｜產品思維 × 前端開發</span>
+        <span class="sr-only">Irene Cheng｜系統分析 × 使用者體驗設計</span>
         <HighlighterBrush ref="brush" shape="slash" class="hero-section__brush" @mouseenter="onTitleEnter">QUESTION<br>FIRST.</HighlighterBrush>
       </h1>
       <p class="hero-section__subtitle">用問題定錨，<br class="hero-section__break">是收斂混亂最短的路徑。</p>
