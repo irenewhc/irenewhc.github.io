@@ -1,6 +1,6 @@
 // projectsTrack（長卷停靠位置與進度換算）的測試：公式、手機靠左、邊界與錯誤參數。純函式，不需要瀏覽器。
 import { describe, it, expect } from 'vitest'
-import { stopOffsets, nearestIndex, progressToIndex, indexToProgress, clickToIndex, canReleaseHold } from '../src/utils/projectsTrack.js'
+import { stopOffsets, nearestIndex, progressToIndex, indexToProgress, clickToIndex, canReleaseHold, dragToProgress } from '../src/utils/projectsTrack.js'
 
 // 桌機 1440：卡片 500、間距 56、左邊界 64
 const desktop = { count: 6, cardWidth: 500, gap: 56, gutter: 64, viewport: 1440 }
@@ -148,5 +148,27 @@ describe('canReleaseHold：略過長卷後能不能換回捲動位置的樣子�
 
   it('停在開頭、結尾，或長卷只露出一部分：不可以', () => {
     for (const y of [600, 1000, 3000, 3400]) expect(canReleaseHold(y, range)).toBe(false)
+  })
+})
+
+describe('dragToProgress：拖曳進度線（線左緣 100、寬 600、紅點寬 8，可用長度 592）', () => {
+  const track = { left: 100, width: 600, dotWidth: 8 }
+
+  it('頭、中、尾：以紅點中心對準指標', () => {
+    expect(dragToProgress(104, track)).toBe(0)
+    expect(dragToProgress(400, track)).toBeCloseTo(0.5)
+    expect(dragToProgress(696, track)).toBe(1)
+  })
+
+  it('超出兩端：夾在 0 與 1', () => {
+    expect(dragToProgress(0, track)).toBe(0)
+    expect(dragToProgress(100, track)).toBe(0)
+    expect(dragToProgress(900, track)).toBe(1)
+  })
+
+  it('寬度為 0 或不足一個紅點：回傳 0', () => {
+    expect(dragToProgress(300, { left: 100, width: 0, dotWidth: 8 })).toBe(0)
+    expect(dragToProgress(300, { left: 100, width: 8, dotWidth: 8 })).toBe(0)
+    expect(dragToProgress(300, { left: 100, width: 5, dotWidth: 8 })).toBe(0)
   })
 })

@@ -23,6 +23,10 @@
      來源：→、點進度線、進度線方向鍵／Home／End、焦點在卡片時的左右方向鍵、Tab 選到卡片（只處理 :focus-visible，滑鼠點不處理）。
      鍵盤事件一律 preventDefault 與 stopPropagation（smoothScroll 開始後會在 document 監聽捲動按鍵，事件繼續往上傳會讓剛開始的捲動立刻停下）。
      → 連按以「最近一次要求的目的地」為基準，不會因為捲動途中 current 還沒更新而漏掉一下。
+  4a. 拖進度線（工作單 17；CarouselCounter 發出 scrub、scrub-end）：每次移動都直接跳到對應進度（smoothScroll 的 instant，不平滑），卡片與計數即時更新。
+     釘住模式＝頁面直接跳到 start ＋ 進度 × 距離（先結束維持、清掉 pending；作品區還沒貼齊時一次跳到位），放開停在原地。
+     滑動模式＝先暫停 scroll-snap（seeking），等 is-seeking 畫上去（nextTick）才寫 scrollLeft（否則被 scroll-snap 拉回整張），
+     放開後 seek 到最近的一張並恢復 scroll-snap。減少動態照樣能拖，放開後直接跳到最近的一張。
   5. 進場（useProjectsStore.entered）：有 JS 時卡片先隱藏；onMounted 算好散落後改為透明（Tab 選得到），卡片列上緣到達畫面 75% 時播一次——畫面內看得到的卡片依序從右側滑入
      並帶角度落定（動 slot，不動卡片本身的散落），畫面外的直接顯示，播完清掉 GSAP 寫入的樣式。
      從下方回來、開頁時已捲過觸發點、entered 已為 true、減少動態：直接顯示。
@@ -51,7 +55,7 @@
   - 只在瀏覽器碰 DOM、GSAP（useMotion 的 setup 與事件處理內）；外掛由 useMotion 註冊，本檔只 import。
   - 不自己寫瀏覽器捲動呼叫，一律用 smoothScroll；GSAP 動畫時間與曲線一律用 duration()、ease()。
   - 沒有 JS：不釘住、不散落，卡片一列可左右捲；不顯示計數列，顯示 NEXT 連結（#career）。
-  - 不做（上線後補，見待辦）：滑鼠按住卡片拖曳、拖進度線紅點、模式切換後回到同一張。
+  - 不做（上線後補，見待辦）：滑鼠按住卡片拖曳、模式切換後回到同一張。
 -->
 <template>
   <SectionShell id="projects" class="projects-section" :style="rootStyle">
@@ -83,6 +87,8 @@
           :progress="progress"
           @seek="goTo"
           @advance="onAdvance"
+          @scrub="onScrub"
+          @scrub-end="onScrubEnd"
         />
       </div>
     </div>
@@ -146,11 +152,23 @@ const ready = computed(() => store.layout.length > 0) // 散落已算好（為 t
 
 let seek = null // 目前模式的「移到第幾張」；沒有（尚未建立、沒有 JS）時為 null
 let jump = null // 目前模式的「直接跳到第幾張」（不平滑，浮層用）；沒有時為 null
+let scrub = null // 目前模式的「拖進度線中，移到進度 p（0～1）」；沒有時為 null
+let scrubEnd = null // 目前模式的「拖進度線放開」；沒有（釘住模式停在原地、尚未建立、沒有 JS）時為 null
 let pending = null // 最近一次要求的目的地（0 起算），到達或被訪客停下後清除；→ 連按以它為基準
 
 // 移到第 i 張（超出範圍時夾住）；沒有 JS（seek 為 null）時什麼都不做
 function goTo(i) {
   seek?.(i)
+}
+
+// 拖進度線中（CarouselCounter 每次移動都發出）：依進度移動；沒有 JS 時什麼都不做
+function onScrub(p) {
+  scrub?.(p)
+}
+
+// 拖進度線放開：釘住模式停在原地；滑動模式滑到最近的一張
+function onScrubEnd() {
+  scrubEnd?.()
 }
 
 // →：以「最近一次要求的目的地」（沒有時用目前第幾張）的下一張為目的地
@@ -496,12 +514,15 @@ useMotion(['finePointer', 'reducedMotion'], ({ finePointer, reducedMotion }) => 
       window.removeEventListener('scroll', checkHold)
     })
 
+    // 進度（0～1）對應的頁面捲動位置（seek、jump、scrub 共用）
+    const pageAt = (p) => Math.round(st.start + p * (st.end - st.start))
+
     // 移到第 i 張：平滑捲到該張對應的頁面位置
     seek = (i) => {
       const index = Math.min(count - 1, Math.max(0, i))
       pending = index
       releaseHold()
-      const target = Math.round(st.start + indexToProgress(index, count) * (st.end - st.start))
+      const target = pageAt(indexToProgress(index, count))
       // 被取代時也清除：取代它的可能是導覽列或 NEXT，不是換卡片；換到別張時 pending 早已是新的值，不會誤清
       smoothScroll(target).then(() => {
         if (pending === index) pending = null
@@ -513,7 +534,15 @@ useMotion(['finePointer', 'reducedMotion'], ({ finePointer, reducedMotion }) => 
       const index = Math.min(count - 1, Math.max(0, i))
       pending = null
       releaseHold()
-      smoothScroll(Math.round(st.start + indexToProgress(index, count) * (st.end - st.start)), { instant: true })
+      smoothScroll(pageAt(indexToProgress(index, count)), { instant: true })
+      ScrollTrigger.update()
+    }
+
+    // 拖進度線（工作單 17）：頁面直接跳到該進度對應的位置（同時結束維持、清掉 pending；作品區還沒貼齊時也一次跳到位），再讓 ScrollTrigger 立刻更新。放開不處理（停在原地）
+    scrub = (p) => {
+      pending = null
+      releaseHold()
+      smoothScroll(pageAt(p), { instant: true })
       ScrollTrigger.update()
     }
 
@@ -571,11 +600,30 @@ useMotion(['finePointer', 'reducedMotion'], ({ finePointer, reducedMotion }) => 
       smoothScroll(trackTop(), { instant: true })
       smoothScroll(offsets[index], { container: list, axis: 'x', instant: true })
     }
+
+    // 拖進度線（工作單 17）：先暫停 scroll-snap，等 is-seeking class 畫上去（nextTick）才直接寫 scrollLeft，否則會被 scroll-snap 拉回整張。
+    // nextTick 後若已拆除（模式切換）就不寫入
+    const scrubHere = (p) => {
+      pending = null
+      seeking.value = true
+      nextTick(() => {
+        if (scrub !== scrubHere) return
+        smoothScroll(p * lastOffset, { container: list, axis: 'x', instant: true })
+      })
+    }
+    scrub = scrubHere
+
+    // 拖進度線放開：平滑滑到最近的一張，由 seek 恢復 scroll-snap（減少動態時 smoothScroll 本來就直接跳）
+    scrubEnd = () => {
+      seek(nearestIndex(list.scrollLeft, offsets))
+    }
   }
 
   return () => {
     seek = null
     jump = null
+    scrub = null
+    scrubEnd = null
     pending = null
     cleanups.forEach((fn) => fn())
     enterTween?.kill()

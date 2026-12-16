@@ -8,7 +8,12 @@
        （自訂屬性 --carousel-counter-progress），不用 transform。role="slider"、tabindex="0"、aria-valuemin／max／now、
        aria-valuetext「作品 5 / 6」；aria-label 為草稿名稱（正式念法延到網站完成後）。
        點線上任一處：依點擊位置換算成第幾張（點紅點旁邊至少換一張），發出 seek。鍵盤：左、下一張往前；右、上往後；Home、End 到頭尾；一次一張，發出 seek。
-       感應區總高 44（::before 擴大，白名單「擴大點擊範圍」）；滑鼠移上時紅點 8 → 12（box-shadow 外擴，不改版面）；游標 pointer。
+       感應區總高 44（::before 擴大，白名單「擴大點擊範圍」）；滑鼠移上、按下（is-pressed）時紅點 8 → 12（box-shadow 外擴，不改版面）。
+       拖曳（工作單 17）：從線上任何位置按住往左右拖，水平移動超過 4px 才算拖（沒超過放開就是點擊）；拖曳中每次移動發出 scrub
+       （進度 0～1，以紅點中心對準指標，dragToProgress），放開（含 pointercancel）發出 scrub-end。游標移上 grab、拖曳中 grabbing（is-dragging）。
+       事件都綁在線的元素本身並用 pointer capture（滑出線外仍持續），不掛 window、document；只收主要按鍵、單一指標。
+       觸控（與筆）水平移動要大於垂直移動才算拖，上下滑仍是捲頁面（touch-action: pan-y；瀏覽器接手捲動時會發出 pointercancel 收尾）。
+       拖完放開後的那一次 click 要擋掉（旗標，setTimeout 0 自動清除：放開在線外時可能沒有 click，不能擋到之後的點擊）。
      - →（button）：點一下發出 advance（使用處決定去哪一張）；最後一張時 aria-disabled="true"、不透明度 25%、點了不動。
        hover、聚焦、按下（usePressHold，觸控也有；is-pressed，不用 :active）都變紅橘；點擊範圍 44（E4）。
   2. 第二行「NEXT → 職涯軌跡」：連結 #career（Mono Medium 12、字距小、靠右），沒有 JS 時一定顯示；
@@ -16,7 +21,8 @@
      （找不到段落時不攔截，讓瀏覽器跳轉）；點擊範圍 44（E4）。
   限制：
   - 禁用 CSS 例外 E4（工作單 14 批准）：→ 與 NEXT 的 position: relative＋::before absolute 擴大點擊範圍；進度線同屬白名單「擴大點擊範圍」。
-  - 不拖曳紅點（上線後補，見工作單〈範圍〉）；紅點平常不接受指標事件以外的互動。
+  - 按下不 preventDefault（會擋掉進度線取得焦點）。
+  - 紅點按下的放大不用 usePressHold：它放開後會停留一會兒才恢復，這裡要求放開立刻恢復，所以自己用 is-pressed 管理。
   - 顏色變化瞬間完成，沒有過渡（工作單沒有批准此元件的顏色過渡）。
   - 預先產生的 HTML 與第一次 client render 相同：index、progress 由使用處傳入，沒有 JS 時第一行以 CSS 隱藏。
   - window、document 只在事件處理與 onMounted 之後使用。
@@ -35,12 +41,18 @@
         :aria-valuemax="count"
         :aria-valuenow="index + 1"
         :aria-valuetext="`作品 ${index + 1} / ${count}`"
+        :class="{ 'is-pressed': sliderPressed, 'is-dragging': sliderDragging }"
         :style="{ '--carousel-counter-progress': progress }"
         @click="onSliderClick"
         @keydown="onSliderKeydown"
+        @pointerdown="onSliderPointerDown"
+        @pointermove="onSliderPointerMove"
+        @pointerup="endDrag"
+        @pointercancel="endDrag"
+        @lostpointercapture="endDrag"
       >
         <span class="carousel-counter__line carousel-counter__line--done"></span>
-        <span class="carousel-counter__dot"></span>
+        <span ref="dotEl" class="carousel-counter__dot"></span>
         <span class="carousel-counter__line carousel-counter__line--rest"></span>
       </div>
       <button
@@ -60,7 +72,10 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { smoothScroll } from '@/composables/smoothScroll.js'
 import { usePressHold } from '@/composables/usePressHold.js'
-import { clickToIndex } from '@/utils/projectsTrack.js'
+import { clickToIndex, dragToProgress } from '@/utils/projectsTrack.js'
+
+// 水平移動超過這個距離（px）才算拖曳；沒超過放開就是點擊
+const DRAG_THRESHOLD_PX = 4
 
 const props = defineProps({
   // 作品張數
@@ -74,11 +89,22 @@ const props = defineProps({
 const emit = defineEmits([
   'seek', // 要移到第幾張（0 起算）：點進度線、鍵盤
   'advance', // 按下 →：由使用處決定去哪一張
+  'scrub', // 拖曳進度線中：進度（0～1），每次移動都發出
+  'scrub-end', // 拖曳結束（放開或 pointercancel；有真的拖過才發出）
 ])
 
 const arrowEl = ref(null)
 const { pressed, attach: attachPressHold } = usePressHold() // 按下與放開後停留（綁 is-pressed）
 let detachPressHold = null
+
+const dotEl = ref(null) // 紅點：拖曳換算進度時量寬
+const sliderPressed = ref(false) // 按下到放開（紅點放大，綁 is-pressed）
+const sliderDragging = ref(false) // 真的開始拖（綁 is-dragging，游標 grabbing）
+let activePointerId = null // 目前追蹤的指標；沒有時為 null
+let startX = 0 // 按下時的位置，判斷有沒有超過門檻
+let startY = 0
+let suppressClick = false // 拖完放開後，擋掉緊接著發生的那一次 click
+let suppressTimer = null // 自動清除旗標的計時器
 
 // 最後一張：→ 變淡、點了不動
 const isLast = computed(() => props.index >= props.count - 1)
@@ -90,6 +116,10 @@ function pad(n) {
 
 // 點進度線：依點擊位置佔整條線的比例換算成第幾張；點在紅點旁邊時至少前進或後退一張（clickToIndex）。副作用：發出 seek
 function onSliderClick(event) {
+  if (suppressClick) {
+    clearSuppress() // 拖曳放開後的那一次 click：只擋這一次
+    return
+  }
   const rect = event.currentTarget.getBoundingClientRect()
   if (rect.width <= 0) return
   emit('seek', clickToIndex((event.clientX - rect.left) / rect.width, props.index, props.count))
@@ -114,6 +144,61 @@ function onSliderKeydown(event) {
   emit('seek', Math.min(last, Math.max(0, targets[event.key])))
 }
 
+// 按下進度線：只收主要按鍵與主要指標（單一手指）；先記下起點並抓住指標（滑出線外仍收得到事件）。
+// 不 preventDefault（會擋掉進度線取得焦點）。若有殘留的上一次（放開事件沒收到），先收尾
+function onSliderPointerDown(event) {
+  if (!event.isPrimary || event.button !== 0) return
+  endDrag()
+  activePointerId = event.pointerId
+  startX = event.clientX
+  startY = event.clientY
+  clearSuppress()
+  sliderPressed.value = true
+  event.currentTarget.setPointerCapture?.(event.pointerId)
+}
+
+// 拖曳中移動：尚未開始時，水平移動超過門檻才開始（觸控與筆還要水平大於垂直，否則是捲頁面）；
+// 開始後每次都重量進度線位置並發出 scrub。副作用：發出 scrub
+function onSliderPointerMove(event) {
+  if (event.pointerId !== activePointerId) return
+  // 滑鼠已沒有按著卻還在動：放開事件沒收到（例如 Mac 的 ctrl＋點擊），直接收尾
+  if (event.pointerType === 'mouse' && event.buttons === 0) {
+    endDrag()
+    return
+  }
+  if (!sliderDragging.value) {
+    const dx = Math.abs(event.clientX - startX)
+    const dy = Math.abs(event.clientY - startY)
+    if (dx <= DRAG_THRESHOLD_PX) return
+    if (event.pointerType !== 'mouse' && dx <= dy) return
+    sliderDragging.value = true
+  }
+  const rect = event.currentTarget.getBoundingClientRect()
+  emit('scrub', dragToProgress(event.clientX, { left: rect.left, width: rect.width, dotWidth: dotEl.value?.offsetWidth ?? 0 }))
+}
+
+// 收尾（pointerup、pointercancel、lostpointercapture 共用，可重複呼叫，只有第一次有效）：清狀態；
+// 有真的拖過才發出 scrub-end，並擋下緊接著的那一次 click（旗標用 setTimeout 0 自動清除）。
+// 由事件呼叫時只認目前追蹤的指標（另一根手指放開不算）。副作用：發出 scrub-end、設定計時器
+function endDrag(event) {
+  if (activePointerId === null) return
+  if (event && event.pointerId !== activePointerId) return
+  activePointerId = null
+  sliderPressed.value = false
+  if (!sliderDragging.value) return
+  sliderDragging.value = false
+  emit('scrub-end')
+  suppressClick = true
+  suppressTimer = window.setTimeout(clearSuppress, 0)
+}
+
+// 清掉「擋下一次 click」的旗標與計時器
+function clearSuppress() {
+  suppressClick = false
+  if (suppressTimer !== null) window.clearTimeout(suppressTimer)
+  suppressTimer = null
+}
+
 // 按下 →：最後一張時不動；否則發出 advance
 function onArrowClick() {
   if (isLast.value) return
@@ -133,6 +218,10 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearSuppress()
+  activePointerId = null
+  sliderPressed.value = false
+  sliderDragging.value = false
   detachPressHold?.()
   detachPressHold = null
 })
@@ -142,6 +231,11 @@ onBeforeUnmount(() => {
 // 紅橘回饋（hover 與聚焦共用；按下用 is-pressed）
 @mixin counter-accent {
   color: var(--color-signal);
+}
+
+// 紅點放大：以 box-shadow 外擴成視覺 12px（不改版面；hover 與按下共用）
+@mixin counter-dot-grown {
+  box-shadow: 0 0 0 2px var(--color-signal);
 }
 
 // 整個計數區：左右 --gutter
@@ -181,7 +275,9 @@ onBeforeUnmount(() => {
   align-items: center;
   min-inline-size: 0;
   block-size: 28px;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: pan-y; // 觸控左右拖進度線、上下仍可捲頁面
+  user-select: none; // 拖曳時不選取文字
 
   &::before {
     content: "";
@@ -195,10 +291,18 @@ onBeforeUnmount(() => {
     outline-offset: 2px;
   }
 
+  &.is-dragging {
+    cursor: grabbing;
+  }
+
   @include hover {
     &:hover .carousel-counter__dot {
-      box-shadow: 0 0 0 2px var(--color-signal);
+      @include counter-dot-grown;
     }
+  }
+
+  &.is-pressed .carousel-counter__dot {
+    @include counter-dot-grown;
   }
 }
 
@@ -214,8 +318,10 @@ onBeforeUnmount(() => {
   background-color: var(--color-grid);
 }
 
-// 紅點 8px；滑鼠移上時以 box-shadow 外擴成視覺 12px（不改版面）
+// 紅點 8px；滑鼠移上、按下時以 box-shadow 外擴成視覺 12px（不改版面）。
+// z-index：外擴的那一圈要壓在後面的灰線上，否則灰線會穿過紅點（Flex 子元素不需要定位）
 .carousel-counter__dot {
+  z-index: var(--z-over-brush);
   flex: none;
   inline-size: 8px;
   block-size: 8px;

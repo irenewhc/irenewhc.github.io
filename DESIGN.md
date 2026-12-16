@@ -219,7 +219,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 
 | Token | 值 | 用在 |
 | --- | --- | --- |
-| `--z-over-brush` | 1 | 壓在螢光筆刷上的文字（例如 Hero 副標）：放在 Grid／Flex 子元素上，不需要定位（09，2026-12-09 批准）。作品浮層的桌機圓點、大圖的 × 也用它壓在同一格的內容上（Safari 會把捲動框疊在一般元素之上；15） |
+| `--z-over-brush` | 1 | 壓在螢光筆刷上的文字（例如 Hero 副標）：放在 Grid／Flex 子元素上，不需要定位（09，2026-12-09 批准）。作品浮層的桌機圓點、大圖的 × 也用它壓在同一格的內容上（Safari 會把捲動框疊在一般元素之上；15）。作品長卷進度線的紅點用它壓在灰線上（放大時灰線不會穿過紅點；17，2026-12-16 批准） |
 | `--z-card-hover` | 10 | hover 的作品卡浮到最上 |
 | `--z-sticky` | 20 | About 大數字帶狀區 |
 | `--z-scroll-cue` | 30 | 固定在畫面右下的 Scroll Cue |
@@ -269,7 +269,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | Scroll Cue（`ScrollCue`、`ScrollCueDock`） | 全頁一個，固定在畫面右下，只在 Hero、About | 「SCROLL」或「NEXT」（Mono Bold 12、字距 `--tracking-lg`）＋圓框 60px（平常 1px）＋箭頭 24px；字、框、箭頭同色（平常墨紫）。位置：右邊 `--gutter`、底部 `--scroll-cue-bottom`（桌機 52、手機 23），圖層 `--z-scroll-cue`；Projects 頂端到達 Scroll Cue 上緣時淡出（`--duration-scroll-cue-fade`），淡出後不能點、Tab 跳過。箭頭上下浮動 `--scroll-cue-shift`、一個循環 `--duration-scroll-cue-float`、曲線 `--ease-float`（GSAP）。hover／聚焦／觸控按下（按住期間）：停止浮動、箭頭停在最低點，字、框、箭頭瞬間變破曉紅橘、框變 `--scroll-cue-ring-hover`；移開時以 `--duration-fast`、`--ease-standard` 變回，箭頭從最低點接著浮。聚焦不顯示焦點框。放開後（觸控、滑鼠相同）紅橘停 `--duration-scroll-cue-press-hold`（0.3s），之後三部分沒有過渡、一起變回；`user-select: none`、`-webkit-touch-callout: none`（長按不選字、不跳選單；09）。About 焦點在 Q3 時文字改為 NEXT（13 接上）。Figma 箭頭後面的白色方塊不做。見 `專案規格書.md` §4.6 |
 | 對話框（`AppDialog`） | 手機全螢幕選單、作品浮層、大圖檢視 | 原生對話框，瀏覽器放到最上層（不用 z-index）；元件只歸零內距、邊框與尺寸上限並加 `overscroll-behavior: contain`，外觀、尺寸、`::backdrop` 遮罩由使用處設定。打開時網頁鎖住捲動、一直預留捲軸位置。見 `專案規格書.md` §4.8 |
 | Close Button | 作品浮層、大圖 | 1024 以上「× CLOSE」95×38；以下只有 × 39×39；大圖為白色 × 44×44。點擊範圍 44×44；hover／聚焦／按下時框與文字瞬間變破曉紅橘，聚焦另有焦點框；大圖淡出用 `--ease-brush`，開頭慢，看得到 × 變色（15） |
-| Carousel Counter（`CarouselCounter`） | 作品長卷 | 「01 / N ━━● ━━━ →」（Mono Medium 12、→ 16），進度線末端不加直線；只有 →、不循環，最後一張不透明度 25%；滑鼠移到線上時紅點 8→12px；感應區高 44px、→ 與 NEXT 點擊範圍 44。第二行靠右「NEXT → 職涯軌跡」只在釘住模式與沒有 JS 時。拖紅點（State=Active）尚未做（14，待辦） |
+| Carousel Counter（`CarouselCounter`） | 作品長卷 | 「01 / N ━━● ━━━ →」（Mono Medium 12、→ 16），進度線末端不加直線；只有 →、不循環，最後一張不透明度 25%；滑鼠移到線上、按下、拖曳中（觸控按住也是）紅點 8→12px，瞬間變化、壓在線上面（`--z-over-brush`）；游標移到線上 `grab`、拖曳中 `grabbing`（17）；感應區高 44px、→ 與 NEXT 點擊範圍 44。第二行靠右「NEXT → 職涯軌跡」只在釘住模式與沒有 JS 時。進度線可拖曳（State=Active，17） |
 | 下載圖示（`DownloadIcon`） | 桌機導覽列 CV、手機導覽列 CV、選單、Contact 按鈕、Contact 手機第三列 | 全站下載履歷只用 Tabler download（線寬為尺寸 × 0.075，24 單位時 1.8）；「↓」只代表往下捲。顏色跟著文字；大小由放的地方以元件變數 --download-icon-size 設定（不是 Token；Figma：手機 CV 10、桌機 CV 13、Contact 第三列 16、選單按鈕 35、大按鈕 28px（11 由 41 改））。放在連結裡時，連結 hover／聚焦圖示瞬間下移 2px，移開時以 `--duration-fast`、`--ease-standard` 滑回；`still` 時不下移（Contact 第三列，跟著整列錯開推；11） |
 | Resume Button（`ResumeButton`） | Contact 桌機、全螢幕選單 | 「下載履歷」＋小字「PDF · 年份」＋下載圖示。900px 以上大：寬包住內容、至少 360px（`22.5rem`）、高 96、框 1.5px、標題 Noto Sans TC Regular 20、圖示 28（11，2026-12-10 使用者比較後指定；原為至少 416、框 2、Medium 24、圖示 41）；以下小：撐滿寬度、高 72、框 1.5px、標題 Regular 18（2026-12-10 由 Bold 改為 Medium，12 第 14 題 2026-12-14 再改為 Regular）、圖示 35；小字皆為 Mono Medium 12、`--tracking-sm`。配色依所在區塊：`data-theme="dark"` 時框、標題、圖示白、小字 `--color-purple-300`；否則 `--color-ink-950`、小字 `--color-purple-800`。hover／聚焦時框、標題、圖示瞬間轉破曉紅橘（小字不變），移開時以 `--duration-fast`、`--ease-standard` 變回；深淺相同。聚焦不顯示瀏覽器預設外框，以變紅橘表示；外框改為透明，讓 Windows 高對比模式仍看得到。大尺寸寬度包住內容、不被容器拉寬 |
 | Project Card（`ProjectCard`） | 作品長卷 | 寬 500（900 以下 min(260px, 72vw)）、高度依內容且同列等高（1440×900 約 433，Figma 441；矮螢幕約 338，標題到卡片 44，14）；白底、框 1.4px；左上角螢光黃膠帶 100×28、斜 -4°、不透明度 90%（裝飾，螢光黃的例外，只用在這裡；14，2026-12-15 批准）；hover／聚焦底色淡紫 #F3F2FB＋右上紅點 10px（Figma 約 17，14 使用者實看後縮小）、z-index 浮到最上層，聚焦另有焦點框 |

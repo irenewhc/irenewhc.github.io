@@ -12,6 +12,7 @@
 //    進度 i ÷ (count − 1) 剛好對應 offsets[i]（offsets 對 i 是線性的），所以以進度線性換算卡片列位置不會偏。
 //
 // 5. canReleaseHold：點擊跳轉略過長卷後，卡片列可不可以換回捲動位置對應的樣子。
+// 6. dragToProgress：拖曳進度線時，指標位置換算成進度（0～1；以紅點中心對準指標，工作單 17）。
 //
 // 限制：都是純函式，不碰瀏覽器、不依賴 Vue；寬度、間距一律由使用處從實際元素量得後傳入，本檔不寫死任何 px。
 
@@ -103,4 +104,16 @@ export function canReleaseHold(y, { start, end, clearAbove, clearBelow }) {
   const offscreen = y <= clearAbove + 1 || y >= clearBelow - 1
   const inside = y > start + 1 && y < end - 1
   return offscreen || inside
+}
+
+/**
+ * 拖曳進度線時，指標的水平位置換算成進度（0～1，超出兩端時夾住）。
+ * x 為指標的 clientX；left、width 為進度線的左緣與寬（getBoundingClientRect）；dotWidth 為紅點寬（從元素量）。
+ * 線的頭尾各讓出半個紅點，所以以紅點中心對準指標：(x − left − dotWidth ÷ 2) ÷ (width − dotWidth)。
+ * 可用長度（width − dotWidth）小於等於 0 時回傳 0。副作用：無。
+ */
+export function dragToProgress(x, { left, width, dotWidth }) {
+  const usable = width - dotWidth
+  if (!(usable > 0)) return 0
+  return Math.min(1, Math.max(0, (x - left - dotWidth / 2) / usable))
 }
