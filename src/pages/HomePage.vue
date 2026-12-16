@@ -7,6 +7,8 @@
   Contact 為正式段落（ContactSection，同樣自己用 SectionShell 當最外層，工作單 11）；
   About 為正式段落（AboutSection，同樣自己用 SectionShell 當最外層，工作單 13）：它發出 cue-change（Scroll Cue 的種類與目的地），
   首頁存成 aboutCue；目前段落（useActiveSectionStore.current）是 about 時傳給 ScrollCueDock，其他時候是 Hero 狀態（SCROLL → About）。
+  停在第三題時保留 NEXT（工作單 19 追加 1）：cue-change 多帶 holdUntil（第三題停點 px），首頁以 aboutCue.holdUntil 傳給
+  ScrollCueDock 的 holdUntil（不受目前段落影響，開頁前為 null），Dock 據此決定何時在 Projects 前淡出。
   Projects 為正式段落（ProjectsSection，同樣自己用 SectionShell 當最外層，工作單 14）。
   固定的 Scroll Cue（ScrollCueDock）放在 Hero 之後，Tab 順序為 Hero → Scroll Cue → About。
   首頁啟動段落偵測（07，useActiveSection）。
@@ -27,7 +29,7 @@
         <CareerSection v-else-if="section.id === 'career'" />
         <ContactSection v-else-if="section.id === 'contact'" />
         <ProjectsSection v-else-if="section.id === 'projects'" :project-id="id" />
-        <ScrollCueDock v-if="section.id === 'hero'" :kind="dockCue.kind" :to="dockCue.to" />
+        <ScrollCueDock v-if="section.id === 'hero'" :kind="dockCue.kind" :to="dockCue.to" :hold-until="aboutCue.holdUntil" />
       </template>
     </main>
   </div>
@@ -63,11 +65,12 @@ useActiveSection()
 
 const sectionStore = useActiveSectionStore()
 
-// About 發出的 Scroll Cue 狀態（預設同 Hero 狀態）；目前段落是 about 時才傳給 Dock
-const aboutCue = ref({ kind: 'scroll', to: 'about' })
+// About 發出的 Scroll Cue 狀態（預設同 Hero 狀態）；目前段落是 about 時才傳 kind／to 給 Dock；
+// holdUntil（第三題停點 px，工作單 19 追加 1）一律傳給 Dock，About 還沒發出前為 null
+const aboutCue = ref({ kind: 'scroll', to: 'about', holdUntil: null })
 const dockCue = computed(() => (sectionStore.current === 'about' ? aboutCue.value : { kind: 'scroll', to: 'about' }))
 
-// 接收 About 的 cue-change：{ kind, to }
+// 接收 About 的 cue-change：{ kind, to, holdUntil }
 function onAboutCue(cue) {
   aboutCue.value = cue
 }

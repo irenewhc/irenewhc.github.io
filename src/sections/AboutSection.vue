@@ -16,6 +16,8 @@
   4. Scroll Cue 狀態（只送出，不處理畫面）：焦點在 Q3 為 { kind: 'next', to: 'projects' }；否則看焦點題題目頂端：
      已在畫面 60% 線以上 → 下一題的停點，還沒到 → 焦點題的停點（kind 'scroll'，to 為捲動位置 px）。
      停點：兩欄＝題目 article 頂端對準畫面頂端 --about-list-top（196px，追加 19）；一欄＝整題（標籤到結尾標籤）的中心對準畫面 47.5%。內容改變才發出 cue-change，由 HomePage 傳給 ScrollCueDock。
+     cue 另帶 holdUntil（工作單 19 追加 1）：第三題的停點（四捨五入的 px），讓 ScrollCueDock 在停點之後再多捲 24px 才淡出 NEXT；
+     開頁、切行、大小改變重算停點後都會重新判斷，holdUntil 改變也算內容改變而重新發出。
   5. 版面切換（兩欄 ↔ 一欄）回到同一題：目前段落是 About 時，重建後以 smoothScroll(..., { instant: true }) 直接跳到同一題的停點；
      視窗大小改變時 ScrollTrigger 的 refresh 會把捲動位置還原，所以再登記「下一次 refresh 後」再跳一次。第一次建立與只有減少動態改變時不跳。
   6. 同一種版面裡寬度改變（追加 16，R2）：更新時持續記下焦點題 article 頂端在畫面的位置（px）與當時的寬度；
@@ -216,13 +218,16 @@ useMotion(['aboutColumns', 'reducedMotion'], ({ aboutColumns, reducedMotion }) =
     })
   }
 
-  // 依焦點題與題目頂端位置算出 Scroll Cue 狀態，內容改變才發出 cue-change。副作用：可能 emit
+  // 依焦點題與題目頂端位置算出 Scroll Cue 狀態（含第三題停點 holdUntil），內容改變才發出 cue-change。副作用：可能 emit
   function updateCue(titleTopRatio) {
     if (!stops.length) return
     const target = readingTarget(focus.value, titleTopRatio, aboutQuestions.length)
+    const holdUntil = Math.round(stops[stops.length - 1]) // 最後一題的停點，交給 ScrollCueDock（工作單 19 追加 1）
     const next =
-      target === 'next' ? { kind: 'next', to: 'projects' } : { kind: 'scroll', to: Math.round(stops[target]) }
-    if (lastCue && lastCue.kind === next.kind && lastCue.to === next.to) return
+      target === 'next'
+        ? { kind: 'next', to: 'projects', holdUntil }
+        : { kind: 'scroll', to: Math.round(stops[target]), holdUntil }
+    if (lastCue && lastCue.kind === next.kind && lastCue.to === next.to && lastCue.holdUntil === next.holdUntil) return
     lastCue = next
     emit('cue-change', next)
   }

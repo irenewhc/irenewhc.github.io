@@ -400,7 +400,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 | 筆刷疊層 | `position: relative`（容器）＋ `absolute`（筆刷）；`isolation: isolate`（容器）＋筆刷 `z-index: -1`，讓筆刷在文字後面。位置與大小只能用 元件的四個位置變數 --brush-x、--brush-y、--brush-width、--brush-height（不是 Token，見 `專案規格書.md` §4.2） 設定，不算人工偏移補位置；以上只寫在 `HighlighterBrush.vue` | Hero、Contact 標題、About 題目、Career 職稱、作品浮層問句 |
 | 黏住的區塊 | `position: sticky` | 導覽列（`HomePage.vue` 的 `.home-page__nav`，與 `<main>` 疊在同一格 Grid，不佔版面高度；12）、About 兩欄左欄（`.about-section__aside`）、About 手機大數字帶狀區（13 改，原為 About 釘住版）、Projects 釘住模式 `.projects-section__stage`（高 `max(100dvh, 最小高)`，畫面太矮時 `inset-block-start` 為負，讓標題先移出；14 E1，2026-12-15 批准）、02b 左欄（`ProjectSheet.vue`，1024 以上）；Career 的 `ChevronCue` 外層（`bottom: var(--scroll-cue-bottom)`，11，2026-12-10 批准） |
 | 容器固定高度 | `block-size: 100dvh` | `AboutSection.vue` 兩欄左欄 `.about-section__aside`（13，2026-12-15 批准）。替代：左欄的眉標與大題號分開黏住，會在 About 頭尾重疊（使用者截圖） |
-| Scroll Cue 固定 | `position: fixed`＋`z-index: var(--z-scroll-cue)` | `ScrollCueDock`：固定在畫面右下，碰到 Projects 淡出（06，2026-12-08 批准） |
+| Scroll Cue 固定 | `position: fixed`＋`z-index: var(--z-scroll-cue)` | `ScrollCueDock`：固定在畫面右下，碰到 Projects 淡出（06，2026-12-08 批准），停在 About 第三題時保留（19 追加 1） |
 | 擴大點擊範圍 | `position: relative` ＋ `::before` 的 `absolute` | 進度線、章節小圓點等不足 44px 的控制項；長卷 →、NEXT（14 E4，2026-12-15 批准）；`ChevronCue`、Contact BACK TO TOP（11）；導覽列 Logo、連結、CV、漢堡，手機選單 Logo、×（12 E5，2026-12-14 批准；`::before` 以元素中心擴大到至少 `--tap-min`）；作品浮層的 ×（15 E4，2026-12-15 批准；大圖的 × 本身 44×44，不需要） |
 | 卡片 hover 浮起 | `position: relative` ＋ `z-index` | 02a hover 的作品卡 |
 | 下載圖示下移 | `transform: translateY(2px)`；移開時 `transform` 過渡（`--duration-fast`） | `DownloadIcon`：外層連結 hover／聚焦時（03，2026-12-06 批准） |
