@@ -2,7 +2,7 @@
 
 <!-- 規則見 CLAUDE.md〈分工〉一節。狀態欄只能由主 Agent 在使用者明確批准後填寫。 -->
 
-狀態：✅ 已批准（Irene，2026-12-16）
+狀態：☑️ 已完成（2026-12-16 整合驗收通過；Irene 2026-12-16 批准，含追加）
 
 ## 批准範圍
 
@@ -103,8 +103,8 @@ Projects 計數列的進度線可以拖曳（原列為上線後，使用者 2026
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-16（驗收 Agent：Sonnet，未參與實作與任務驗收）
+- 指令結果：使用者在 `QF` 執行 `lint:css`、`test`（314 項）、`build` 皆通過。
+- 受影響的畫面：建置版（內建瀏覽器）1440：拖進度線放開停住、接著點線、→、方向鍵、Home／End，NEXT、導覽列往上與往下經過長卷、BACK TO TOP、About 的 SCROLL／NEXT、Career → Contact、浮層開關皆正常；375 滑動模式（模擬觸控事件）：拖曳、放開對齊、恢復 scroll-snap、直向滑不算拖、→、手機選單正常；直接打開 `/#projects`、`/#career`、`/projects/tickbrick/` 正常，沒有看到主控台錯誤。Safari、Chrome 手機模擬由使用者在任務分支實測通過。iPhone 實機、減少動態、拖曳途中切換模式未測。
+- 重複實作：沒有。`setPointerCapture`、`pointermove` 只在 `CarouselCounter`；捲動都經過 `smoothScroll`。
+- 文件：規格書、DESIGN、待辦、開發規劃與程式一致。
