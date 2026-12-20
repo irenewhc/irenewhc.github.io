@@ -1,5 +1,5 @@
 // 職涯資料：桌機（hover 亮技能）與手機（展開在節點下）共用。欄位說明見 專案規格書.md 第 3.2 節。
-// 目前內容為示意，正式內容待補（見 待辦清單.md）。最新的節點放在最前面。
+// 內容為使用者提供的正式版（工作單 21，2026-12-21）。最新的節點放在最前面（提供的檔案是由舊到新，已反過來）。
 //
 // career：職涯節點。skills 寫技能名稱，以名稱對應 skillGroups 裡的技能。
 // skillGroups：技能三欄（WHY、WHAT、HOW，順序固定），給桌機三欄技能區與手機技能總表。
@@ -7,11 +7,11 @@
 //   規則：每個技能只屬於一欄；節點的每個技能都必須剛好出現在一欄（tests/career.test.js 檢查）。
 // 只放資料，不放函式。
 export const career = [
-  { period: '20XX — NOW', title: '前端工程師', note: 'Formosoul ・ AfterFLOW', skills: ['Vue 3', 'Pinia', 'SCSS', 'GSAP', '資訊架構', 'Design System'] },
-  { period: '20XX — 20XX', title: '前端轉職', note: '課程 ・ 自學 ・ 實作', skills: ['JavaScript', 'Vue 3', 'Figma', 'Wireframe', 'Git'] },
-  { period: '20XX — 20XX', title: '大型活動統籌', note: '跨部門 ・ 千人級活動', skills: ['跨部門統籌', '風險預判', '利害關係人溝通', '使用者流程'] },
-  { period: '20XX — 20XX', title: '活動專案經理', note: '', skills: ['專案規劃', '風險預判', '利害關係人溝通'] },
-  { period: '20XX — 20XX', title: '活動企劃', note: '', skills: ['需求訪談', '專案規劃'] },
+  { period: '2026/03–NOW', title: 'QA 工程師', note: '', skills: ['釐清邏輯盲點', '系統測試與驗證'] },
+  { period: '2025/09–2026/01', title: '前端培訓', note: '', skills: ['需求訪談與收斂', '流程梳理與優化', '多方對齊', 'MVP 定義', 'Sitemap / Flow Chart', 'Use Case / 規格制定', 'Wireframe / Mockup', 'Design System', '前端實作', 'RWD / 互動與體驗實作', '系統測試與驗證'] },
+  { period: '2023/11–2025/08', title: '專案管理', note: '電商與 ESG', skills: ['需求轉譯', '流程梳理與優化', '多方對齊', 'SOP 建置', '資訊視覺化', '電商營運實務', '後台與系統操作'] },
+  { period: '2022/07–2023/09', title: '專案副理', note: '活動', skills: ['需求訪談與收斂', '流程梳理與優化', '多方對齊', 'SOP 建置'] },
+  { period: '2015/11–2022/05', title: '專案副理', note: '設計與品牌', skills: ['需求訪談與收斂', '釐清邏輯盲點', '需求轉譯', '流程梳理與優化', '多方對齊', 'SOP 建置', '後台與系統操作', '內容企劃與文案撰寫'] },
 ]
 
 export const skillGroups = [
@@ -19,21 +19,42 @@ export const skillGroups = [
     key: 'WHY',
     en: 'DEFINE',
     title: '提問定錨',
-    description: '在動手之前，先找到真正的問題。',
-    skills: ['需求訪談', '利害關係人溝通', '專案規劃', '風險預判', '跨部門統籌'],
+    description: '執行之前，先找到真正的問題',
+    skills: [
+      '需求訪談與收斂',
+      '釐清邏輯盲點',
+      '需求轉譯',
+      '流程梳理與優化',
+      '多方對齊',
+      'MVP 定義',
+    ],
   },
   {
     key: 'WHAT',
     en: 'STRUCTURE',
     title: '系統拆解',
-    description: '把模糊的需求，收斂成可執行的藍圖。',
-    skills: ['資訊架構', '使用者流程', 'Wireframe', 'Figma', 'Design System'],
+    description: '將需求轉化為可執行的藍圖',
+    skills: [
+      'Sitemap / Flow Chart',
+      'Use Case / 規格制定',
+      'SOP 建置',
+      '資訊視覺化',
+      'Wireframe / Mockup',
+      'Design System',
+    ],
   },
   {
     key: 'HOW',
     en: 'BUILD',
     title: '實作秩序',
-    description: '讓使用者不需說明書，就能順暢走完。',
-    skills: ['Vue 3', 'Pinia', 'JavaScript', 'SCSS', 'GSAP', 'Git'],
+    description: '結合營運實務與前端實作，落地順暢的使用者體驗',
+    skills: [
+      '電商營運實務',
+      '後台與系統操作',
+      '內容企劃與文案撰寫',
+      '前端實作',
+      'RWD / 互動與體驗實作',
+      '系統測試與驗證',
+    ],
   },
 ]

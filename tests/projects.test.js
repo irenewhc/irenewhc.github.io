@@ -10,8 +10,8 @@ import { CHAPTER_KEYS } from '../src/utils/projectSheet.js'
 const isFilled = (value) => typeof value === 'string' && value.length > 0
 
 describe('projects 資料', () => {
-  it('6 筆，順序為 formosoul、afterflow、tickbrick、question-first、events、copywriting', () => {
-    expect(projects.map((p) => p.id)).toEqual(['formosoul', 'afterflow', 'tickbrick', 'question-first', 'events', 'copywriting'])
+  it('6 筆，順序為 formosoul、afterflow、tickbrick、question-first、events、marketing-copy', () => {
+    expect(projects.map((p) => p.id)).toEqual(['formosoul', 'afterflow', 'tickbrick', 'question-first', 'events', 'marketing-copy'])
   })
 
   it('id 不重複，且只含小寫英文、數字與連字號（用在網址 /projects/:id/）', () => {
@@ -26,12 +26,11 @@ describe('projects 資料', () => {
     }
   })
 
-  it('name、question、description 為非空字串；description 開頭是「（示意）」', () => {
+  it('name、question、description 為非空字串', () => {
     for (const p of projects) {
       expect(isFilled(p.name), `${p.id} 的 name`).toBe(true)
       expect(isFilled(p.question), `${p.id} 的 question`).toBe(true)
       expect(isFilled(p.description), `${p.id} 的 description`).toBe(true)
-      expect(p.description.startsWith('（示意）'), `${p.id} 的 description 開頭`).toBe(true)
     }
   })
 
@@ -41,10 +40,6 @@ describe('projects 資料', () => {
     }
   })
 
-  it('description 長度足夠佔滿桌機 3 行（至少 70 字）', () => {
-    for (const p of projects) expect(p.description.length, p.id).toBeGreaterThanOrEqual(70)
-  })
-
   it('tags 為非空陣列，每個為非空字串', () => {
     for (const p of projects) {
       expect(Array.isArray(p.tags) && p.tags.length > 0, `${p.id} 的 tags`).toBe(true)
@@ -52,15 +47,15 @@ describe('projects 資料', () => {
     }
   })
 
-  it('liveUrl：afterflow、tickbrick 為指定網址，其餘為 null', () => {
+  it('liveUrl：formosoul、afterflow、tickbrick 為指定網址，其餘為 null', () => {
     const urls = Object.fromEntries(projects.map((p) => [p.id, p.liveUrl]))
     expect(urls).toEqual({
-      formosoul: null,
+      formosoul: 'https://tibamef2e.com/tjd103/home',
       afterflow: 'https://irenewhc.github.io/AfterFLOW/Home/',
       tickbrick: 'https://irenewhc.github.io/TickBrick/',
       'question-first': null,
       events: null,
-      copywriting: null,
+      'marketing-copy': null,
     })
   })
 })
@@ -127,11 +122,11 @@ describe('projects 資料：作品浮層欄位（工作單 15）', () => {
     }
   })
 
-  it('涵蓋各種情況：tickbrick 四章且第 3 章有 flow、copywriting 只有 2 章、至少一個作品沒有任何圖片', () => {
-    const byId = Object.fromEntries(projects.map((p) => [p.id, p]))
-    expect(byId.tickbrick.chapters.map((c) => c.key)).toEqual(CHAPTER_KEYS)
-    expect(byId.tickbrick.chapters[2].flow).toEqual(['需求', '邊界', '流程'])
-    expect(byId.copywriting.chapters).toHaveLength(2)
+  it('涵蓋各種情況：每個作品四章、沒有 flow、至少一個作品沒有任何圖片、有封面的作品都是 cover.webp', () => {
+    for (const p of projects) {
+      expect(p.chapters.map((c) => c.key), p.id).toEqual(CHAPTER_KEYS)
+      if (p.cover) expect(p.cover.file, p.id).toBe('cover.webp')
+    }
     const hasNoImage = (p) => !p.cover && p.chapters.every((c) => !c.images?.length)
     expect(projects.some(hasNoImage)).toBe(true)
   })

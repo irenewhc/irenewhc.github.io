@@ -971,6 +971,7 @@ defineExpose({
   font-size: var(--sheet-question-size);
   font-weight: 700;
   line-height: var(--sheet-question-line);
+  min-height: calc(var(--sheet-question-line) * 2); // 固定兩行高：只有一行時，筆刷不會蓋到下方導言（21，2026-12-21 批准）
   color: var(--color-ink-950);
   white-space: pre-line;
 
