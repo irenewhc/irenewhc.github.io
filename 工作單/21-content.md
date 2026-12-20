@@ -22,7 +22,7 @@
 | 10 | 驗收模型 | 任務驗收、整合驗收用 Sonnet；**上線前驗收前，主 Agent 再問使用者是否改用 Opus** |
 | 11 | 上線前驗收範圍 | 減少動態、關閉 JS 這次不測（使用者 2026-12-17 決定，只限這次），其餘照完整上線前驗收 |
 
-追加批准（2026-12-21，使用者回覆「Ａ」）：(14) 分享預覽圖：`public/QF-cover.png`（1200×630，使用者提供）與 `index.html` 的 og:/twitter 標籤；(12) `src/components/ProjectSheet.vue` 的 `.project-sheet__question` 加 `min-height`（問句行高 ×2），讓浮層問句固定兩行高，避免只有一行時筆刷蓋到導言；(13) meta description 改為「QUESTION FIRST — 以問題定錨，是收斂混亂的最短路徑。｜Irene 的無限個為什麼」。
+追加批准（2026-12-21，使用者回覆「Ａ」「改」）：(15) `index.html` 加 `format-detection` meta，關閉 iOS 日期等自動連結；(14) 分享預覽圖：`public/QF-cover.png`（1200×630，使用者提供）與 `index.html` 的 og:/twitter 標籤；(12) `src/components/ProjectSheet.vue` 的 `.project-sheet__question` 加 `min-height`（問句行高 ×2），讓浮層問句固定兩行高，避免只有一行時筆刷蓋到導言；(13) meta description 改為「QUESTION FIRST — 以問題定錨，是收斂混亂的最短路徑。｜Irene 的無限個為什麼」。
 
 ## 不修改的範圍
 
