@@ -453,7 +453,7 @@ Career 節點職稱平常用 Noto Sans TC Medium、選中用 Bold；Resume Butto
 ### 6. 版面與文字
 
 - 全域 `box-sizing: border-box`。
-- 容器不設固定高度或最小高度，由內容撐開。例外：段落外框的 `full-screen`（`min-height: 100dvh`，目前用在 Contact；`full-screen="small"` 為 `100svh`，用在 Hero）。例外：About 兩欄左欄 `.about-section__aside` `block-size: 100dvh`（眉標、導言、大題號整塊黏住、一起離開，避免分開黏住時在 About 頭尾重疊；13，2026-12-15 批准）。
+- 容器不設固定高度或最小高度，由內容撐開。例外：段落外框的 `full-screen`（`min-height: 100dvh`，目前用在 Contact；`full-screen="small"` 為 `100svh`，用在 Hero）。例外：About 兩欄左欄 `.about-section__aside` `block-size: 100dvh`（眉標、導言、大題號整塊黏住、一起離開，避免分開黏住時在 About 頭尾重疊；13，2026-12-15 批准）。例外：作品浮層問句 `.project-sheet__question` `min-height` 為問句行高 ×2（固定兩行高，問句只有一行時筆刷不會蓋到導言；21，2026-12-21 批准）。
 - 中文自然折行；英文在單字間折行；只有超長網址才在字元間斷行（`overflow-wrap: anywhere`）；不出現水平捲軸。
 - 隱藏但要保留版位時用 `visibility: hidden`；避免內容多寡改變外框造成畫面跳動。
 

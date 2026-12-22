@@ -106,14 +106,14 @@ repo 是公開的，提交過的檔案會留在紀錄裡。放進 `public/` 前�
 
 ## 實作回報（實作 Agent 填寫）
 
-- 修改了什麼：
-- 驗證結果：
-- 未解決／需主 Agent 確認：
+- 修改了什麼：projects.js、career.js、4 張 cover.webp、cv.pdf、index.html（移除 noindex 與測試版＿、meta description、og／twitter、format-detection）、tests/projects.test.js、ProjectSheet.vue（問句 min-height）、QF-cover.png、三份文件（主 Agent 實作；非實作 Agent 版本）。
+- 驗證結果：lint:css、test（329 通過）、build（7 頁）皆通過。
+- 未解決／需主 Agent 確認：無。
 
 ## 整合驗收（主 Agent 依驗收 Agent 回報填寫）
 
-- 日期：
-- 指令結果：
-- 受影響的畫面：
-- 重複實作：
-- 文件：
+- 日期：2026-12-21（上線後補驗收，Opus；減少動態、關閉 JS 依使用者一次性決定未驗）
+- 指令結果：lint:css、test、build 通過（使用者執行）；驗收 Agent 未跑指令。
+- 受影響的畫面：首頁與 6 個作品頁，1440／820／375 及矮螢幕 1440×650 皆正常；問句固定兩行高、筆刷不蓋導言。
+- 重複實作：無。
+- 文件：已補規格書 §6 與版本 0.0.37、待辦清單、DESIGN.md 例外（min-height，2026-12-21 使用者批准）。其他：履歷含大頭照、學歷、前雇主名稱，使用者同意公開；舊網址 /projects/copywriting/ 為 404；demo.webp 與本機大圖列入待辦。
