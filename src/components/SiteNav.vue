@@ -18,6 +18,9 @@
   5. 選單：點漢堡記下打開當下的狀態（深淺相反、Logo 長短、目前段落）後打開 SiteMenu；
      SiteMenu 發出 select（點項目或選單 Logo）時先標示目的地，done（關閉動畫播完）時先關閉選單、焦點回到漢堡，
      再平滑捲動並把焦點移到段落。選單只負責畫面，捲動與目的地都在這裡。
+  6. 找不到頁面（工作單 23，路由名稱 not-found）：Logo、連結、選單項目改為回到首頁那一段的網址（homeHrefs，首頁網址取自
+     router.resolve，含 base），點了由瀏覽器整頁前往首頁（頁面上找不到段落，goTo 不攔下；選單收到 hrefs 也不攔下）。
+     其他頁面維持同一頁的 #段落。這頁段落偵測沒有啟動，store 為預設值，所以不標示目前段落。
 
   限制：
   - 只讀段落偵測的 store（current、isDark、isScrolled）；捲動邏輯只在這裡，不新增共用程式。
@@ -38,7 +41,7 @@
       <a
         ref="logoDesktopEl"
         :class="['site-nav__logo', pressClass(logoDesktopPress)]"
-        href="#hero"
+        :href="hrefOf('hero')"
         @click="onLinkClick($event, 'hero')"
       >
         <span class="site-nav__logo-text">{{ LOGO_FULL }}</span>
@@ -51,7 +54,7 @@
             :key="item.id"
             :ref="(el) => (linkEls[i] = el)"
             :class="['site-nav__link', { 'is-current': shown === item.id }, pressClass(linkPresses[i])]"
-            :href="`#${item.id}`"
+            :href="hrefOf(item.id)"
             @click="onLinkClick($event, item.id)"
           >
             {{ item.navLabel }}
@@ -74,7 +77,7 @@
       <a
         ref="logoMobileEl"
         :class="['site-nav__logo', 'site-nav__logo--mobile', pressClass(logoMobilePress)]"
-        href="#hero"
+        :href="hrefOf('hero')"
         @click="onLinkClick($event, 'hero')"
       >
         <span class="site-nav__logo-text">{{ mobileLogoText }}</span>
@@ -124,6 +127,7 @@
       :short-logo="menuShortLogo"
       :active="menuActive"
       :by-keyboard="menuByKeyboard"
+      :hrefs="homeHrefs"
       @select="onMenuSelect"
       @done="onMenuDone"
       @closed="onMenuClosed"
@@ -133,6 +137,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import DownloadIcon from '@/components/DownloadIcon.vue'
 import SiteMenu from '@/components/SiteMenu.vue'
 import { smoothScroll } from '@/composables/smoothScroll.js'
@@ -155,6 +160,22 @@ function pad(index) {
 const navItems = sections
   .map((item, index) => ({ id: item.id, navLabel: item.navLabel, number: pad(index) }))
   .filter((item) => item.navLabel !== null)
+
+// ---- 連結網址（工作單 23） ----
+const route = useRoute()
+const router = useRouter()
+
+// 在找不到頁面時，各段落連結改為回到首頁那一段的網址（hero 為首頁網址）；其他頁面為 null（同一頁的 #段落）
+const homeHrefs = computed(() => {
+  if (route.name !== 'not-found') return null
+  const home = router.resolve('/').href
+  return Object.fromEntries(sections.map((item) => [item.id, item.id === 'hero' ? home : `${home}#${item.id}`]))
+})
+
+// 段落 id 的連結網址
+function hrefOf(id) {
+  return homeHrefs.value?.[id] ?? `#${id}`
+}
 
 // ---- 底色 ----
 const lightVisible = computed(() => store.isScrolled && !store.isDark)

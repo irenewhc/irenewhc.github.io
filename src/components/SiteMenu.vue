@@ -21,6 +21,8 @@
   - 項目名稱加 text-box: trim-both ex alphabetic（12，2026-12-14 使用者決定），目前段落的紅點置中後對準小寫字母中線；不支援的瀏覽器維持原樣。
   - Logo 文字加 text-box: trim-both cap alphabetic（12，2026-12-14 使用者決定），讓點對準字母中線；不支援的瀏覽器維持現狀。
   - 選單開著時視窗寬度變成 900 以上不處理（新提議 2，記待辦）。
+  - 連結網址由 SiteNav 傳入 hrefs（工作單 23，找不到頁面時為回到首頁那一段的網址）：有 hrefs 時點項目或 Logo 不攔下、不發出 select，
+    由瀏覽器照連結整頁前往；沒有時為同一頁的 #段落。
   - 螢幕閱讀器念法延到網站完成後，目前只有草稿：選單 label、× 的 aria-label。
   - 禁用 CSS 例外：E1（移開時變回原色，含 Logo 的點）、E4（GSAP 寫入 opacity）、E5（擴大點擊範圍）。
 -->
@@ -39,7 +41,7 @@
         <a
           ref="logoEl"
           :class="['site-menu__logo', pressClass(logoPress)]"
-          href="#hero"
+          :href="hrefs?.hero ?? '#hero'"
           @click="onSelect($event, 'hero')"
         >
           <span class="site-menu__logo-text">{{ shortLogo ? 'IRENE C.' : 'IRENE CHENG' }}</span>
@@ -77,7 +79,7 @@
           <a
             :ref="(el) => (itemEls[i] = el)"
             :class="['site-menu__link', pressClass(itemPresses[i])]"
-            :href="`#${item.id}`"
+            :href="hrefs?.[item.id] ?? `#${item.id}`"
             @click="onSelect($event, item.id)"
           >
             <span class="site-menu__number">{{ item.number }}</span>
@@ -112,6 +114,8 @@ const props = defineProps({
   active: { type: String, default: 'hero' },
   // 是否用鍵盤打開：不是時，打開後自動聚焦的 × 維持原色（14 M1）
   byKeyboard: { type: Boolean, default: false },
+  // 各段落的連結網址 { 段落 id: 網址 }（工作單 23，找不到頁面時由 SiteNav 傳入）；null 時為同一頁的 #段落
+  hrefs: { type: Object, default: null },
 })
 
 const emit = defineEmits(['select', 'done', 'closed'])
@@ -225,6 +229,7 @@ async function finish() {
 
 // 點項目或 Logo：攔下連結，先發出 select，再走關閉流程
 function onSelect(event, id) {
+  if (props.hrefs) return // 找不到頁面：由瀏覽器照連結前往首頁（工作單 23）
   event.preventDefault()
   if (finishing) return
   emit('select', id)
